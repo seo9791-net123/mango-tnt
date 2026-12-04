@@ -1,0 +1,6 @@
+{
+  "name": "MANGO T&T - 해외선물 금융투자 플랫폼",
+  "description": "망고증권 MOU 연동 글로벌 파생상품 및 해외선물 거래 플랫폼 MANGO T&T 공식 홈페이지",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

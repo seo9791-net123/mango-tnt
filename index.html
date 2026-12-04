@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MANGO T&amp;T | 세계 시장을 움직이는 가장 빠른 해외선물 거래의 시작</title>
-  <meta name="description" content="망고증권 연동으로 더 안전해진 투자 환경. MANGO T&amp;T에서 나스닥100, S&amp;P500, 크루드오일, 골드 등 글로벌 파생상품을 24시간 거래하세요." />
-  <meta property="og:title" content="MANGO T&amp;T | 금융투자 플랫폼" />
+  <title>다이아에셋 - 세계 시장을 움직이는 가장 빠른 거래의 시작</title>
+  <meta name="description" content="망고증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서 나스닥100, S&amp;P500, 크루드오일, 골드 등 글로벌 파생상품을 24시간 거래하세요." />
+  <meta property="og:title" content="다이아에셋 | 금융투자 플랫폼" />
   <meta property="og:description" content="망고증권 MOU 협약 체결 · 실시간 거래대금 연동 해외선물 트레이딩 플랫폼" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -40,9 +40,8 @@
     };
   </script>
 
-  <!-- Lucide Icons CDN & Chart.js CDN -->
+  <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
   <style>
     * {
@@ -72,6 +71,10 @@
     }
     .carousel-track {
       transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+    .top-ticker-track {
+      transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform;
     }
     #toast {
@@ -128,7 +131,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .carousel-track, #toast, .modal-panel { transition: none !important; }
+      .carousel-track, .top-ticker-track, #toast, .modal-panel { transition: none !important; }
     }
   </style>
 </head>
@@ -191,10 +194,20 @@
       </button>
     </div>
 
-    <div data-slot-default="top_banner" class="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span data-editable="banner_badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-[#1D63FF] text-xs font-bold whitespace-nowrap shrink-0">망고증권</span>
-        <p data-editable="banner_text" class="text-xs sm:text-sm font-medium truncate">망고증권 MOU 협약 체결 | 실시간 거래대금 연동 서비스 오픈</p>
+    <div data-slot-default="top_banner" class="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-4">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <span data-editable="banner_live_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#1D63FF] text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" aria-hidden="true"></span>
+          <span>미국증시 LIVE</span>
+        </span>
+        <div
+          id="nasdaqTopTickerViewport"
+          class="relative h-7 flex-1 min-w-0 overflow-hidden"
+          aria-live="polite"
+          aria-label="미국 나스닥 주요 10개 종목 실시간 시세 롤링"
+        >
+          <div id="nasdaqTopTickerTrack" class="top-ticker-track flex flex-col"></div>
+        </div>
       </div>
       <a href="#events" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/95 hover:text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-85">
         <span>이벤트 자세히 보기</span>
@@ -207,13 +220,31 @@
   <!-- 2. 상단 헤더 (고정 내비게이션) -->
   <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-      <!-- 좌측: MANGO T&T 로고 -->
-      <a href="#" class="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D63FF] rounded-lg">
-        <span class="w-8 h-8 rounded-lg bg-[#08142B] text-white inline-flex items-center justify-center">
-          <i data-lucide="globe" class="w-4 h-4 text-[#60A5FA]"></i>
-        </span>
-        <span class="text-lg font-extrabold tracking-tight text-[#08142B]">MANGO T&amp;T</span>
-      </a>
+      <!-- 좌측: 다이아에셋 로고 이미지 + 회사명 -->
+      <div data-image-slot="header_logo" class="relative inline-flex items-center shrink-0">
+        <div class="image-slot-overlay absolute top-full left-0 mt-1.5 z-40 items-center gap-1 bg-slate-950/90 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-lg">
+          <button type="button" onclick="event.preventDefault(); event.stopPropagation(); triggerImageSlotUpload('header_logo')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+            <i data-lucide="image" class="w-3 h-3"></i>
+            <span>로고 변경</span>
+          </button>
+          <button type="button" onclick="event.preventDefault(); event.stopPropagation(); resetSingleImageSlot('header_logo')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold whitespace-nowrap">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>기본</span>
+          </button>
+        </div>
+
+        <a href="#" class="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D63FF] rounded-lg">
+          <img
+            id="headerLogoImg"
+            data-slot-default="header_logo"
+            src=""
+            alt="다이아에셋 로고"
+            class="h-9 w-auto object-contain block shrink-0"
+          />
+          <div data-slot-custom="header_logo" class="hidden shrink-0"></div>
+          <span data-editable="header_brand_name" class="text-xl font-extrabold tracking-tight text-[#08142B]">다이아에셋</span>
+        </a>
+      </div>
 
       <!-- 중앙 메뉴 -->
       <nav aria-label="주 메뉴" class="hidden md:flex items-center gap-7 text-[15px] font-medium text-slate-600">
@@ -226,21 +257,14 @@
 
       <!-- 우측: 일반 모드 버튼 / 관리자 모드 버튼 -->
       <div class="flex items-center gap-2.5 shrink-0">
-        <!-- 일반 사용자 모드 우측 컨트롤 -->
-        <div id="guestHeaderActions" class="flex items-center gap-3">
+        <!-- 일반 사용자 모드 우측 컨트롤 (로그인 버튼만 유지) -->
+        <div id="guestHeaderActions" class="flex items-center">
           <button
             type="button"
             onclick="openModal('login')"
-            class="px-3 py-2 text-sm font-semibold text-slate-700 hover:text-[#1D63FF] transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D63FF] rounded-lg"
+            class="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-[#1D63FF] border border-slate-200 hover:border-[#1D63FF]/40 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D63FF]"
           >
             로그인
-          </button>
-          <button
-            type="button"
-            onclick="openModal('account')"
-            class="px-4 py-2 text-sm font-semibold text-white bg-[#1D63FF] hover:bg-[#1449C7] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D63FF]"
-          >
-            계좌개설
           </button>
         </div>
 
@@ -298,18 +322,27 @@
           <div class="lg:col-span-6 space-y-6">
             <p data-editable="hero_eyebrow" class="text-xs sm:text-sm font-semibold tracking-[0.16em] text-[#60A5FA] inline-block">GLOBAL DERIVATIVES</p>
             <h1 data-editable="hero_title" class="headline-balance text-[34px] sm:text-[44px] lg:text-[50px] font-bold leading-[1.18] tracking-tight text-white">세계 시장을 움직이는 가장 빠른 거래의 시작</h1>
-            <p data-editable="hero_subtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">망고증권 연동으로 더 안전해진 투자 환경. MANGO T&amp;T에서는 24시간 혁신적인 시장을 만나세요.</p>
+            <p data-editable="hero_subtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">망고증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서는 24시간 혁신적인 시장을 만나세요.</p>
 
-            <!-- 좌측 하단 버튼 1개: MG 다운로드 (+ 관리자 경로설정 버튼) -->
+            <!-- 좌측 하단 버튼 2개 나란히 배치: 설치 가이드 + 다운로드 (+ 관리자 경로설정 버튼) -->
             <div class="pt-2 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onclick="openGuideViewerModal()"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white text-[15px] font-semibold transition-all backdrop-blur-sm whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>설치 가이드</span>
+              </button>
+
               <div class="relative inline-flex">
                 <button
                   type="button"
                   onclick="handleMgDownload()"
-                  class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[15px] font-semibold transition-all shadow-lg shadow-[#1D63FF]/25 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[15px] font-semibold transition-all shadow-lg shadow-blue-600/25 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <i data-lucide="download" class="w-4 h-4"></i>
-                  <span>MG 다운로드</span>
+                  <span>다운로드</span>
                 </button>
                 <button
                   type="button"
@@ -333,9 +366,9 @@
             </div>
           </div>
 
-          <!-- 우측 영역: NASDAQ 100 지수 카드 & Chart.js (이미지 교체/삭제 지원 슬롯) -->
+          <!-- 우측 영역: TradingView 실시간 NASDAQ 100 위젯 카드 (이미지 교체/삭제 지원 슬롯) -->
           <div class="lg:col-span-6">
-            <div data-image-slot="hero_chart" class="rounded-2xl">
+            <div data-image-slot="hero_chart" class="rounded-2xl overflow-hidden">
               <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
                 <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hero_chart')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold whitespace-nowrap">
                   <i data-lucide="image" class="w-3.5 h-3.5"></i>
@@ -347,49 +380,54 @@
                 </button>
               </div>
 
-              <div data-slot-default="hero_chart" class="rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md p-6 sm:p-7 shadow-2xl">
-                <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
-                  <div>
-                    <div class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-300">
-                      <span data-editable="hero_chart_name">NASDAQ 100</span>
-                      <span class="text-slate-500">·</span>
-                      <span data-editable="hero_chart_sub" class="text-slate-400">CME E-mini (NQ)</span>
-                    </div>
-                    <div class="mt-2 flex items-baseline gap-3">
-                      <span id="heroIndexPrice" data-editable="hero_chart_price" class="text-3xl sm:text-4xl font-bold tracking-tight text-white tabular-nums">21,728.25</span>
-                      <span id="heroIndexChange" class="inline-flex items-center gap-1 text-sm sm:text-base font-bold text-[#FF4D4F] tabular-nums">
-                        <span>▲</span>
-                        <span>+1.45%</span>
-                      </span>
-                    </div>
+              <div data-slot-default="hero_chart" class="rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md p-3 sm:p-4 shadow-2xl overflow-hidden">
+                <div class="w-full h-[380px] sm:h-[420px] rounded-xl overflow-hidden">
+                  <!-- TradingView Widget BEGIN -->
+                  <div class="tradingview-widget-container" style="width: 100%; height: 100%;">
+                    <div class="tradingview-widget-container__widget" style="width: 100%; height: 100%;"></div>
+                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                    {
+                      "symbols": [
+                        [
+                          "NASDAQ 100",
+                          "FOREXCOM:NSXUSD|1D"
+                        ]
+                      ],
+                      "chartOnly": false,
+                      "width": "100%",
+                      "height": "100%",
+                      "locale": "kr",
+                      "colorTheme": "dark",
+                      "autosize": true,
+                      "showVolume": false,
+                      "showMA": false,
+                      "hideDateRanges": false,
+                      "hideMarketStatus": false,
+                      "hideSymbolLogo": false,
+                      "scalePosition": "right",
+                      "scaleMode": "Normal",
+                      "fontFamily": "-apple-system, BlinkMacSystemFont, Pretendard, Roboto, Ubuntu, sans-serif",
+                      "fontSize": "11",
+                      "noTimeScale": false,
+                      "valuesTracking": "1",
+                      "changeMode": "price-and-percent",
+                      "chartType": "area",
+                      "lineColor": "#1D63FF",
+                      "topColor": "rgba(29, 99, 255, 0.36)",
+                      "bottomColor": "rgba(29, 99, 255, 0.02)",
+                      "lineWidth": 2,
+                      "lineType": 0,
+                      "dateRanges": [
+                        "1d|1",
+                        "1w|15",
+                        "1m|30",
+                        "12m|1D"
+                      ],
+                      "isTransparent": true
+                    }
+                    </script>
                   </div>
-
-                  <!-- 기간 전환 탭 -->
-                  <div class="inline-flex items-center p-1 rounded-lg bg-white/[0.07] border border-white/10" role="tablist" aria-label="차트 기간 선택">
-                    <button type="button" onclick="updateHeroChart('1D', this)" class="chart-range-btn px-2.5 py-1 text-xs font-semibold rounded-md bg-[#1D63FF] text-white transition-colors whitespace-nowrap">1D</button>
-                    <button type="button" onclick="updateHeroChart('1W', this)" class="chart-range-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition-colors whitespace-nowrap">1W</button>
-                    <button type="button" onclick="updateHeroChart('1M', this)" class="chart-range-btn px-2.5 py-1 text-xs font-semibold rounded-md text-slate-300 hover:text-white transition-colors whitespace-nowrap">1M</button>
-                  </div>
-                </div>
-
-                <!-- Chart.js Canvas -->
-                <div class="relative h-[220px] sm:h-[250px] w-full">
-                  <canvas id="nasdaqChart" aria-label="NASDAQ 100 실시간 지수 추이 차트"></canvas>
-                </div>
-
-                <div class="mt-5 pt-4 border-t border-white/10 grid grid-cols-3 gap-4 text-xs">
-                  <div>
-                    <span data-editable="hero_stat_1_label" class="text-slate-400 block">금일 고가</span>
-                    <span data-editable="hero_stat_1_val" class="text-white font-semibold tabular-nums mt-0.5 block">21,794.00</span>
-                  </div>
-                  <div>
-                    <span data-editable="hero_stat_2_label" class="text-slate-400 block">금일 저가</span>
-                    <span data-editable="hero_stat_2_val" class="text-white font-semibold tabular-nums mt-0.5 block">21,392.50</span>
-                  </div>
-                  <div class="text-right">
-                    <span data-editable="hero_stat_3_label" class="text-slate-400 block">미결제약정</span>
-                    <span data-editable="hero_stat_3_val" class="text-white font-semibold tabular-nums mt-0.5 block">268,410</span>
-                  </div>
+                  <!-- TradingView Widget END -->
                 </div>
               </div>
               <div data-slot-custom="hero_chart" class="hidden"></div>
@@ -452,14 +490,14 @@
 
         <!-- 2개의 큰 메인 카드 나란히 배치 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <!-- 좌측 카드 (다크 네이비 배경): MANGO T&T HTS -->
+          <!-- 좌측 카드 (다크 네이비 배경): 다이아에셋 HTS -->
           <div class="rounded-2xl bg-[#08142B] text-white p-7 sm:p-9 flex flex-col justify-between border border-slate-800 overflow-hidden">
             <div>
               <div class="flex items-center justify-between gap-4">
                 <span data-editable="hts_tag" class="text-xs font-bold tracking-wider text-[#60A5FA]">PC DEDICATED</span>
                 <span data-editable="hts_support" class="text-xs text-slate-400">Windows 10 / 11 지원</span>
               </div>
-              <h3 data-editable="hts_title" class="mt-3 text-2xl sm:text-[28px] font-bold tracking-tight">MANGO T&amp;T HTS</h3>
+              <h3 data-editable="hts_title" class="mt-3 text-2xl sm:text-[28px] font-bold tracking-tight">다이아에셋 HTS</h3>
               <p data-editable="hts_desc" class="mt-2 text-slate-300 text-sm sm:text-base">강력한 분석 툴을 탑재한 전문가용 시스템</p>
               <div class="mt-6">
                 <div class="relative inline-flex">
@@ -553,19 +591,19 @@
             </div>
           </div>
 
-          <!-- 우측 카드 (밝은 그레이/화이트 배경): MANGO T&T WTS -->
+          <!-- 우측 카드 (밝은 그레이/화이트 배경): 다이아에셋 WTS -->
           <div class="rounded-2xl bg-white text-[#08142B] p-7 sm:p-9 flex flex-col justify-between border border-slate-200 overflow-hidden">
             <div>
               <div class="flex items-center justify-between gap-4">
                 <span data-editable="wts_tag" class="text-xs font-bold tracking-wider text-[#1D63FF]">WEB BROWSER</span>
                 <span data-editable="wts_support" class="text-xs text-slate-500">Mac · Windows · Chrome 완벽 지원</span>
               </div>
-              <h3 data-editable="wts_title" class="mt-3 text-2xl sm:text-[28px] font-bold tracking-tight">MANGO T&amp;T WTS</h3>
+              <h3 data-editable="wts_title" class="mt-3 text-2xl sm:text-[28px] font-bold tracking-tight">다이아에셋 WTS</h3>
               <p data-editable="wts_desc" class="mt-2 text-slate-600 text-sm sm:text-base">별도 프로그램 설치 없이 웹에서 바로 거래</p>
               <div class="mt-6">
                 <button
                   type="button"
-                  onclick="showToast('MANGO T&T 웹 트레이딩(WTS) 화면을 준비 중입니다.')"
+                  onclick="showToast('다이아에셋 웹 트레이딩(WTS) 화면을 준비 중입니다.')"
                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#08142B] hover:bg-slate-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                   <i data-lucide="external-link" class="w-4 h-4"></i>
@@ -596,7 +634,7 @@
                       <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
                     </div>
                     <div class="px-3 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500 font-medium">
-                      wts.mangotnt.co.kr
+                      wts.diaasset.co.kr
                     </div>
                     <span class="text-[10px] font-semibold text-[#1D63FF]">SSL 보안</span>
                   </div>
@@ -851,17 +889,35 @@
   <footer class="bg-[#111827] text-slate-400 py-12 sm:py-14 border-t border-slate-800">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-800">
-        <!-- 로고 -->
-        <div class="inline-flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-slate-800 text-white inline-flex items-center justify-center">
-            <i data-lucide="globe" class="w-4 h-4 text-[#60A5FA]"></i>
-          </span>
-          <span class="text-lg font-extrabold tracking-tight text-white">MANGO T&amp;T</span>
+        <!-- 로고 이미지 + 다이아에셋 회사명 -->
+        <div data-image-slot="footer_logo" class="relative inline-flex items-center">
+          <div class="image-slot-overlay absolute -top-9 left-0 z-30 items-center gap-1 bg-slate-950/90 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-lg">
+            <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('footer_logo')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+              <i data-lucide="image" class="w-3 h-3"></i>
+              <span>로고 변경</span>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); resetSingleImageSlot('footer_logo')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold whitespace-nowrap">
+              <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+              <span>기본</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <img
+              id="footerLogoImg"
+              data-slot-default="footer_logo"
+              src=""
+              alt="다이아에셋 로고"
+              class="h-9 w-auto object-contain block shrink-0"
+            />
+            <div data-slot-custom="footer_logo" class="hidden shrink-0"></div>
+            <span data-editable="footer_brand_name" class="text-xl font-extrabold tracking-tight text-white">다이아에셋</span>
+          </div>
         </div>
 
         <!-- 약관 링크 -->
         <div class="flex flex-wrap items-center gap-6 text-sm font-medium">
-          <button type="button" onclick="openNoticeDetailModal('MANGO T&T 서비스 이용약관', '2026.01.01', '제1조(목적) 본 약관은 주식회사 망고티앤티금융투자(이하 회사)가 제공하는 해외선물 및 파생상품 거래 플랫폼 서비스의 이용조건 및 절차에 관한 사항을 규정함을 목적으로 합니다.')" class="hover:text-white transition-colors">이용약관</button>
+          <button type="button" onclick="openNoticeDetailModal('다이아에셋 서비스 이용약관', '2026.01.01', '제1조(목적) 본 약관은 주식회사 다이아에셋금융투자(이하 회사)가 제공하는 해외선물 및 파생상품 거래 플랫폼 서비스의 이용조건 및 절차에 관한 사항을 규정함을 목적으로 합니다.')" class="hover:text-white transition-colors">이용약관</button>
           <button type="button" onclick="openNoticeDetailModal('개인정보처리방침', '2026.01.01', '회사는 이용자의 개인정보를 소중히 다루며, 금융실명법 및 개인정보보호법에 따라 수집·이용·보관 절차를 엄격히 준수합니다.')" class="text-white font-semibold hover:underline">개인정보처리방침</button>
           <button type="button" onclick="openNoticeDetailModal('파생상품 위험고지', '2026.01.01', '해외선물 및 장내파생상품은 높은 레버리지 특성으로 인해 투자원금을 초과하는 손실이 발생할 수 있으므로, 거래 전 상품설명서 및 약관을 반드시 확인하시기 바랍니다.')" class="hover:text-white transition-colors">투자유의사항</button>
         </div>
@@ -870,7 +926,7 @@
       <!-- 회사 주소 및 사업자 정보 -->
       <div class="mt-8 space-y-4 text-xs sm:text-[13px] leading-relaxed">
         <div data-editable="footer_company_info" class="text-slate-300">
-          (주)MANGO T&amp;T금융투자 | 대표이사: 김도현 | 사업자등록번호: 211-88-90412 | 서울특별시 영등포구 여의대로 108, 망고 타워 18층
+          (주)다이아에셋금융투자 | 대표이사: 김도현 | 사업자등록번호: 211-88-90412 | 서울특별시 영등포구 여의대로 108, 다이아 타워 18층
         </div>
 
         <!-- 금융투자상품 위험 고지 문구 -->
@@ -879,7 +935,7 @@
         </p>
 
         <p data-editable="footer_copyright" class="text-slate-500 pt-1">
-          © 2016 MANGO T&amp;T Financial Investment Co., Ltd. All rights reserved.
+          © 2016 다이아에셋 Financial Investment Co., Ltd. All rights reserved.
         </p>
       </div>
     </div>
@@ -940,7 +996,7 @@
         />
         <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#FFFFFF')" title="화이트" class="w-4 h-4 rounded-full bg-white border border-slate-400 hover:scale-110 transition-transform"></button>
         <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#0F172A')" title="다크 슬레이트" class="w-4 h-4 rounded-full bg-[#0F172A] border border-slate-400 hover:scale-110 transition-transform"></button>
-        <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#1D63FF')" title="MANGO 블루" class="w-4 h-4 rounded-full bg-[#1D63FF] border border-white/40 hover:scale-110 transition-transform"></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#1D63FF')" title="포인트 블루" class="w-4 h-4 rounded-full bg-[#1D63FF] border border-white/40 hover:scale-110 transition-transform"></button>
         <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#FF4D4F')" title="상승 레드" class="w-4 h-4 rounded-full bg-[#FF4D4F] border border-white/40 hover:scale-110 transition-transform"></button>
         <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#10B981')" title="에메랄드" class="w-4 h-4 rounded-full bg-[#10B981] border border-white/40 hover:scale-110 transition-transform"></button>
         <button type="button" onmousedown="event.preventDefault()" onclick="applyColorToSelection('#FACC15')" title="옐로우" class="w-4 h-4 rounded-full bg-[#FACC15] border border-white/40 hover:scale-110 transition-transform"></button>
@@ -1093,7 +1149,7 @@
             <i data-lucide="book-open" class="w-4 h-4"></i>
           </span>
           <div>
-            <h3 id="guideViewerTitle" class="text-base sm:text-lg font-bold text-[#08142B]">MANGO T&amp;T MG 설치 가이드</h3>
+            <h3 id="guideViewerTitle" class="text-base sm:text-lg font-bold text-[#08142B]">다이아에셋 MG 설치 가이드</h3>
             <p id="guideViewerSubtitle" class="text-xs text-slate-500">PDF 문서 또는 고해상도 이미지 설명서를 확인하세요.</p>
           </div>
         </div>
@@ -1163,13 +1219,32 @@
     const ADMIN_ID = 'admin';
     const ADMIN_PW = 'rlathdud1~';
 
+    // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
+    const BRAND_LOGO_URL = '';
+    const FALLBACK_BRAND_LOGO_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="diaFacetTop" x1="18" y1="3" x2="18" y2="33" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="55%" stop-color="#1D63FF"/>
+            <stop offset="100%" stop-color="#1E40AF"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#0F2247" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
+        <path d="M11.5 9.5H24.5L30 16L18 29L6 16L11.5 9.5Z" fill="url(#diaFacetTop)"/>
+        <path d="M11.5 9.5L14.5 16L18 9.5L21.5 16L24.5 9.5" stroke="#BAE6FD" stroke-width="1.2" stroke-linejoin="round" stroke-opacity="0.85"/>
+        <path d="M6 16H30" stroke="#BAE6FD" stroke-width="1.2" stroke-opacity="0.85"/>
+        <path d="M14.5 16L18 29L21.5 16" stroke="#93C5FD" stroke-width="1.1" stroke-linejoin="round" stroke-opacity="0.85"/>
+      </svg>`
+    );
+
     const DEFAULT_NOTICES = [
       {
         id: 'n1',
         category: '안내',
         title: '망고증권 MOU 연동 시스템 정기점검 및 거래 안정화 안내',
         date: '2026.03.15',
-        content: '안녕하세요, MANGO T&T입니다. 망고증권과의 실시간 거래대금 연동 및 체결 속도 개선을 위한 시스템 정기점검을 완료하였습니다. 점검 이후 모든 해외선물 종목이 정상 거래 가능합니다.'
+        content: '안녕하세요, 다이아에셋입니다. 망고증권과의 실시간 거래대금 연동 및 체결 속도 개선을 위한 시스템 정기점검을 완료하였습니다. 점검 이후 모든 해외선물 종목이 정상 거래 가능합니다.'
       },
       {
         id: 'n2',
@@ -1181,7 +1256,7 @@
       {
         id: 'n3',
         category: '업데이트',
-        title: 'MANGO T&T HTS 차트 지표 및 원클릭 청산 기능 업데이트',
+        title: '다이아에셋 HTS 차트 지표 및 원클릭 청산 기능 업데이트',
         date: '2026.02.27',
         content: 'HTS 업데이트를 통해 멀티 타임프레임 차트 동기화와 원클릭 전량 청산 단축키 기능이 추가되었습니다. HTS 재실행 시 자동 업데이트가 진행됩니다.'
       }
@@ -1245,7 +1320,7 @@
       }
     };
 
-    const IMAGE_SLOTS = ['top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup'];
+    const IMAGE_SLOTS = ['header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup'];
 
     // 초기 페이지 원본 HTML 저장용 맵
     const initialEditableHtml = {};
@@ -1259,7 +1334,7 @@
       mgDownload: {
         mode: 'default', // 'default' | 'url' | 'file'
         download_url: '',
-        fileName: 'MANGO_MG_Installer.exe',
+        fileName: 'DIA_ASSET_MG_Installer.exe',
         fileSize: 0
       },
       guideManual: {
@@ -1270,6 +1345,8 @@
         fileSize: 0
       },
       imageSlots: {
+        header_logo: { status: 'default', url: '', fileName: '' },
+        footer_logo: { status: 'default', url: '', fileName: '' },
         top_banner: { status: 'default', url: '', fileName: '' },
         hero_chart: { status: 'default', url: '', fileName: '' },
         hts_mockup: { status: 'default', url: '', fileName: '' },
@@ -1431,14 +1508,14 @@
           cmsState.mgDownload = {
             mode: config.download_mode === 'file' ? 'file' : 'url',
             download_url: config.download_url,
-            fileName: config.download_filename || 'MANGO_MG_Installer.exe',
+            fileName: config.download_filename || 'DIA_ASSET_MG_Installer.exe',
             fileSize: Number(config.download_filesize) || 0
           };
         } else {
           cmsState.mgDownload = {
             mode: 'default',
             download_url: '',
-            fileName: 'MANGO_MG_Installer.exe',
+            fileName: 'DIA_ASSET_MG_Installer.exe',
             fileSize: 0
           };
         }
@@ -1537,13 +1614,14 @@
     // 3. 초기화, 세션 로드 & 클라우드 동기화
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
+      initDefaultBrandLogos();
       captureInitialEditableHtml();
       loadSessionDraftFromStorage();
       applyEditableTexts();
       renderNotices();
       renderEvents();
       applyAllImageSlots();
-      initNasdaqChart();
+      initTopBannerRollingTicker();
       applyAdminModeUI();
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
@@ -1641,9 +1719,11 @@
         texts: {},
         notices: structuredClone(DEFAULT_NOTICES),
         events: structuredClone(DEFAULT_EVENTS),
-        mgDownload: { mode: 'default', download_url: '', fileName: 'MANGO_MG_Installer.exe', fileSize: 0 },
+        mgDownload: { mode: 'default', download_url: '', fileName: 'DIA_ASSET_MG_Installer.exe', fileSize: 0 },
         guideManual: { mode: 'default', guide_url: '', guide_type: 'default', fileName: '', fileSize: 0 },
         imageSlots: {
+          header_logo: { status: 'default', url: '', fileName: '' },
+          footer_logo: { status: 'default', url: '', fileName: '' },
           top_banner: { status: 'default', url: '', fileName: '' },
           hero_chart: { status: 'default', url: '', fileName: '' },
           hts_mockup: { status: 'default', url: '', fileName: '' },
@@ -2126,7 +2206,7 @@
 
       if (cfg.download_url) {
         const targetUrl = cfg.download_url.trim();
-        const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(targetUrl) || 'MANGO_MG_Setup';
+        const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(targetUrl) || 'DIA_ASSET_MG_Setup';
 
         showToast(`'${downloadName}' 다운로드를 시작합니다.`);
 
@@ -2161,9 +2241,9 @@
 
       // 기본 상태: 실제 브라우저 다운로드가 즉시 동작하도록 설치 안내 패키지 파일 생성 다운로드
       const defaultPackageContent = [
-        'MANGO T&T MG Trading System Installer Package Info',
+        '다이아에셋 MG Trading System Installer Package Info',
         '==================================================',
-        '서비스명: MANGO T&T 해외선물 트레이딩 시스템 (MG)',
+        '서비스명: 다이아에셋 해외선물 트레이딩 시스템 (MG)',
         '제휴증권: 망고증권 실시간 거래대금 연동',
         '지원환경: Windows 10 / 11 (64-bit)',
         '',
@@ -2173,7 +2253,7 @@
       const blobUrl = URL.createObjectURL(fallbackBlob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = 'MANGO_TNT_MG_Setup_Info.txt';
+      link.download = 'DIA_ASSET_MG_Setup_Info.txt';
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
@@ -2264,7 +2344,7 @@
               id="mgDownloadUrlNameInput"
               type="text"
               value="${escapeHtml(cfg.download_url ? (cfg.fileName || '') : '')}"
-              placeholder="원본 파일명 (예: MANGO_TNT_Setup.exe)"
+              placeholder="원본 파일명 (예: DIA_ASSET_Setup.exe)"
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]"
             />
             <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
@@ -2309,7 +2389,7 @@
       cmsState.mgDownload = {
         mode: isCloudinary ? 'file' : 'url',
         download_url: url,
-        fileName: fileName || extractFileNameFromUrl(url) || 'MANGO_MG_Setup',
+        fileName: fileName || extractFileNameFromUrl(url) || 'DIA_ASSET_MG_Setup',
         fileSize: cmsState.mgDownload.download_url === url ? (cmsState.mgDownload.fileSize || 0) : 0
       };
       persistSessionDraft();
@@ -2392,7 +2472,7 @@
       cmsState.mgDownload = {
         mode: 'default',
         download_url: '',
-        fileName: 'MANGO_MG_Installer.exe',
+        fileName: 'DIA_ASSET_MG_Installer.exe',
         fileSize: 0
       };
       persistSessionDraft();
@@ -2467,7 +2547,7 @@
           `;
         }
       } else {
-        subtitleEl.textContent = 'MANGO T&T MG 트레이딩 프로그램 설치 및 망고증권 연동 안내';
+        subtitleEl.textContent = '다이아에셋 MG 트레이딩 프로그램 설치 및 망고증권 연동 안내';
         bodyEl.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-sm">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
@@ -2475,7 +2555,7 @@
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D63FF] text-xs font-bold">INSTALLATION MANUAL</span>
                 <h4 class="mt-2 text-xl font-bold text-[#08142B]">MG 트레이딩 시스템 3단계 간편 설치 안내</h4>
               </div>
-              <span class="text-xs text-slate-400 font-medium">MANGO T&amp;T</span>
+              <span class="text-xs text-slate-400 font-medium">다이아에셋</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2620,6 +2700,28 @@
       }
     }
 
+    function initDefaultBrandLogos() {
+      const targetSrc = BRAND_LOGO_URL && BRAND_LOGO_URL.trim() ? BRAND_LOGO_URL.trim() : FALLBACK_BRAND_LOGO_SVG;
+      ['headerLogoImg', 'footerLogoImg'].forEach((id) => {
+        const img = document.getElementById(id);
+        if (!img) return;
+        img.onerror = () => {
+          if (img.src !== FALLBACK_BRAND_LOGO_SVG) {
+            img.src = FALLBACK_BRAND_LOGO_SVG;
+          }
+        };
+        img.src = targetSrc;
+      });
+    }
+
+    function resetSingleImageSlot(slotId) {
+      cmsState.imageSlots[slotId] = { status: 'default', url: '', fileName: '' };
+      applyImageSlot(slotId);
+      updateRestoreDeletedSlotsBtn();
+      persistSessionDraft();
+      showToast('기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.');
+    }
+
     function applyAllImageSlots() {
       IMAGE_SLOTS.forEach((slotId) => applyImageSlot(slotId));
       updateRestoreDeletedSlotsBtn();
@@ -2643,9 +2745,12 @@
         if (defaultEl) defaultEl.classList.add('hidden');
         if (customEl) {
           customEl.classList.remove('hidden');
-          const imgClass = slotId === 'top_banner'
-            ? 'w-full max-h-28 object-cover block'
-            : 'w-full h-auto rounded-2xl object-cover shadow-xl border border-white/10 block';
+          let imgClass = 'w-full h-auto rounded-2xl object-cover shadow-xl border border-white/10 block';
+          if (slotId === 'top_banner') {
+            imgClass = 'w-full max-h-28 object-cover block';
+          } else if (slotId === 'header_logo' || slotId === 'footer_logo') {
+            imgClass = 'h-9 w-auto object-contain block';
+          }
           customEl.innerHTML = `<img src="${escapeHtml(info.url)}" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />`;
         }
       } else {
@@ -3103,7 +3208,202 @@
     window.addEventListener('resize', updateCarouselUI);
 
     // =========================================================================
-    // 12. 토스트, 모바일 메뉴, Chart.js
+    // 11-2. 최상단 Finnhub 실시간 나스닥 10개 종목 세로 롤링 티커
+    // =========================================================================
+    const FINNHUB_API_KEY = 'dc987o9r01qvnvjkv02gdc987o9r01qvnvjkv030';
+    const FINNHUB_QUOTE_BASE_URL = 'https://finnhub.io/api/v1/quote';
+    const FINNHUB_REFRESH_INTERVAL_MS = 60000;
+
+    // 주요 나스닥 10개 종목 기본 정의 + API 장애 시 안전 Fallback 시세 데이터
+    const NASDAQ_WATCHLIST_BASE = [
+      { rank: '1위', symbol: 'NVDA', name: '엔비디아', fallbackC: 150.57, fallbackD: -1.15, fallbackDp: -0.76 },
+      { rank: '2위', symbol: 'MU', name: '마이크론 테크놀로지', fallbackC: 761.10, fallbackD: 41.59, fallbackDp: 5.78 },
+      { rank: '3위', symbol: 'AMD', name: 'AMD', fallbackC: 490.43, fallbackD: 32.68, fallbackDp: 7.14 },
+      { rank: '4위', symbol: 'AAPL', name: '애플', fallbackC: 346.85, fallbackD: -4.10, fallbackDp: -1.17 },
+      { rank: '5위', symbol: 'TSLA', name: '테슬라', fallbackC: 424.76, fallbackD: 0.17, fallbackDp: 0.04 },
+      { rank: '6위', symbol: 'MSFT', name: '마이크로소프트', fallbackC: 467.11, fallbackD: -9.43, fallbackDp: -1.98 },
+      { rank: '7위', symbol: 'PANW', name: '팔로 알토 네트웍스', fallbackC: 461.91, fallbackD: 57.33, fallbackDp: 14.17 },
+      { rank: '8위', symbol: 'AVGO', name: '브로드컴', fallbackC: 231.40, fallbackD: 4.82, fallbackDp: 2.13 },
+      { rank: '9위', symbol: 'META', name: '메타', fallbackC: 618.25, fallbackD: 7.90, fallbackDp: 1.29 },
+      { rank: '10위', symbol: 'AMZN', name: '아마존', fallbackC: 214.62, fallbackD: -1.34, fallbackDp: -0.62 }
+    ];
+
+    let liveNasdaqQuotes = NASDAQ_WATCHLIST_BASE.map((base) => formatNasdaqTickerItem(base, null));
+    let topTickerTimer = null;
+    let finnhubRefreshTimer = null;
+    let topTickerIndex = 0;
+    let isTopTickerPaused = false;
+
+    function formatNasdaqTickerItem(base, quote) {
+      const hasValidLive =
+        quote &&
+        typeof quote.c === 'number' &&
+        Number.isFinite(quote.c) &&
+        quote.c > 0;
+
+      const c = hasValidLive ? quote.c : base.fallbackC;
+      const d = hasValidLive && typeof quote.d === 'number' && Number.isFinite(quote.d) ? quote.d : base.fallbackD;
+      const dp = hasValidLive && typeof quote.dp === 'number' && Number.isFinite(quote.dp) ? quote.dp : base.fallbackDp;
+
+      const isUp = d >= 0;
+      const arrow = isUp ? '▲' : '▼';
+      const sign = isUp ? '+' : '-';
+      const formattedPrice = '$' + c.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const formattedChange = `${arrow}${Math.abs(d).toFixed(2)} (${sign}${Math.abs(dp).toFixed(2)}%)`;
+
+      return {
+        rank: base.rank,
+        symbol: base.symbol,
+        name: base.name,
+        price: formattedPrice,
+        change: formattedChange,
+        isUp,
+        isLive: Boolean(hasValidLive)
+      };
+    }
+
+    function buildTopTickerItemHtml(item) {
+      const changeBadgeClass = item.isUp
+        ? 'bg-[#FFE4E6] text-[#BE123C]'
+        : 'bg-[#E0F2FE] text-[#0369A1]';
+
+      return `
+        <div class="h-7 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-[13px] whitespace-nowrap overflow-hidden shrink-0">
+          <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white/15 text-white text-[11px] font-bold shrink-0 tabular-nums">${escapeHtml(item.rank)}</span>
+          <span class="font-bold text-white truncate max-w-[140px] sm:max-w-none">${escapeHtml(item.name)} <span class="text-blue-100 font-semibold">(${escapeHtml(item.symbol)})</span></span>
+          <span class="text-white/40 hidden sm:inline" aria-hidden="true">|</span>
+          <span data-ticker-price class="font-bold text-white tabular-nums shrink-0">${escapeHtml(item.price)}</span>
+          <span class="text-white/40 hidden sm:inline" aria-hidden="true">|</span>
+          <span data-ticker-change class="inline-flex items-center px-2 py-0.5 rounded-md ${changeBadgeClass} text-[11px] sm:text-xs font-extrabold tabular-nums shrink-0 shadow-xs">${escapeHtml(item.change)}</span>
+        </div>
+      `;
+    }
+
+    function renderTopBannerTickerRows(resetPosition = false) {
+      const track = document.getElementById('nasdaqTopTickerTrack');
+      if (!track || liveNasdaqQuotes.length === 0) return;
+
+      const loopItems = [...liveNasdaqQuotes, liveNasdaqQuotes[0]];
+
+      // 이미 행 DOM이 생성된 상태라면 롤링 트랜지션이 끊기지 않도록 수치와 배지만 부드럽게 제자리 갱신
+      if (!resetPosition && track.children.length === loopItems.length) {
+        loopItems.forEach((item, idx) => {
+          const row = track.children[idx];
+          if (!row) return;
+          const priceEl = row.querySelector('[data-ticker-price]');
+          const changeEl = row.querySelector('[data-ticker-change]');
+          if (priceEl) priceEl.textContent = item.price;
+          if (changeEl) {
+            changeEl.textContent = item.change;
+            changeEl.className = `inline-flex items-center px-2 py-0.5 rounded-md ${
+              item.isUp ? 'bg-[#FFE4E6] text-[#BE123C]' : 'bg-[#E0F2FE] text-[#0369A1]'
+            } text-[11px] sm:text-xs font-extrabold tabular-nums shrink-0 shadow-xs`;
+          }
+        });
+        return;
+      }
+
+      track.innerHTML = loopItems.map((item) => buildTopTickerItemHtml(item)).join('');
+      topTickerIndex = 0;
+      track.style.transform = 'translateY(0px)';
+    }
+
+    async function fetchSingleFinnhubQuote(base) {
+      const url = `${FINNHUB_QUOTE_BASE_URL}?symbol=${encodeURIComponent(base.symbol)}&token=${encodeURIComponent(FINNHUB_API_KEY)}`;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        return formatNasdaqTickerItem(base, data);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+
+    async function refreshLiveNasdaqQuotes() {
+      try {
+        const results = await Promise.allSettled(
+          NASDAQ_WATCHLIST_BASE.map((base) => fetchSingleFinnhubQuote(base))
+        );
+
+        liveNasdaqQuotes = results.map((result, idx) => {
+          if (result.status === 'fulfilled' && result.value) {
+            return result.value;
+          }
+          // 개별 종목 호출 실패 시 기존 시세 또는 기본 Fallback 시세 유지
+          return liveNasdaqQuotes[idx] || formatNasdaqTickerItem(NASDAQ_WATCHLIST_BASE[idx], null);
+        });
+
+        renderTopBannerTickerRows(false);
+      } catch (err) {
+        // 전체 요청 실패 시에도 기존/Fallback 시세로 배너가 빈칸 없이 유지되도록 보호
+        console.warn('Finnhub 시세 조회 일시 지연으로 기본 시세를 유지합니다.', err);
+      }
+    }
+
+    function initTopBannerRollingTicker() {
+      const track = document.getElementById('nasdaqTopTickerTrack');
+      const bannerWrapper = document.getElementById('topBannerWrapper');
+      if (!track) return;
+
+      // 최초 렌더링 시 즉시 Fallback 시세로 배너를 채워 빈 화면 방지
+      renderTopBannerTickerRows(true);
+
+      if (bannerWrapper && !bannerWrapper.dataset.tickerHoverBound) {
+        bannerWrapper.dataset.tickerHoverBound = 'true';
+        bannerWrapper.addEventListener('mouseenter', () => {
+          isTopTickerPaused = true;
+        });
+        bannerWrapper.addEventListener('mouseleave', () => {
+          isTopTickerPaused = false;
+        });
+      }
+
+      if (topTickerTimer) clearInterval(topTickerTimer);
+      const rowHeight = 28; // h-7 = 28px
+      const totalOriginal = NASDAQ_WATCHLIST_BASE.length;
+
+      topTickerTimer = setInterval(() => {
+        if (isTopTickerPaused) return;
+
+        topTickerIndex += 1;
+        track.style.transition = '';
+        track.style.transform = `translateY(-${topTickerIndex * rowHeight}px)`;
+
+        if (topTickerIndex >= totalOriginal) {
+          setTimeout(() => {
+            if (!track) return;
+            track.style.transition = 'none';
+            topTickerIndex = 0;
+            track.style.transform = 'translateY(0px)';
+            void track.offsetHeight;
+            track.style.transition = '';
+          }, 520);
+        }
+      }, 3000);
+
+      // 페이지 최초 로드 시 Finnhub 실시간 시세 1회 호출 + 이후 60초마다 자동 갱신
+      refreshLiveNasdaqQuotes();
+      if (finnhubRefreshTimer) clearInterval(finnhubRefreshTimer);
+      finnhubRefreshTimer = setInterval(() => {
+        refreshLiveNasdaqQuotes();
+      }, FINNHUB_REFRESH_INTERVAL_MS);
+    }
+
+    // =========================================================================
+    // 12. 토스트 및 모바일 메뉴
     // =========================================================================
     let toastTimer = null;
     function showToast(message) {
@@ -3128,117 +3428,6 @@
       document.getElementById('mobileMenu').classList.add('hidden');
     }
 
-    let nasdaqChartInstance = null;
-    const chartDataSets = {
-      '1D': {
-        price: '21,728.25',
-        change: '+1.45%',
-        labels: ['09:00', '11:00', '13:00', '15:00', '17:00', '19:00', '21:00', '23:00', '01:00', '03:00'],
-        values: [21415, 21460, 21438, 21512, 21568, 21545, 21610, 21672, 21695, 21728.25]
-      },
-      '1W': {
-        price: '21,728.25',
-        change: '+3.18%',
-        labels: ['월', '화', '수', '목', '금', '토', '일'],
-        values: [21058, 21190, 21140, 21360, 21495, 21610, 21728.25]
-      },
-      '1M': {
-        price: '21,728.25',
-        change: '+6.42%',
-        labels: ['1주', '2주', '3주', '4주', '현재'],
-        values: [20418, 20790, 21080, 21420, 21728.25]
-      }
-    };
-
-    function initNasdaqChart() {
-      const canvas = document.getElementById('nasdaqChart');
-      if (!canvas || !window.Chart) return;
-      const ctx = canvas.getContext('2d');
-
-      const gradient = ctx.createLinearGradient(0, 0, 0, 240);
-      gradient.addColorStop(0, 'rgba(29, 99, 255, 0.45)');
-      gradient.addColorStop(0.65, 'rgba(29, 99, 255, 0.10)');
-      gradient.addColorStop(1, 'rgba(29, 99, 255, 0)');
-
-      const initial = chartDataSets['1D'];
-      nasdaqChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: initial.labels,
-          datasets: [{
-            label: 'NASDAQ 100',
-            data: initial.values,
-            borderColor: '#3B82F6',
-            borderWidth: 2.5,
-            backgroundColor: gradient,
-            fill: true,
-            tension: 0.38,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-            pointHoverBackgroundColor: '#FFFFFF',
-            pointHoverBorderColor: '#1D63FF',
-            pointHoverBorderWidth: 2.5
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0F172A',
-              titleColor: '#94A3B8',
-              bodyColor: '#FFFFFF',
-              borderColor: 'rgba(255,255,255,0.12)',
-              borderWidth: 1,
-              padding: 10,
-              displayColors: false,
-              callbacks: {
-                label: (ctx) => Number(ctx.parsed.y).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              border: { display: false },
-              ticks: { color: '#94A3B8', font: { size: 11, family: 'Pretendard Variable, sans-serif' } }
-            },
-            y: {
-              position: 'right',
-              grid: { color: 'rgba(255, 255, 255, 0.06)' },
-              border: { display: false },
-              ticks: {
-                color: '#94A3B8',
-                font: { size: 11, family: 'Pretendard Variable, sans-serif' },
-                callback: (value) => Number(value).toLocaleString('en-US')
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function updateHeroChart(range, btn) {
-      const data = chartDataSets[range];
-      if (!data || !nasdaqChartInstance) return;
-
-      document.querySelectorAll('.chart-range-btn').forEach((el) => {
-        el.classList.remove('bg-[#1D63FF]', 'text-white');
-        el.classList.add('text-slate-300');
-      });
-      btn.classList.add('bg-[#1D63FF]', 'text-white');
-      btn.classList.remove('text-slate-300');
-
-      document.getElementById('heroIndexPrice').textContent = data.price;
-      document.getElementById('heroIndexChange').innerHTML = `<span>▲</span><span>${data.change}</span>`;
-
-      nasdaqChartInstance.data.labels = data.labels;
-      nasdaqChartInstance.data.datasets[0].data = data.values;
-      nasdaqChartInstance.update();
-    }
-
     // =========================================================================
     // 13. 모달 팝업 (로그인 / 계좌개설 / 공지상세 / 초기화 확인)
     // =========================================================================
@@ -3248,7 +3437,7 @@
       const bodyEl = document.getElementById('modalBody');
 
       if (type === 'login') {
-        titleEl.textContent = 'MANGO T&T 로그인';
+        titleEl.textContent = '다이아에셋 로그인';
         bodyEl.innerHTML = `
           <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
             <p class="text-sm text-slate-600">등록하신 아이디 또는 관리자 계정으로 로그인하세요.</p>

@@ -1180,19 +1180,17 @@
     onclick="if(event.target.id==='guideViewerModal') closeGuideViewerModal()"
   >
     <div class="modal-panel w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-      <!-- 상단 타이틀 + 관리자 전용 업로드/교체/삭제 컨트롤 -->
-      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 shrink-0">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-[#1D63FF] text-white inline-flex items-center justify-center shrink-0">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
+      <!-- 상단 고정 헤더: 파란색 배지 INSTALLATION GUIDE + 제목 다이아에셋 HTS 설치 안내 + 우측 닫기(X) 버튼 -->
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white shrink-0">
+        <div class="min-w-0">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#1D63FF] text-white text-[11px] font-bold tracking-wider uppercase">
+            INSTALLATION GUIDE
           </span>
-          <div>
-            <h3 id="guideViewerTitle" class="text-base sm:text-lg font-bold text-[#08142B]">다이아에셋 설치 가이드</h3>
-            <p id="guideViewerSubtitle" class="text-xs text-slate-500">PDF 문서 또는 고해상도 이미지 설명서를 확인하세요.</p>
-          </div>
+          <h3 id="guideViewerTitle" class="mt-1.5 text-lg sm:text-xl font-extrabold tracking-tight text-[#08142B]">다이아에셋 HTS 설치 안내</h3>
+          <p id="guideViewerSubtitle" class="mt-0.5 text-xs text-slate-500">아래 5단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치할 수 있습니다.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
           <!-- 관리자 전용 설명서 관리 버튼 -->
           <div id="guideAdminControls" class="hidden items-center gap-1.5">
             <input id="guideFileUploadInput" type="file" accept=".pdf,application/pdf,image/*" class="hidden" onchange="handleGuideFileSelected(event)" />
@@ -1211,15 +1209,15 @@
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
             >
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>이미지 교체</span>
+              <span>전체 이미지 교체</span>
             </button>
             <button
               type="button"
               onclick="deleteGuideManual()"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition-colors whitespace-nowrap"
             >
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>설명서 삭제</span>
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>기본 가이드 복원</span>
             </button>
           </div>
 
@@ -1227,15 +1225,15 @@
             type="button"
             aria-label="설치 가이드 닫기"
             onclick="closeGuideViewerModal()"
-            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
 
-      <!-- 스크롤 가능한 PDF / 이미지 설명서 뷰어 본문 -->
-      <div id="guideViewerBody" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-100/70"></div>
+      <!-- 스크롤 가능한 5단계 시각적 설치 가이드 / PDF / 이미지 설명서 뷰어 본문 -->
+      <div id="guideViewerBody" class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 bg-slate-100/80 scroll-smooth"></div>
     </div>
   </div>
 
@@ -1261,7 +1259,7 @@
 
       <!-- 핵심 안내 문구 (굵게 강조) -->
       <p class="mt-3.5 text-sm sm:text-[15px] font-bold text-slate-800 leading-relaxed">
-        브라우저 우측 상단(또는 하단)에 내려받은 <span class="text-[#1D63FF] font-extrabold underline underline-offset-2">dia_setup.exe</span> 파일을 클릭해 설치를 진행해 주세요.
+        브라우저 우측 상단에 내려받은 <span class="text-[#1D63FF] font-extrabold underline underline-offset-2">dia_setup.zip</span> 파일을 클릭한 뒤, 폴더 안의 <span class="text-[#08142B] font-extrabold">dia_setup.exe</span>를 더블클릭하시면 다이아에셋 HTS 설치가 바로 진행됩니다.
       </p>
 
       <!-- 보조 안내 박스 (연한 회색 배경) -->
@@ -1445,13 +1443,16 @@
       }
     };
 
-    const IMAGE_SLOTS = ['header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup'];
+    const IMAGE_SLOTS = [
+      'header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup',
+      'guide_step_1', 'guide_step_2', 'guide_step_3', 'guide_step_4', 'guide_step_5'
+    ];
 
     // 초기 페이지 원본 HTML 저장용 맵
     const initialEditableHtml = {};
 
-    const defaultDownloadUrl = 'https://github.com';
-    const defaultDownloadFilename = 'dia_setup.exe';
+    const defaultDownloadUrl = 'https://github.com/seo9791-net123/mango-tnt/releases/download/v1.0/dia_setup.zip';
+    const defaultDownloadFilename = 'dia_setup.zip';
 
     // 런타임 상태 (Cloudinary JSON 설정 연동)
     let cmsState = {
@@ -1478,7 +1479,12 @@
         top_banner: { status: 'default', url: '', fileName: '' },
         hero_chart: { status: 'default', url: '', fileName: '' },
         hts_mockup: { status: 'default', url: '', fileName: '' },
-        wts_mockup: { status: 'default', url: '', fileName: '' }
+        wts_mockup: { status: 'default', url: '', fileName: '' },
+        guide_step_1: { status: 'default', url: '', fileName: '' },
+        guide_step_2: { status: 'default', url: '', fileName: '' },
+        guide_step_3: { status: 'default', url: '', fileName: '' },
+        guide_step_4: { status: 'default', url: '', fileName: '' },
+        guide_step_5: { status: 'default', url: '', fileName: '' }
       }
     };
 
@@ -1643,7 +1649,8 @@
       }
 
       if (typeof config.download_url === 'string') {
-        if (config.download_url && config.download_mode !== 'default') {
+        const isBareGithubHome = /^https?:\/\/github\.com\/?$/i.test(config.download_url.trim());
+        if (config.download_url && config.download_mode !== 'default' && !isBareGithubHome) {
           cmsState.mgDownload = {
             mode: config.download_mode === 'file' ? 'file' : 'url',
             download_url: config.download_url,
@@ -1763,6 +1770,7 @@
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       initDefaultBrandLogos();
+      renderGuideViewerContent();
       captureInitialEditableHtml();
       loadSessionDraftFromStorage();
       applyEditableTexts();
@@ -1783,6 +1791,7 @@
       const cloudConfig = await fetchConfigFromCloudinary();
       if (cloudConfig) {
         applyCloudConfigToState(cloudConfig);
+        renderGuideViewerContent();
         applyEditableTexts();
         renderNotices();
         renderEvents();
@@ -1878,10 +1887,16 @@
           top_banner: { status: 'default', url: '', fileName: '' },
           hero_chart: { status: 'default', url: '', fileName: '' },
           hts_mockup: { status: 'default', url: '', fileName: '' },
-          wts_mockup: { status: 'default', url: '', fileName: '' }
+          wts_mockup: { status: 'default', url: '', fileName: '' },
+          guide_step_1: { status: 'default', url: '', fileName: '' },
+          guide_step_2: { status: 'default', url: '', fileName: '' },
+          guide_step_3: { status: 'default', url: '', fileName: '' },
+          guide_step_4: { status: 'default', url: '', fileName: '' },
+          guide_step_5: { status: 'default', url: '', fileName: '' }
         }
       };
 
+      renderGuideViewerContent();
       applyEditableTexts();
       renderNotices();
       currentSlide = 0;
@@ -2365,10 +2380,6 @@
       const link = document.createElement('a');
       link.href = finalUrl;
       link.download = downloadName;
-      if (/^https?:\/\/github\.com\/?$/i.test(finalUrl)) {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-      }
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
@@ -2450,14 +2461,14 @@
               id="mgDownloadUrlInput"
               type="text"
               value="${escapeHtml(cfg.download_url || defaultDownloadUrl)}"
-              placeholder="https://github.com/.../dia_setup.exe 또는 Cloudinary URL"
+              placeholder="https://github.com/.../dia_setup.zip 또는 Cloudinary URL"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#1D63FF]"
             />
             <input
               id="mgDownloadUrlNameInput"
               type="text"
               value="${escapeHtml(cfg.fileName || defaultDownloadFilename)}"
-              placeholder="원본 파일명 (예: dia_setup.exe)"
+              placeholder="원본 파일명 (예: dia_setup.zip)"
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]"
             />
             <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
@@ -2594,11 +2605,246 @@
     }
 
     // =========================================================================
-    // 7. 'MG 설치 가이드' PDF / 이미지 설명서 팝업(모달) 뷰어 (Cloudinary 연동)
+    // 7. 5단계 시각적 설치 가이드 + PDF/이미지 설명서 팝업(모달) 뷰어 (Cloudinary 연동)
     // =========================================================================
+    const GUIDE_STEPS_DEFAULT = [
+      {
+        slotId: 'guide_step_1',
+        badge: 'STEP 01',
+        titleKey: 'guide_step_1_title',
+        title: '설치 파일 다운로드',
+        descKey: 'guide_step_1_desc',
+        desc: '메인 화면 또는 하단 메뉴의 다운로드 버튼을 클릭해 설치 파일을 내려받습니다.',
+        tip: '다운로드가 시작되면 브라우저 우측 상단 또는 하단에서 진행 상태를 확인할 수 있습니다.'
+      },
+      {
+        slotId: 'guide_step_2',
+        badge: 'STEP 02',
+        titleKey: 'guide_step_2_title',
+        title: '압축 파일(dia_setup.zip) 열기',
+        descKey: 'guide_step_2_desc',
+        desc: '다운로드 완료 후 우측 상단에 표시된 dia_setup.zip 파일을 클릭합니다.',
+        tip: '크롬(Chrome)이나 엣지(Edge) 브라우저 상단 다운로드 아이콘(↓)을 누르면 목록이 바로 열립니다.'
+      },
+      {
+        slotId: 'guide_step_3',
+        badge: 'STEP 03',
+        titleKey: 'guide_step_3_title',
+        title: '설치 프로그램(dia_setup.exe) 실행',
+        descKey: 'guide_step_3_desc',
+        desc: '열린 폴더 창에서 dia_setup.exe 파일을 더블클릭하여 설치를 시작합니다.',
+        tip: '파란색 아이콘의 dia_setup.exe 응용 프로그램 파일을 찾아 마우스로 빠르게 두 번 클릭하세요.'
+      },
+      {
+        slotId: 'guide_step_4',
+        badge: 'STEP 04',
+        titleKey: 'guide_step_4_title',
+        title: 'Windows PC 보호 창 해결하기',
+        descKey: 'guide_step_4_desc',
+        desc: '보안 안내창이 나타나면 당황하지 마시고 좌측의 추가 정보를 누른 후 아래에 나타나는 실행 버튼을 클릭하세요.',
+        tip: '① 왼쪽 [추가 정보] 글씨 클릭 → ② 하단에 새로 나타나는 [실행] 버튼 클릭 순서로 진행합니다.'
+      },
+      {
+        slotId: 'guide_step_5',
+        badge: 'STEP 05',
+        titleKey: 'guide_step_5_title',
+        title: '설치 완료 및 HTS 실행',
+        descKey: 'guide_step_5_desc',
+        desc: '설치 마법사의 \'다음\' 버튼을 눌러 완료하면 바탕화면의 아이콘으로 바로 실행할 수 있습니다.',
+        tip: '설치 완료 후 바탕화면에 생성된 [다이아에셋 HTS] 아이콘을 눌러 바로 로그인하세요.'
+      }
+    ];
+
+    function buildGuideStepIllustrationHtml(stepNum) {
+      if (stepNum === 1) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-[#08142B] shadow-inner select-none">
+            <div class="px-3 py-2 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <div class="px-3 py-0.5 rounded-md bg-white/10 text-[10px] text-slate-300 font-medium">diaasset.co.kr</div>
+              <div class="w-8"></div>
+            </div>
+            <div class="p-5 sm:p-6 relative hero-grid-bg">
+              <div class="max-w-[260px] space-y-2.5">
+                <span class="inline-block text-[10px] font-bold tracking-widest text-[#60A5FA]">GLOBAL DERIVATIVES</span>
+                <div class="text-sm sm:text-base font-extrabold text-white leading-snug">다이아에셋 트레이딩 시스템</div>
+                <div class="h-1.5 w-36 rounded-full bg-white/15"></div>
+                <div class="pt-2 flex items-center gap-2">
+                  <div class="px-3 py-2 rounded-lg border border-white/25 bg-white/10 text-white text-[11px] font-semibold">설치 가이드</div>
+                  <div class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D63FF] text-white text-[11px] font-bold shadow-lg shadow-blue-500/40 ring-4 ring-blue-400/35">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>다운로드</span>
+                    <span class="absolute -bottom-5 -right-5 pointer-events-none flex items-center gap-1">
+                      <svg class="w-6 h-6 drop-shadow-md" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 3l14 9-6.5 1.8L10 20 5 3z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+                      </svg>
+                      <span class="px-1.5 py-0.5 rounded bg-amber-400 text-[#08142B] text-[9px] font-extrabold shadow">CLICK</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (stepNum === 2) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-inner select-none">
+            <div class="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                <div class="flex gap-1 shrink-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                </div>
+                <div class="flex-1 h-5 rounded-full bg-slate-100 border border-slate-200 px-2.5 flex items-center text-[10px] text-slate-400 truncate">https://diaasset.co.kr</div>
+              </div>
+              <div class="relative shrink-0">
+                <div class="w-7 h-7 rounded-full bg-blue-50 border-2 border-[#1D63FF] text-[#1D63FF] flex items-center justify-center shadow-sm">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v11"/><polyline points="7 11 12 16 17 11"/><path d="M5 20h14"/></svg>
+                </div>
+                <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+              </div>
+            </div>
+            <div class="p-3.5 sm:p-4 flex justify-end bg-gradient-to-br from-slate-100 to-slate-200/70">
+              <div class="w-full max-w-[290px] rounded-xl bg-white border border-slate-200 shadow-lg p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 border-b border-slate-100 pb-2">
+                  <span>최근 다운로드 기록</span>
+                  <span class="text-[10px] text-emerald-600 font-semibold">완료됨</span>
+                </div>
+                <div class="relative rounded-lg bg-blue-50 border-2 border-[#1D63FF] p-2.5 flex items-center justify-between gap-2.5 shadow-sm">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-600 flex items-center justify-center shrink-0">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-[#08142B] truncate">dia_setup.zip</div>
+                      <div class="text-[10px] text-slate-500">5.97 MB · 열기 준비 완료</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-[#1D63FF] text-white text-[10px] font-bold shrink-0">클릭</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (stepNum === 3) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-inner select-none">
+            <div class="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center gap-2 text-[10px] font-semibold text-slate-600">
+                <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+                <span>내 PC &nbsp;›&nbsp; 다운로드 &nbsp;›&nbsp; dia_setup</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                <span>—</span><span>□</span><span>×</span>
+              </div>
+            </div>
+            <div class="p-3 sm:p-4 space-y-2">
+              <div class="grid grid-cols-12 text-[10px] font-semibold text-slate-400 px-2.5 pb-1 border-b border-slate-100">
+                <span class="col-span-6">이름</span>
+                <span class="col-span-3">유형</span>
+                <span class="col-span-3 text-right">크기</span>
+              </div>
+              <div class="relative grid grid-cols-12 items-center px-2.5 py-2.5 rounded-lg bg-[#E6F2FF] border-2 border-[#1D63FF] shadow-sm">
+                <div class="col-span-6 flex items-center gap-2 min-w-0">
+                  <div class="w-7 h-7 rounded-md bg-gradient-to-br from-[#1D63FF] to-[#0F2247] text-white flex items-center justify-center shrink-0 shadow">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>
+                  </div>
+                  <span class="text-xs font-extrabold text-[#08142B] truncate">dia_setup.exe</span>
+                </div>
+                <span class="col-span-3 text-[10px] font-semibold text-slate-600">응용 프로그램</span>
+                <span class="col-span-3 text-right text-[10px] font-semibold text-slate-600 tabular-nums">5,970 KB</span>
+                <span class="absolute -bottom-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-400 text-[#08142B] text-[10px] font-extrabold shadow">더블클릭</span>
+              </div>
+              <div class="grid grid-cols-12 items-center px-2.5 py-1.5 rounded-lg text-slate-400 text-[10px]">
+                <span class="col-span-6 truncate">readme.txt</span>
+                <span class="col-span-3">텍스트 문서</span>
+                <span class="col-span-3 text-right">2 KB</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (stepNum === 4) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-[#004A99] bg-[#0066CC] text-white shadow-inner p-4 sm:p-5 select-none">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm sm:text-[15px] font-bold tracking-tight">Windows의 PC 보호</div>
+              <span class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-semibold">SmartScreen</span>
+            </div>
+            <p class="mt-2 text-[11px] text-blue-100 leading-relaxed">
+              Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다. 이 앱을 실행하면 PC가 위험에 노출될 수 있습니다.
+            </p>
+            <div class="mt-3 relative flex flex-col gap-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-400 text-[#08142B] text-[10px] font-extrabold shrink-0">1</span>
+                <span class="px-2 py-0.5 rounded border-2 border-amber-300 bg-white/15 text-xs font-bold underline underline-offset-2 text-white">추가 정보</span>
+                <svg class="w-16 h-6 text-amber-300 shrink-0" viewBox="0 0 80 28" fill="none">
+                  <path d="M2 8 C 35 8, 52 10, 66 23" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3"/>
+                  <polyline points="60 23 67 24 67 17" stroke="currentColor" stroke-width="2.2" fill="none"/>
+                </svg>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <div class="relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-white text-[#08142B] text-xs font-extrabold shadow-lg ring-2 ring-amber-300">
+                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-[#08142B] text-[9px] font-extrabold">2</span>
+                  <span>실행</span>
+                </div>
+                <div class="px-3.5 py-1.5 rounded bg-white/20 text-white/85 text-xs font-medium border border-white/25">실행 안 함</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/60 p-4 shadow-inner select-none">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-7 rounded-lg bg-white border border-slate-200 shadow-sm p-3 space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-bold text-[#08142B]">
+                <span>다이아에셋 HTS 설치 마법사</span>
+                <span class="text-[#1D63FF] tabular-nums">100%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full w-full rounded-full bg-gradient-to-r from-[#1D63FF] to-emerald-500"></div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[10px] font-semibold text-emerald-600">설치가 완료되었습니다</span>
+                <span class="px-3 py-1 rounded bg-[#1D63FF] text-white text-[10px] font-bold shadow">다음 &gt;</span>
+              </div>
+            </div>
+            <div class="sm:col-span-5 rounded-lg bg-[#0B1B3B] p-3 flex flex-col items-center justify-center text-center shadow-sm">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#050D1E] border border-sky-300/40 shadow-lg flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                  <polygon points="6,4 18,4 22,10 12,21 2,10" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.3"/>
+                  <polyline points="2,10 22,10" stroke="#E0F2FE" stroke-width="1.1"/>
+                  <polyline points="8,4 12,21 16,4" stroke="#E0F2FE" stroke-width="1"/>
+                </svg>
+              </div>
+              <span class="mt-2 text-[11px] font-bold text-white leading-tight">다이아에셋 HTS</span>
+              <span class="mt-0.5 text-[9px] text-sky-300">바탕화면 바로 실행</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function openGuideViewerModal() {
       const modal = document.getElementById('guideViewerModal');
-      renderGuideViewerContent();
+      const bodyEl = document.getElementById('guideViewerBody');
+      if (!bodyEl || !bodyEl.innerHTML.trim()) {
+        renderGuideViewerContent();
+      } else {
+        applyAllImageSlots();
+        applyAdminModeUI();
+      }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       updateBodyScrollLock();
@@ -2615,13 +2861,16 @@
     function renderGuideViewerContent() {
       const bodyEl = document.getElementById('guideViewerBody');
       const subtitleEl = document.getElementById('guideViewerSubtitle');
+      if (!bodyEl) return;
       const guide = cmsState.guideManual;
 
       if (guide.mode === 'file' && guide.guide_url) {
         const isPdf = guide.guide_type === 'pdf' || /\.pdf(\?|$)/i.test(guide.guide_url);
         const safeUrl = escapeHtml(guide.guide_url);
         const safeName = escapeHtml(guide.fileName || (isPdf ? '설치_가이드.pdf' : '설치_가이드.png'));
-        subtitleEl.textContent = `등록된 설명서: ${guide.fileName || 'Cloudinary 문서'} ${guide.fileSize ? '(' + formatFileSize(guide.fileSize) + ')' : ''}`;
+        if (subtitleEl) {
+          subtitleEl.textContent = `등록된 설명서: ${guide.fileName || 'Cloudinary 문서'} ${guide.fileSize ? '(' + formatFileSize(guide.fileSize) + ')' : ''}`;
+        }
 
         if (isPdf) {
           bodyEl.innerHTML = `
@@ -2660,37 +2909,59 @@
           `;
         }
       } else {
-        subtitleEl.textContent = '다이아에셋 트레이딩 프로그램 설치 및 키움증권 연동 안내';
+        if (subtitleEl) {
+          subtitleEl.textContent = '아래 5단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치할 수 있습니다.';
+        }
+        const cardsHtml = GUIDE_STEPS_DEFAULT.map((step, index) => {
+          const stepNum = index + 1;
+          return `
+            <article class="rounded-2xl bg-white border border-slate-200/90 shadow-sm p-5 sm:p-6">
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                <div class="md:col-span-7">
+                  <div data-image-slot="${step.slotId}" class="relative rounded-xl overflow-hidden">
+                    <div class="image-slot-overlay absolute top-2.5 right-2.5 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
+                      <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('${step.slotId}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold whitespace-nowrap">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                        <span>스크린샷 이미지로 교체</span>
+                      </button>
+                      <button type="button" onclick="event.stopPropagation(); resetSingleImageSlot('${step.slotId}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold whitespace-nowrap">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>기본 그림</span>
+                      </button>
+                    </div>
+                    <div data-slot-default="${step.slotId}">${buildGuideStepIllustrationHtml(stepNum)}</div>
+                    <div data-slot-custom="${step.slotId}" class="hidden"></div>
+                  </div>
+                </div>
+                <div class="md:col-span-5 space-y-2.5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200/70 text-[#1D63FF] text-xs font-extrabold tracking-wider">${step.badge}</span>
+                  <h4 data-editable="${step.titleKey}" class="text-base sm:text-lg font-extrabold text-[#08142B] leading-snug">${escapeHtml(step.title)}</h4>
+                  <p data-editable="${step.descKey}" class="text-sm text-slate-600 leading-relaxed">${escapeHtml(step.desc)}</p>
+                  <div class="pt-1 text-xs text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2">
+                    ${escapeHtml(step.tip)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
         bodyEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-sm">
-            <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
+          <div class="space-y-4 sm:space-y-5">
+            ${cardsHtml}
+            <div class="rounded-2xl bg-[#08142B] text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D63FF] text-xs font-bold">INSTALLATION MANUAL</span>
-                <h4 class="mt-2 text-xl font-bold text-[#08142B]">다이아에셋 트레이딩 시스템 3단계 간편 설치 안내</h4>
+                <p class="text-sm sm:text-base font-bold">아직 설치 파일을 받지 못하셨나요?</p>
+                <p class="mt-0.5 text-xs text-slate-300">아래 버튼을 누르시면 다이아에셋 HTS 설치 파일(dia_setup.zip)이 즉시 다운로드됩니다.</p>
               </div>
-              <span class="text-xs text-slate-400 font-medium">다이아에셋</span>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
-                <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
-                <h5 class="mt-3 font-bold text-slate-900 text-sm">설치 파일 다운로드</h5>
-                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">메인 화면 또는 퀵 메뉴의 [다운로드] 버튼을 클릭하여 전용 설치 파일을 내려받습니다.</p>
-              </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
-                <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
-                <h5 class="mt-3 font-bold text-slate-900 text-sm">프로그램 설치 실행</h5>
-                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">다운로드된 파일을 실행한 뒤 화면 안내에 따라 약 1분 내로 설치를 완료합니다.</p>
-              </div>
-              <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
-                <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
-                <h5 class="mt-3 font-bold text-slate-900 text-sm">키움증권 계좌 연동 로그인</h5>
-                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">실행 후 발급받으신 ID/PW 및 키움증권 연동 인증으로 즉시 24시간 거래를 시작하세요.</p>
-              </div>
-            </div>
-
-            <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 p-4 text-xs text-slate-600 leading-relaxed">
-              <strong class="text-[#1449C7]">안내:</strong> 관리자 로그인 상태에서는 상단 <strong class="text-[#08142B]">[PDF/이미지 파일 업로드]</strong> 또는 <strong class="text-[#08142B]">[이미지 교체]</strong> 버튼을 통해 실제 PDF 문서나 고해상도 이미지 설명서를 Cloudinary에 등록하고 전체 저장할 수 있습니다.
+              <button
+                type="button"
+                onclick="closeGuideViewerModal(); handleMgDownload();"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors shrink-0 whitespace-nowrap"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>설치 파일 다운로드</span>
+              </button>
             </div>
           </div>
         `;
@@ -2717,6 +2988,9 @@
         };
         persistSessionDraft();
         renderGuideViewerContent();
+        applyEditableTexts();
+        applyAllImageSlots();
+        applyAdminModeUI();
         showToast(`'${file.name}' 업로드 완료! [변경사항 전체 저장]을 눌러 최종 반영하세요.`);
       } catch (err) {
         console.error(err);
@@ -2734,7 +3008,10 @@
       };
       persistSessionDraft();
       renderGuideViewerContent();
-      showToast('설명서가 삭제되었습니다. 상단 [변경사항 전체 저장]을 눌러 최종 반영하세요.');
+      applyEditableTexts();
+      applyAllImageSlots();
+      applyAdminModeUI();
+      showToast('기본 5단계 시각적 설치 가이드로 복원되었습니다. [변경사항 전체 저장]을 눌러 최종 반영하세요.');
     }
 
     // =========================================================================
@@ -2832,7 +3109,10 @@
       applyImageSlot(slotId);
       updateRestoreDeletedSlotsBtn();
       persistSessionDraft();
-      showToast('기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.');
+      const msg = slotId && slotId.startsWith('guide_step_')
+        ? '기본 설치 안내 그림으로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.'
+        : '기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.';
+      showToast(msg);
     }
 
     function applyAllImageSlots() {
@@ -2865,6 +3145,8 @@
             imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
           } else if (slotId === 'footer_logo') {
             imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20';
+          } else if (slotId.startsWith('guide_step_')) {
+            imgClass = 'w-full h-auto max-h-[260px] rounded-xl object-contain bg-slate-50 border border-slate-200 shadow-sm block mx-auto';
           }
           customEl.innerHTML = `<img src="${escapeHtml(info.url)}" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />`;
         }

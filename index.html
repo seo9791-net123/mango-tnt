@@ -194,8 +194,9 @@
       </button>
     </div>
 
-    <div data-slot-default="top_banner" class="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-4">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+    <div data-slot-default="top_banner" class="max-w-[1200px] mx-auto px-4 sm:px-6 py-2 grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-white/20">
+      <!-- 왼쪽 영역: 미국증시 LIVE (나스닥 10종목 3초 롤링) -->
+      <div class="flex items-center gap-2.5 min-w-0 py-1 lg:py-0 lg:pr-5">
         <span data-editable="banner_live_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#1D63FF] text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm">
           <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" aria-hidden="true"></span>
           <span>미국증시 LIVE</span>
@@ -209,10 +210,22 @@
           <div id="nasdaqTopTickerTrack" class="top-ticker-track flex flex-col"></div>
         </div>
       </div>
-      <a href="#events" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-white/95 hover:text-white whitespace-nowrap shrink-0 transition-opacity hover:opacity-85">
-        <span>이벤트 자세히 보기</span>
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </a>
+
+      <!-- 오른쪽 영역: 코스닥 LIVE (코스닥 10종목 3초 롤링 & 5초 호가 변동) -->
+      <div class="flex items-center gap-2.5 min-w-0 py-1 lg:py-0 lg:pl-5">
+        <span data-editable="banner_kosdaq_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#1D63FF] text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" aria-hidden="true"></span>
+          <span>코스닥 LIVE</span>
+        </span>
+        <div
+          id="kosdaqTopTickerViewport"
+          class="relative h-7 flex-1 min-w-0 overflow-hidden"
+          aria-live="polite"
+          aria-label="한국 코스닥 주요 10개 종목 실시간 시세 롤링"
+        >
+          <div id="kosdaqTopTickerTrack" class="top-ticker-track flex flex-col"></div>
+        </div>
+      </div>
     </div>
     <div data-slot-custom="top_banner" class="hidden w-full"></div>
   </div>
@@ -390,7 +403,7 @@
                       "symbols": [
                         [
                           "NASDAQ 100",
-                          "FOREXCOM:NSXUSD|1M"
+                          "NASDAQ:QQQ|1M"
                         ]
                       ],
                       "dateRange": "1M",
@@ -3315,13 +3328,14 @@
     window.addEventListener('resize', updateCarouselUI);
 
     // =========================================================================
-    // 11-2. 최상단 Finnhub 실시간 나스닥 10개 종목 세로 롤링 티커
+    // 11-2. 최상단 2분할 실시간 전광판 (미국증시 LIVE + 코스닥 LIVE)
     // =========================================================================
     const FINNHUB_API_KEY = 'dc987o9r01qvnvjkv02gdc987o9r01qvnvjkv030';
     const FINNHUB_QUOTE_BASE_URL = 'https://finnhub.io/api/v1/quote';
     const FINNHUB_REFRESH_INTERVAL_MS = 60000;
+    const KOSDAQ_TICK_INTERVAL_MS = 5000;
 
-    // 주요 나스닥 10개 종목 기본 정의 + API 장애 시 안전 Fallback 시세 데이터
+    // 왼쪽: 주요 나스닥 10개 종목 (Finnhub 연동 + 안전 Fallback)
     const NASDAQ_WATCHLIST_BASE = [
       { rank: '1위', symbol: 'NVDA', name: '엔비디아', fallbackC: 150.57, fallbackD: -1.15, fallbackDp: -0.76 },
       { rank: '2위', symbol: 'MU', name: '마이크론 테크놀로지', fallbackC: 761.10, fallbackD: 41.59, fallbackDp: 5.78 },
@@ -3335,11 +3349,39 @@
       { rank: '10위', symbol: 'AMZN', name: '아마존', fallbackC: 214.62, fallbackD: -1.34, fallbackDp: -0.62 }
     ];
 
+    // 오른쪽: 한국 코스닥 시총/거래대금 상위 10개 종목
+    const KOSDAQ_WATCHLIST_BASE = [
+      { rank: '1위', symbol: '196170', name: '알테오젠', price: 384500, prevClose: 372000 },
+      { rank: '2위', symbol: '247540', name: '에코프로비엠', price: 162800, prevClose: 158500 },
+      { rank: '3위', symbol: '086520', name: '에코프로', price: 84200, prevClose: 85300 },
+      { rank: '4위', symbol: '028300', name: 'HLB', price: 78900, prevClose: 76500 },
+      { rank: '5위', symbol: '141080', name: '리가켐바이오', price: 118400, prevClose: 113200 },
+      { rank: '6위', symbol: '145020', name: '휴젤', price: 276000, prevClose: 279500 },
+      { rank: '7위', symbol: '000250', name: '삼천당제약', price: 149200, prevClose: 142400 },
+      { rank: '8위', symbol: '277810', name: '레인보우로보틱스', price: 154600, prevClose: 151500 },
+      { rank: '9위', symbol: '214150', name: '클래시스', price: 54300, prevClose: 54700 },
+      { rank: '10위', symbol: '348370', name: '엔켐', price: 171500, prevClose: 164000 }
+    ];
+
     let liveNasdaqQuotes = NASDAQ_WATCHLIST_BASE.map((base) => formatNasdaqTickerItem(base, null));
+    let kosdaqLiveState = KOSDAQ_WATCHLIST_BASE.map((item) => ({ ...item, currentPrice: item.price }));
+    let liveKosdaqQuotes = kosdaqLiveState.map((item) => formatKosdaqTickerItem(item));
+
     let topTickerTimer = null;
     let finnhubRefreshTimer = null;
+    let kosdaqTickTimer = null;
     let topTickerIndex = 0;
     let isTopTickerPaused = false;
+
+    function getKrxTickSize(price) {
+      if (price < 2000) return 1;
+      if (price < 5000) return 5;
+      if (price < 20000) return 10;
+      if (price < 50000) return 50;
+      if (price < 200000) return 100;
+      if (price < 500000) return 500;
+      return 1000;
+    }
 
     function formatNasdaqTickerItem(base, quote) {
       const hasValidLive =
@@ -3367,8 +3409,25 @@
         name: base.name,
         price: formattedPrice,
         change: formattedChange,
-        isUp,
-        isLive: Boolean(hasValidLive)
+        isUp
+      };
+    }
+
+    function formatKosdaqTickerItem(stateItem) {
+      const price = stateItem.currentPrice;
+      const diff = price - stateItem.prevClose;
+      const dp = stateItem.prevClose > 0 ? (diff / stateItem.prevClose) * 100 : 0;
+      const isUp = diff >= 0;
+      const arrow = isUp ? '▲' : '▼';
+      const sign = isUp ? '+' : '-';
+
+      return {
+        rank: stateItem.rank,
+        symbol: stateItem.symbol,
+        name: stateItem.name,
+        price: price.toLocaleString('ko-KR') + '원',
+        change: `${arrow}${Math.abs(diff).toLocaleString('ko-KR')} (${sign}${Math.abs(dp).toFixed(2)}%)`,
+        isUp
       };
     }
 
@@ -3380,7 +3439,7 @@
       return `
         <div class="h-7 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-[13px] whitespace-nowrap overflow-hidden shrink-0">
           <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white/15 text-white text-[11px] font-bold shrink-0 tabular-nums">${escapeHtml(item.rank)}</span>
-          <span class="font-bold text-white truncate max-w-[140px] sm:max-w-none">${escapeHtml(item.name)} <span class="text-blue-100 font-semibold">(${escapeHtml(item.symbol)})</span></span>
+          <span class="font-bold text-white truncate max-w-[120px] sm:max-w-none">${escapeHtml(item.name)} <span class="text-blue-100 font-semibold">(${escapeHtml(item.symbol)})</span></span>
           <span class="text-white/40 hidden sm:inline" aria-hidden="true">|</span>
           <span data-ticker-price class="font-bold text-white tabular-nums shrink-0">${escapeHtml(item.price)}</span>
           <span class="text-white/40 hidden sm:inline" aria-hidden="true">|</span>
@@ -3389,11 +3448,11 @@
       `;
     }
 
-    function renderTopBannerTickerRows(resetPosition = false) {
-      const track = document.getElementById('nasdaqTopTickerTrack');
-      if (!track || liveNasdaqQuotes.length === 0) return;
+    function renderTickerTrack(trackId, items, resetPosition = false) {
+      const track = document.getElementById(trackId);
+      if (!track || !items || items.length === 0) return;
 
-      const loopItems = [...liveNasdaqQuotes, liveNasdaqQuotes[0]];
+      const loopItems = [...items, items[0]];
 
       // 이미 행 DOM이 생성된 상태라면 롤링 트랜지션이 끊기지 않도록 수치와 배지만 부드럽게 제자리 갱신
       if (!resetPosition && track.children.length === loopItems.length) {
@@ -3414,7 +3473,6 @@
       }
 
       track.innerHTML = loopItems.map((item) => buildTopTickerItemHtml(item)).join('');
-      topTickerIndex = 0;
       track.style.transform = 'translateY(0px)';
     }
 
@@ -3453,20 +3511,53 @@
           return liveNasdaqQuotes[idx] || formatNasdaqTickerItem(NASDAQ_WATCHLIST_BASE[idx], null);
         });
 
-        renderTopBannerTickerRows(false);
+        renderTickerTrack('nasdaqTopTickerTrack', liveNasdaqQuotes, false);
       } catch (err) {
         // 전체 요청 실패 시에도 기존/Fallback 시세로 배너가 빈칸 없이 유지되도록 보호
         console.warn('Finnhub 시세 조회 일시 지연으로 기본 시세를 유지합니다.', err);
       }
     }
 
-    function initTopBannerRollingTicker() {
-      const track = document.getElementById('nasdaqTopTickerTrack');
-      const bannerWrapper = document.getElementById('topBannerWrapper');
-      if (!track) return;
+    function tickKosdaqQuotes() {
+      // 5초마다 일부 종목(3~4개)의 호가를 실제 KRX 호가 단위에 맞춰 미세 변동
+      const indices = kosdaqLiveState.map((_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      const updateCount = 3 + Math.floor(Math.random() * 2); // 3~4개 종목 선택
+      const selected = new Set(indices.slice(0, updateCount));
 
-      // 최초 렌더링 시 즉시 Fallback 시세로 배너를 채워 빈 화면 방지
-      renderTopBannerTickerRows(true);
+      kosdaqLiveState = kosdaqLiveState.map((item, idx) => {
+        if (!selected.has(idx)) return item;
+        const tick = getKrxTickSize(item.currentPrice);
+        const stepChoices = [-2, -1, 1, 2];
+        const deltaTicks = stepChoices[Math.floor(Math.random() * stepChoices.length)];
+        let nextPrice = item.currentPrice + deltaTicks * tick;
+
+        // 기준가 대비 ±5% 범위 안에서 자연스럽게 등락 유지
+        const minAllowed = Math.round((item.price * 0.95) / tick) * tick;
+        const maxAllowed = Math.round((item.price * 1.05) / tick) * tick;
+        if (nextPrice < minAllowed) nextPrice = minAllowed + tick;
+        if (nextPrice > maxAllowed) nextPrice = maxAllowed - tick;
+
+        return { ...item, currentPrice: nextPrice };
+      });
+
+      liveKosdaqQuotes = kosdaqLiveState.map((item) => formatKosdaqTickerItem(item));
+      renderTickerTrack('kosdaqTopTickerTrack', liveKosdaqQuotes, false);
+    }
+
+    function initTopBannerRollingTicker() {
+      const nasdaqTrack = document.getElementById('nasdaqTopTickerTrack');
+      const kosdaqTrack = document.getElementById('kosdaqTopTickerTrack');
+      const bannerWrapper = document.getElementById('topBannerWrapper');
+      if (!nasdaqTrack && !kosdaqTrack) return;
+
+      // 최초 렌더링 시 즉시 양쪽 전광판을 채워 빈 화면 방지
+      topTickerIndex = 0;
+      renderTickerTrack('nasdaqTopTickerTrack', liveNasdaqQuotes, true);
+      renderTickerTrack('kosdaqTopTickerTrack', liveKosdaqQuotes, true);
 
       if (bannerWrapper && !bannerWrapper.dataset.tickerHoverBound) {
         bannerWrapper.dataset.tickerHoverBound = 'true';
@@ -3486,27 +3577,38 @@
         if (isTopTickerPaused) return;
 
         topTickerIndex += 1;
-        track.style.transition = '';
-        track.style.transform = `translateY(-${topTickerIndex * rowHeight}px)`;
+        [nasdaqTrack, kosdaqTrack].forEach((track) => {
+          if (!track) return;
+          track.style.transition = '';
+          track.style.transform = `translateY(-${topTickerIndex * rowHeight}px)`;
+        });
 
         if (topTickerIndex >= totalOriginal) {
           setTimeout(() => {
-            if (!track) return;
-            track.style.transition = 'none';
             topTickerIndex = 0;
-            track.style.transform = 'translateY(0px)';
-            void track.offsetHeight;
-            track.style.transition = '';
+            [nasdaqTrack, kosdaqTrack].forEach((track) => {
+              if (!track) return;
+              track.style.transition = 'none';
+              track.style.transform = 'translateY(0px)';
+              void track.offsetHeight;
+              track.style.transition = '';
+            });
           }, 520);
         }
       }, 3000);
 
-      // 페이지 최초 로드 시 Finnhub 실시간 시세 1회 호출 + 이후 60초마다 자동 갱신
+      // 왼쪽 미국증시: 페이지 최초 로드 시 Finnhub 실시간 시세 1회 호출 + 60초마다 자동 갱신
       refreshLiveNasdaqQuotes();
       if (finnhubRefreshTimer) clearInterval(finnhubRefreshTimer);
       finnhubRefreshTimer = setInterval(() => {
         refreshLiveNasdaqQuotes();
       }, FINNHUB_REFRESH_INTERVAL_MS);
+
+      // 오른쪽 코스닥: 5초마다 호가 단위 미세 변동 및 등락률 실시간 갱신
+      if (kosdaqTickTimer) clearInterval(kosdaqTickTimer);
+      kosdaqTickTimer = setInterval(() => {
+        tickKosdaqQuotes();
+      }, KOSDAQ_TICK_INTERVAL_MS);
     }
 
     // =========================================================================

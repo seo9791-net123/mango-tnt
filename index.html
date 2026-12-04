@@ -85,6 +85,23 @@
     .modal-panel {
       transition: opacity 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
     }
+    @keyframes indexTickFlash {
+      0% {
+        opacity: 0.45;
+        transform: translateY(-1px);
+      }
+      40% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .index-flash {
+      animation: indexTickFlash 650ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
     /* 관리자 텍스트 편집 모드 스타일 */
     body.admin-mode [data-editable] {
@@ -362,7 +379,7 @@
                 <button
                   type="button"
                   onclick="event.stopPropagation(); openMgDownloadConfigModal()"
-                  title="MG 다운로드 경로 및 파일 설정"
+                  title="다운로드 경로 및 파일 설정"
                   class="mg-gear-btn absolute -top-2.5 -right-2.5 z-20 items-center gap-1 px-2 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-400/50 text-[10px] font-bold shadow-lg whitespace-nowrap"
                 >
                   <i data-lucide="settings" class="w-3 h-3"></i>
@@ -528,12 +545,12 @@
                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>MG 다운로드</span>
+                    <span>다운로드</span>
                   </button>
                   <button
                     type="button"
                     onclick="event.stopPropagation(); openMgDownloadConfigModal()"
-                    title="MG 다운로드 경로 및 파일 설정"
+                    title="다운로드 경로 및 파일 설정"
                     class="mg-gear-btn absolute -top-2.5 -right-2.5 z-20 items-center gap-1 px-2 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-400/50 text-[10px] font-bold shadow-lg whitespace-nowrap"
                   >
                     <i data-lucide="settings" class="w-3 h-3"></i>
@@ -706,7 +723,7 @@
               <span class="w-9 h-9 rounded-lg bg-[#1D63FF]/10 text-[#1D63FF] inline-flex items-center justify-center shrink-0">
                 <i data-lucide="book-open" class="w-4 h-4"></i>
               </span>
-              <span class="text-sm font-semibold text-slate-800 group-hover:text-[#1D63FF] truncate">MG 설치 가이드</span>
+              <span class="text-sm font-semibold text-slate-800 group-hover:text-[#1D63FF] truncate">설치 가이드</span>
             </div>
             <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-[#1D63FF] group-hover:translate-x-0.5 transition-all shrink-0"></i>
           </button>
@@ -721,14 +738,14 @@
                 <span class="w-9 h-9 rounded-lg bg-[#1D63FF]/10 text-[#1D63FF] inline-flex items-center justify-center shrink-0">
                   <i data-lucide="smartphone" class="w-4 h-4"></i>
                 </span>
-                <span class="text-sm font-semibold text-slate-800 group-hover:text-[#1D63FF] truncate">MG 다운로드</span>
+                <span class="text-sm font-semibold text-slate-800 group-hover:text-[#1D63FF] truncate">다운로드</span>
               </div>
               <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-[#1D63FF] group-hover:translate-x-0.5 transition-all shrink-0"></i>
             </button>
             <button
               type="button"
               onclick="event.stopPropagation(); openMgDownloadConfigModal()"
-              title="MG 다운로드 경로 및 파일 설정"
+              title="다운로드 경로 및 파일 설정"
               class="mg-gear-btn absolute -top-2.5 -right-2 z-20 items-center gap-1 px-2 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-400/50 text-[10px] font-bold shadow-lg whitespace-nowrap"
             >
               <i data-lucide="settings" class="w-3 h-3"></i>
@@ -1170,7 +1187,7 @@
             <i data-lucide="book-open" class="w-4 h-4"></i>
           </span>
           <div>
-            <h3 id="guideViewerTitle" class="text-base sm:text-lg font-bold text-[#08142B]">다이아에셋 MG 설치 가이드</h3>
+            <h3 id="guideViewerTitle" class="text-base sm:text-lg font-bold text-[#08142B]">다이아에셋 설치 가이드</h3>
             <p id="guideViewerSubtitle" class="text-xs text-slate-500">PDF 문서 또는 고해상도 이미지 설명서를 확인하세요.</p>
           </div>
         </div>
@@ -1605,13 +1622,24 @@
       };
     }
 
+    function normalizeBrokerText(value) {
+      if (typeof value !== 'string') return value;
+      return value.replace(/대신\s*증권/g, '키움증권');
+    }
+
     function applyCloudConfigToState(config) {
       if (!config || typeof config !== 'object') return;
 
-      if (config.html_data && typeof config.html_data === 'object') {
-        cmsState.texts = config.html_data;
-      } else if (config.texts && typeof config.texts === 'object') {
-        cmsState.texts = config.texts;
+      const rawTexts = (config.html_data && typeof config.html_data === 'object')
+        ? config.html_data
+        : (config.texts && typeof config.texts === 'object' ? config.texts : null);
+
+      if (rawTexts) {
+        const normalizedTexts = {};
+        Object.keys(rawTexts).forEach((key) => {
+          normalizedTexts[key] = normalizeBrokerText(rawTexts[key]);
+        });
+        cmsState.texts = normalizedTexts;
       }
 
       if (typeof config.download_url === 'string') {
@@ -1625,8 +1653,8 @@
         } else {
           cmsState.mgDownload = {
             mode: 'default',
-            download_url: config.download_url || defaultDownloadUrl,
-            fileName: config.download_filename || defaultDownloadFilename,
+            download_url: defaultDownloadUrl,
+            fileName: defaultDownloadFilename,
             fileSize: 0
           };
         }
@@ -1661,10 +1689,20 @@
       }
 
       if (Array.isArray(config.notices)) {
-        cmsState.notices = config.notices;
+        cmsState.notices = config.notices.map((notice) => ({
+          ...notice,
+          category: normalizeBrokerText(notice.category),
+          title: normalizeBrokerText(notice.title),
+          content: normalizeBrokerText(notice.content)
+        }));
       }
       if (Array.isArray(config.events)) {
-        cmsState.events = config.events;
+        cmsState.events = config.events.map((ev) => ({
+          ...ev,
+          badge: normalizeBrokerText(ev.badge),
+          title: normalizeBrokerText(ev.title),
+          footerText: normalizeBrokerText(ev.footerText)
+        }));
       }
     }
 
@@ -1733,6 +1771,7 @@
       applyAllImageSlots();
       initTopBannerRollingTicker();
       initHeroNasdaqChart();
+      initDashboardIndexBar();
       applyAdminModeUI();
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
@@ -1749,6 +1788,7 @@
         renderEvents();
         applyAllImageSlots();
         applyAdminModeUI();
+        renderDashboardIndexBar(false);
         if (window.lucide) {
           lucide.createIcons();
         }
@@ -2358,7 +2398,7 @@
           ? `외부 링크 URL 적용됨 (${escapeHtml(cfg.fileName || cfg.download_url)})`
           : `기본 설치 파일 연결됨 (${escapeHtml(cfg.fileName || defaultDownloadFilename)} · ${escapeHtml(cfg.download_url || defaultDownloadUrl)})`;
 
-      titleEl.textContent = 'MG 다운로드 경로 및 파일 설정';
+      titleEl.textContent = '다운로드 경로 및 파일 설정';
       bodyEl.innerHTML = `
         <div class="space-y-4">
           <div id="mgStatusBadge" class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-[#1449C7] font-semibold break-all">
@@ -2467,7 +2507,7 @@
       };
       persistSessionDraft();
       closeModal();
-      showToast('MG 다운로드 경로가 적용되었습니다. 상단 [변경사항 전체 저장]으로 클라우드에 저장하세요.');
+      showToast('다운로드 경로가 적용되었습니다. 상단 [변경사항 전체 저장]으로 클라우드에 저장하세요.');
     }
 
     async function handleMgInstallerFileUpload(event) {
@@ -2550,7 +2590,7 @@
       };
       persistSessionDraft();
       openMgDownloadConfigModal();
-      showToast('MG 다운로드 경로 설정이 초기화되었습니다. [변경사항 전체 저장] 시 반영됩니다.');
+      showToast('다운로드 경로 설정이 초기화되었습니다. [변경사항 전체 저장] 시 반영됩니다.');
     }
 
     // =========================================================================
@@ -2580,7 +2620,7 @@
       if (guide.mode === 'file' && guide.guide_url) {
         const isPdf = guide.guide_type === 'pdf' || /\.pdf(\?|$)/i.test(guide.guide_url);
         const safeUrl = escapeHtml(guide.guide_url);
-        const safeName = escapeHtml(guide.fileName || (isPdf ? 'MG_설치_가이드.pdf' : 'MG_설치_가이드.png'));
+        const safeName = escapeHtml(guide.fileName || (isPdf ? '설치_가이드.pdf' : '설치_가이드.png'));
         subtitleEl.textContent = `등록된 설명서: ${guide.fileName || 'Cloudinary 문서'} ${guide.fileSize ? '(' + formatFileSize(guide.fileSize) + ')' : ''}`;
 
         if (isPdf) {
@@ -2601,7 +2641,7 @@
               </div>
               <iframe
                 src="${safeUrl}#toolbar=1&navpanes=0"
-                title="MG 설치 가이드 PDF 설명서"
+                title="설치 가이드 PDF 설명서"
                 class="w-full h-[68vh] rounded-xl border border-slate-200 bg-white shadow-sm"
               ></iframe>
             </div>
@@ -2612,7 +2652,7 @@
               <div class="rounded-xl bg-white p-2 sm:p-3 border border-slate-200 shadow-sm">
                 <img
                   src="${safeUrl}"
-                  alt="MG 설치 가이드 이미지 설명서"
+                  alt="설치 가이드 이미지 설명서"
                   class="w-full h-auto rounded-lg object-contain mx-auto"
                 />
               </div>
@@ -2620,13 +2660,13 @@
           `;
         }
       } else {
-        subtitleEl.textContent = '다이아에셋 MG 트레이딩 프로그램 설치 및 키움증권 연동 안내';
+        subtitleEl.textContent = '다이아에셋 트레이딩 프로그램 설치 및 키움증권 연동 안내';
         bodyEl.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-sm">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-[#1D63FF] text-xs font-bold">INSTALLATION MANUAL</span>
-                <h4 class="mt-2 text-xl font-bold text-[#08142B]">MG 트레이딩 시스템 3단계 간편 설치 안내</h4>
+                <h4 class="mt-2 text-xl font-bold text-[#08142B]">다이아에셋 트레이딩 시스템 3단계 간편 설치 안내</h4>
               </div>
               <span class="text-xs text-slate-400 font-medium">다이아에셋</span>
             </div>
@@ -2635,7 +2675,7 @@
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
                 <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
                 <h5 class="mt-3 font-bold text-slate-900 text-sm">설치 파일 다운로드</h5>
-                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">메인 화면 또는 퀵 메뉴의 [MG 다운로드] 버튼을 클릭하여 전용 설치 파일을 내려받습니다.</p>
+                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">메인 화면 또는 퀵 메뉴의 [다운로드] 버튼을 클릭하여 전용 설치 파일을 내려받습니다.</p>
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
                 <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
@@ -3834,6 +3874,150 @@
       heroChartRefreshTimer = setInterval(() => {
         refreshHeroNasdaqChartQuote();
       }, HERO_CHART_REFRESH_MS);
+    }
+
+    // =========================================================================
+    // 11-4. 히어로 하단 흰색 대시보드 바 4개 주요 지수 (Finnhub 실시간 연동)
+    // =========================================================================
+    const DASHBOARD_INDEX_REFRESH_MS = 60000;
+    const DASHBOARD_INDEX_CONFIG = [
+      {
+        key: 'nasdaq',
+        symbol: 'QQQ',
+        multiplier: 40.2,
+        decimals: 2,
+        priceKey: 'ticker_nasdaq_price',
+        changeKey: 'ticker_nasdaq_change',
+        fallbackPrice: '21,728.25',
+        fallbackDp: 1.45
+      },
+      {
+        key: 'sp500',
+        symbol: 'SPY',
+        multiplier: 10.02,
+        decimals: 2,
+        priceKey: 'ticker_sp500_price',
+        changeKey: 'ticker_sp500_change',
+        fallbackPrice: '6,017.50',
+        fallbackDp: 0.82
+      },
+      {
+        key: 'oil',
+        symbol: 'USO',
+        multiplier: 0.92,
+        decimals: 2,
+        priceKey: 'ticker_oil_price',
+        changeKey: 'ticker_oil_change',
+        fallbackPrice: '67.21',
+        fallbackDp: -0.41
+      },
+      {
+        key: 'gold',
+        symbol: 'GLD',
+        multiplier: 10.85,
+        decimals: 1,
+        priceKey: 'ticker_gold_price',
+        changeKey: 'ticker_gold_change',
+        fallbackPrice: '3,362.4',
+        fallbackDp: 1.12
+      }
+    ];
+
+    let dashboardIndexState = DASHBOARD_INDEX_CONFIG.map((cfg) => ({
+      ...cfg,
+      priceText: cfg.fallbackPrice,
+      dp: cfg.fallbackDp
+    }));
+    let dashboardIndexTimer = null;
+
+    function triggerIndexFlash(el) {
+      if (!el) return;
+      el.classList.remove('index-flash');
+      void el.offsetWidth;
+      el.classList.add('index-flash');
+    }
+
+    function renderDashboardIndexBar(withFlash = false) {
+      dashboardIndexState.forEach((item) => {
+        const priceEl = document.querySelector(`[data-editable="${item.priceKey}"]`);
+        const changeEl = document.querySelector(`[data-editable="${item.changeKey}"]`);
+
+        if (priceEl && document.activeElement !== priceEl) {
+          priceEl.textContent = item.priceText;
+          if (withFlash) triggerIndexFlash(priceEl);
+        }
+
+        if (changeEl && document.activeElement !== changeEl) {
+          const dp = Number.isFinite(item.dp) ? item.dp : item.fallbackDp;
+          const isUp = dp >= 0;
+          const arrow = isUp ? '▲' : '▼';
+          const sign = isUp ? '+' : '-';
+          changeEl.textContent = `${arrow} ${sign}${Math.abs(dp).toFixed(2)}%`;
+          changeEl.classList.remove('text-[#E11D48]', 'text-[#1D63FF]');
+          changeEl.classList.add(isUp ? 'text-[#E11D48]' : 'text-[#1D63FF]');
+          if (withFlash) triggerIndexFlash(changeEl);
+        }
+      });
+    }
+
+    async function fetchDashboardIndexQuote(cfg) {
+      const url = `${FINNHUB_QUOTE_BASE_URL}?symbol=${encodeURIComponent(cfg.symbol)}&token=${encodeURIComponent(FINNHUB_API_KEY)}`;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && typeof data.c === 'number' && Number.isFinite(data.c) && data.c > 0) {
+          const converted = data.c * cfg.multiplier;
+          const priceText = converted.toLocaleString('en-US', {
+            minimumFractionDigits: cfg.decimals,
+            maximumFractionDigits: cfg.decimals
+          });
+          const dp = typeof data.dp === 'number' && Number.isFinite(data.dp) ? data.dp : cfg.fallbackDp;
+          return { ...cfg, priceText, dp };
+        }
+        return null;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+
+    async function refreshDashboardIndexBar(withFlash = true) {
+      try {
+        const results = await Promise.allSettled(
+          DASHBOARD_INDEX_CONFIG.map((cfg) => fetchDashboardIndexQuote(cfg))
+        );
+
+        let updatedAny = false;
+        dashboardIndexState = results.map((result, idx) => {
+          if (result.status === 'fulfilled' && result.value) {
+            updatedAny = true;
+            return result.value;
+          }
+          return dashboardIndexState[idx];
+        });
+
+        if (updatedAny) {
+          renderDashboardIndexBar(withFlash);
+        }
+      } catch (err) {
+        // 네트워크 지연 또는 호출 제한 시 기존 Fallback 수치 유지
+      }
+    }
+
+    function initDashboardIndexBar() {
+      renderDashboardIndexBar(false);
+      refreshDashboardIndexBar(true);
+      if (dashboardIndexTimer) clearInterval(dashboardIndexTimer);
+      dashboardIndexTimer = setInterval(() => {
+        refreshDashboardIndexBar(true);
+      }, DASHBOARD_INDEX_REFRESH_MS);
     }
 
     // =========================================================================

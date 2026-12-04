@@ -359,8 +359,36 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <!-- 좌측 영역 -->
           <div class="lg:col-span-6 space-y-4">
-            <p data-editable="hero_eyebrow" class="text-xs font-semibold tracking-[0.16em] text-[#60A5FA] inline-block">GLOBAL DERIVATIVES</p>
-            <h1 data-editable="hero_title" class="headline-balance text-3xl sm:text-[36px] lg:text-[40px] font-bold leading-tight tracking-tight text-white">세계 시장을 움직이는 가장 빠른 거래의 시작</h1>
+            <div class="flex items-center justify-between gap-4">
+              <div class="space-y-2 flex-1 min-w-0">
+                <p data-editable="hero_eyebrow" class="text-xs font-semibold tracking-[0.16em] text-[#60A5FA] inline-block">GLOBAL DERIVATIVES</p>
+                <h1 data-editable="hero_title" class="headline-balance text-3xl sm:text-[36px] lg:text-[40px] font-bold leading-tight tracking-tight text-white">세계 시장을 움직이는 가장 빠른 거래의 시작</h1>
+              </div>
+
+              <!-- 공식 협약 MOU 엠블럼 이미지 슬롯 -->
+              <div data-image-slot="hero_emblem" class="relative shrink-0">
+                <div class="image-slot-overlay absolute -top-2 -right-2 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-xl">
+                  <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hero_emblem')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="image" class="w-3 h-3"></i>
+                    <span>이미지 변경</span>
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); deleteImageSlot('hero_emblem')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    <span>삭제</span>
+                  </button>
+                </div>
+
+                <div data-slot-default="hero_emblem">
+                  <img
+                    src="https://res.cloudinary.com/ducor31pp/image/upload/v1796396321/cujiweigv1caoujc2iq9.png"
+                    alt="공식 협약 엠블럼"
+                    class="w-36 md:w-44 h-auto object-contain mix-blend-lighten block"
+                  />
+                </div>
+                <div data-slot-custom="hero_emblem" class="hidden"></div>
+              </div>
+            </div>
+
             <p data-editable="hero_subtitle" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">키움증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서는 24시간 혁신적인 시장을 만나세요.</p>
 
             <!-- 좌측 하단 버튼 2개 나란히 배치: 설치 가이드 + 다운로드 (+ 관리자 경로설정 버튼) -->
@@ -636,86 +664,41 @@
             </div>
           </div>
 
-          <!-- 우측 카드 (밝은 그레이/화이트 배경): 다이아에셋 WTS -->
-          <div class="rounded-2xl bg-white text-[#08142B] p-7 sm:p-9 flex flex-col justify-between border border-slate-200 overflow-hidden">
-            <div>
-              <div class="flex items-center justify-between gap-4">
-                <span data-editable="wts_tag" class="text-xs font-bold tracking-wider text-[#1D63FF]">WEB BROWSER</span>
-                <span data-editable="wts_support" class="text-xs text-slate-500">Mac · Windows · Chrome 완벽 지원</span>
-              </div>
-              <h3 data-editable="wts_title" class="mt-3 text-2xl sm:text-[28px] font-bold tracking-tight">다이아에셋 WTS</h3>
-              <p data-editable="wts_desc" class="mt-2 text-slate-600 text-sm sm:text-base">별도 프로그램 설치 없이 웹에서 바로 거래</p>
-              <div class="mt-6">
-                <button
-                  type="button"
-                  onclick="showToast('다이아에셋 웹 트레이딩(WTS) 화면을 준비 중입니다.')"
-                  class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#08142B] hover:bg-slate-800 text-white text-sm font-semibold transition-colors whitespace-nowrap"
-                >
-                  <i data-lucide="external-link" class="w-4 h-4"></i>
-                  <span>WTS 바로가기</span>
-                </button>
-              </div>
+          <!-- 우측 카드: 100% 풀사이즈 사진 전용 카드 (텍스트/버튼 없음) -->
+          <div data-image-slot="wts_mockup" class="p-0 overflow-hidden rounded-2xl border border-slate-200 relative w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-full flex items-center justify-center bg-slate-50">
+            <!-- 관리자용 오버레이 버튼 -->
+            <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
+              <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('wts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold whitespace-nowrap">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                <span>사진 교체</span>
+              </button>
+              <button type="button" onclick="event.stopPropagation(); deleteImageSlot('wts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>삭제</span>
+              </button>
             </div>
 
-            <!-- 웹 화면 목업 그래픽 (이미지 교체/삭제 지원 슬롯) -->
-            <div class="mt-8 pt-2">
-              <div data-image-slot="wts_mockup" class="mx-auto max-w-[440px]">
-                <div class="image-slot-overlay absolute top-2 right-2 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-lg">
-                  <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('wts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
-                    <i data-lucide="image" class="w-3 h-3"></i>
-                    <span>이미지 변경</span>
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); deleteImageSlot('wts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
-                    <i data-lucide="trash-2" class="w-3 h-3"></i>
-                    <span>삭제</span>
-                  </button>
-                </div>
-
-                <div data-slot-default="wts_mockup" class="rounded-xl bg-slate-50 border border-slate-200 shadow-lg overflow-hidden">
-                  <div class="bg-slate-100 px-3.5 py-2 border-b border-slate-200 flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
-                      <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
-                    </div>
-                    <div class="px-3 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-500 font-medium">
-                      wts.diaasset.co.kr
-                    </div>
-                    <span class="text-[10px] font-semibold text-[#1D63FF]">SSL 보안</span>
-                  </div>
-                  <div class="p-3.5 bg-white grid grid-cols-12 gap-3 h-[148px]">
-                    <div class="col-span-7 flex flex-col justify-between rounded-lg bg-slate-50 border border-slate-200/80 p-2.5">
-                      <div class="flex items-center justify-between text-[11px]">
-                        <span class="font-bold text-slate-800">E-mini S&amp;P 500</span>
-                        <span class="font-bold text-[#E11D48] tabular-nums">6,017.50</span>
-                      </div>
-                      <svg viewBox="0 0 200 72" class="w-full h-20" aria-hidden="true">
-                        <defs>
-                          <linearGradient id="wtsArea" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#1D63FF" stop-opacity="0.28" />
-                            <stop offset="100%" stop-color="#1D63FF" stop-opacity="0" />
-                          </linearGradient>
-                        </defs>
-                        <path d="M0 58 L26 52 L50 55 L78 40 L106 43 L134 26 L164 29 L200 12 L200 72 L0 72 Z" fill="url(#wtsArea)" />
-                        <path d="M0 58 L26 52 L50 55 L78 40 L106 43 L134 26 L164 29 L200 12" fill="none" stroke="#1D63FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    </div>
-                    <div class="col-span-5 flex flex-col justify-between rounded-lg bg-slate-50 border border-slate-200/80 p-2.5 text-[11px]">
-                      <div class="font-semibold text-slate-700">빠른 주문</div>
-                      <div class="space-y-1.5 tabular-nums">
-                        <div class="flex justify-between text-slate-500"><span>수량</span><span class="font-semibold text-slate-900">1 계약</span></div>
-                        <div class="flex justify-between text-slate-500"><span>증거금</span><span class="font-semibold text-slate-900">$1,200</span></div>
-                      </div>
-                      <div class="grid grid-cols-2 gap-1.5 pt-1">
-                        <span class="text-center py-1 rounded bg-[#E11D48] text-white font-semibold text-[10px]">매수</span>
-                        <span class="text-center py-1 rounded bg-[#1D63FF] text-white font-semibold text-[10px]">매도</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div data-slot-custom="wts_mockup" class="hidden"></div>
+            <!-- 기본 빈 슬롯 (사진 없을 때 정중앙 [+ 고화질 사진 업로드] 버튼만 표시) -->
+            <div data-slot-default="wts_mockup" class="w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#1D63FF] bg-slate-50 flex flex-col items-center justify-center p-6 text-center transition-colors group">
+              <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#1D63FF] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                <i data-lucide="upload-cloud" class="w-7 h-7"></i>
               </div>
+              <span class="mt-4 text-sm font-extrabold text-slate-800">WTS 전용 고화질 사진 영역</span>
+              <p class="mt-1 text-xs text-slate-500 max-w-xs leading-relaxed">
+                관리자 모드에서 고화질 사진을 업로드하면 카드 전체 영역에 여백 없이 꽉 차게 표시됩니다.
+              </p>
+              <button
+                type="button"
+                onclick="triggerImageSlotUpload('wts_mockup')"
+                class="mt-5 px-5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold shadow-md transition-colors inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>+ 고화질 사진 업로드</span>
+              </button>
             </div>
+
+            <!-- 커스텀 업로드 사진 표시 영역 -->
+            <div data-slot-custom="wts_mockup" class="hidden w-full h-full absolute inset-0"></div>
           </div>
         </div>
 
@@ -1438,7 +1421,7 @@
     };
 
     const IMAGE_SLOTS = [
-      'header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup',
+      'header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup', 'hero_emblem',
       'guide_step_1', 'guide_step_2', 'guide_step_3', 'guide_step_4', 'guide_step_5'
     ];
 
@@ -1474,6 +1457,7 @@
         hero_chart: { status: 'default', url: '', fileName: '' },
         hts_mockup: { status: 'default', url: '', fileName: '' },
         wts_mockup: { status: 'default', url: '', fileName: '' },
+        hero_emblem: { status: 'default', url: '', fileName: '' },
         guide_step_1: { status: 'default', url: '', fileName: '' },
         guide_step_2: { status: 'default', url: '', fileName: '' },
         guide_step_3: { status: 'default', url: '', fileName: '' },
@@ -3139,6 +3123,10 @@
             imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
           } else if (slotId === 'footer_logo') {
             imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20';
+          } else if (slotId === 'wts_mockup') {
+            imgClass = 'w-full h-full object-cover rounded-2xl absolute inset-0 block';
+          } else if (slotId === 'hero_emblem') {
+            imgClass = 'w-36 md:w-44 h-auto object-contain mix-blend-lighten block';
           } else if (slotId.startsWith('guide_step_')) {
             imgClass = 'w-full h-auto max-h-[260px] rounded-xl object-contain bg-slate-50 border border-slate-200 shadow-sm block mx-auto';
           }

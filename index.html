@@ -239,7 +239,7 @@
             data-slot-default="header_logo"
             src=""
             alt="다이아에셋 로고"
-            class="h-9 w-auto object-contain block shrink-0"
+            class="h-9 w-auto rounded-xl object-contain block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10"
           />
           <div data-slot-custom="header_logo" class="hidden shrink-0"></div>
           <span data-editable="header_brand_name" class="text-xl font-extrabold tracking-tight text-[#08142B]">다이아에셋</span>
@@ -909,7 +909,7 @@
               data-slot-default="footer_logo"
               src=""
               alt="다이아에셋 로고"
-              class="h-9 w-auto object-contain block shrink-0"
+              class="h-9 w-auto rounded-xl object-contain block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20"
             />
             <div data-slot-custom="footer_logo" class="hidden shrink-0"></div>
             <span data-editable="footer_brand_name" class="text-xl font-extrabold tracking-tight text-white">다이아에셋</span>
@@ -1202,6 +1202,47 @@
     </div>
   </div>
 
+  <!-- 설치 파일 다운로드 안내 팝업 모달 (화면 중앙) -->
+  <div
+    id="downloadGuideModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="downloadGuideTitle"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm"
+    onclick="if(event.target.id==='downloadGuideModal') closeDownloadGuideModal()"
+  >
+    <div class="modal-panel w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 p-7 sm:p-8 text-center">
+      <!-- 상단 파란색 원형 아이콘 -->
+      <div class="w-16 h-16 mx-auto rounded-full bg-[#1D63FF] text-white inline-flex items-center justify-center shadow-lg shadow-blue-600/30">
+        <i data-lucide="arrow-down-to-line" class="w-7 h-7"></i>
+      </div>
+
+      <!-- 메인 제목 -->
+      <h3 id="downloadGuideTitle" class="mt-5 text-xl sm:text-[22px] font-extrabold tracking-tight text-[#08142B] leading-snug">
+        설치 파일 다운로드가 시작되었습니다!
+      </h3>
+
+      <!-- 핵심 안내 문구 (굵게 강조) -->
+      <p class="mt-3.5 text-sm sm:text-[15px] font-bold text-slate-800 leading-relaxed">
+        브라우저 우측 상단(또는 하단)에 내려받은 <span class="text-[#1D63FF] font-extrabold underline underline-offset-2">dia_setup.exe</span> 파일을 클릭해 설치를 진행해 주세요.
+      </p>
+
+      <!-- 보조 안내 박스 (연한 회색 배경) -->
+      <div class="mt-5 rounded-xl bg-slate-100 border border-slate-200/80 px-4 py-3.5 text-left text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+        ※ 만약 Windows PC 보호 창이 뜨면 <strong class="text-slate-800">[추가 정보] → [실행]</strong> 버튼을 누르시면 정상적으로 설치가 진행됩니다.
+      </div>
+
+      <!-- 하단 파란색 확인 버튼 -->
+      <button
+        type="button"
+        onclick="closeDownloadGuideModal()"
+        class="mt-6 w-full py-3.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm sm:text-[15px] font-bold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D63FF]"
+      >
+        확인
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. 기본 데이터, Cloudinary 연결 설정 & 상태 정의
@@ -1223,19 +1264,65 @@
     // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
     const BRAND_LOGO_URL = '';
     const FALLBACK_BRAND_LOGO_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+      `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
         <defs>
-          <linearGradient id="diaFacetTop" x1="18" y1="3" x2="18" y2="33" gradientUnits="userSpaceOnUse">
+          <linearGradient id="bg3d" x1="6" y1="2" x2="38" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1E3A8A"/>
+            <stop offset="48%" stop-color="#0F2247"/>
+            <stop offset="100%" stop-color="#050D1E"/>
+          </linearGradient>
+          <linearGradient id="rim3d" x1="22" y1="1" x2="22" y2="43" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.85"/>
+            <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.7"/>
+          </linearGradient>
+          <radialGradient id="topGlow" cx="0.35" cy="0.2" r="0.65">
+            <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#1D63FF" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gemCrownLeft" x1="10" y1="11" x2="19" y2="20" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#BAE6FD"/>
+            <stop offset="100%" stop-color="#38BDF8"/>
+          </linearGradient>
+          <linearGradient id="gemCrownMid" x1="22" y1="11" x2="22" y2="20" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#E0F2FE"/>
+            <stop offset="100%" stop-color="#60A5FA"/>
+          </linearGradient>
+          <linearGradient id="gemCrownRight" x1="26" y1="11" x2="35" y2="20" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#60A5FA"/>
-            <stop offset="55%" stop-color="#1D63FF"/>
+            <stop offset="100%" stop-color="#1D63FF"/>
+          </linearGradient>
+          <linearGradient id="gemPavLeft" x1="10" y1="20" x2="22" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3B82F6"/>
             <stop offset="100%" stop-color="#1E40AF"/>
           </linearGradient>
+          <linearGradient id="gemPavMid" x1="22" y1="20" x2="22" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60A5FA"/>
+            <stop offset="100%" stop-color="#1D63FF"/>
+          </linearGradient>
+          <linearGradient id="gemPavRight" x1="34" y1="20" x2="22" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1D4ED8"/>
+            <stop offset="100%" stop-color="#0F172A"/>
+          </linearGradient>
         </defs>
-        <rect x="1" y="1" width="34" height="34" rx="10" fill="#0F2247" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
-        <path d="M11.5 9.5H24.5L30 16L18 29L6 16L11.5 9.5Z" fill="url(#diaFacetTop)"/>
-        <path d="M11.5 9.5L14.5 16L18 9.5L21.5 16L24.5 9.5" stroke="#BAE6FD" stroke-width="1.2" stroke-linejoin="round" stroke-opacity="0.85"/>
-        <path d="M6 16H30" stroke="#BAE6FD" stroke-width="1.2" stroke-opacity="0.85"/>
-        <path d="M14.5 16L18 29L21.5 16" stroke="#93C5FD" stroke-width="1.1" stroke-linejoin="round" stroke-opacity="0.85"/>
+        <!-- 입체 베이스 (둥근 스쿼클) -->
+        <rect x="1.5" y="1.5" width="41" height="41" rx="13" fill="url(#bg3d)" stroke="url(#rim3d)" stroke-width="1.4"/>
+        <!-- 상단 광택 하이라이트 -->
+        <rect x="3" y="2.5" width="38" height="20" rx="11" fill="url(#topGlow)"/>
+        <path d="M9 4.5H35" stroke="#BAE6FD" stroke-opacity="0.35" stroke-width="1.1" stroke-linecap="round"/>
+        <!-- 다이아몬드 그림자 (입체감) -->
+        <path d="M14.5 13H29.5L35 19.5L22 35.5L9 19.5L14.5 13Z" fill="#020617" fill-opacity="0.45"/>
+        <!-- 3D 패싯 다이아몬드 크라운 (상단 면 분할) -->
+        <polygon points="14.5,11.5 19,11.5 16.8,18.5 8.8,18.5" fill="url(#gemCrownLeft)"/>
+        <polygon points="19,11.5 25,11.5 27.2,18.5 16.8,18.5" fill="url(#gemCrownMid)"/>
+        <polygon points="25,11.5 29.5,11.5 35.2,18.5 27.2,18.5" fill="url(#gemCrownRight)"/>
+        <!-- 3D 패싯 다이아몬드 파빌리온 (하단 면 분할) -->
+        <polygon points="8.8,18.5 16.8,18.5 22,34" fill="url(#gemPavLeft)"/>
+        <polygon points="16.8,18.5 27.2,18.5 22,34" fill="url(#gemPavMid)"/>
+        <polygon points="27.2,18.5 35.2,18.5 22,34" fill="url(#gemPavRight)"/>
+        <!-- 크리스탈 엣지 하이라이트 -->
+        <path d="M14.5 11.5H29.5L35.2 18.5L22 34L8.8 18.5L14.5 11.5Z" stroke="#E0F2FE" stroke-opacity="0.65" stroke-width="0.9" stroke-linejoin="round"/>
+        <path d="M8.8 18.5H35.2M19 11.5L16.8 18.5L22 34M25 11.5L27.2 18.5L22 34" stroke="#E0F2FE" stroke-opacity="0.45" stroke-width="0.8" stroke-linejoin="round"/>
       </svg>`
     );
 
@@ -2204,11 +2291,12 @@
     async function handleMgDownload() {
       const cfg = cmsState.mgDownload || { mode: 'default', download_url: '', fileName: '' };
 
+      // 다운로드 시작 즉시 중앙 설치 안내 모달 팝업 표시
+      openDownloadGuideModal();
+
       if (cfg.download_url) {
         const targetUrl = cfg.download_url.trim();
-        const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(targetUrl) || 'DIA_ASSET_MG_Setup';
-
-        showToast(`'${downloadName}' 다운로드를 시작합니다.`);
+        const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(targetUrl) || 'dia_setup.exe';
 
         // 1순위: fetch -> Blob 방식으로 새 창 없이 원본 파일명 그대로 강제 다운로드
         try {
@@ -2259,7 +2347,6 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-      showToast('MG 설치 파일 다운로드를 시작합니다.');
     }
 
     function extractFileNameFromUrl(url) {
@@ -2748,8 +2835,10 @@
           let imgClass = 'w-full h-auto rounded-2xl object-cover shadow-xl border border-white/10 block';
           if (slotId === 'top_banner') {
             imgClass = 'w-full max-h-28 object-cover block';
-          } else if (slotId === 'header_logo' || slotId === 'footer_logo') {
-            imgClass = 'h-9 w-auto object-contain block';
+          } else if (slotId === 'header_logo') {
+            imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
+          } else if (slotId === 'footer_logo') {
+            imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20';
           }
           customEl.innerHTML = `<img src="${escapeHtml(info.url)}" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />`;
         }
@@ -2768,13 +2857,31 @@
     function updateBodyScrollLock() {
       const appModalOpen = !document.getElementById('appModal').classList.contains('hidden');
       const guideModalOpen = !document.getElementById('guideViewerModal').classList.contains('hidden');
-      if (appModalOpen || guideModalOpen) {
+      const downloadModalOpen = !document.getElementById('downloadGuideModal').classList.contains('hidden');
+      if (appModalOpen || guideModalOpen || downloadModalOpen) {
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
       } else {
         document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
       }
+    }
+
+    function openDownloadGuideModal() {
+      const modal = document.getElementById('downloadGuideModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDownloadGuideModal() {
+      const modal = document.getElementById('downloadGuideModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateBodyScrollLock();
     }
 
     // =========================================================================
@@ -3583,6 +3690,7 @@
       if (event.key === 'Escape') {
         closeModal();
         closeGuideViewerModal();
+        closeDownloadGuideModal();
         hideRichTextToolbar();
       }
     });

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>다이아에셋 - 세계 시장을 움직이는 가장 빠른 거래의 시작</title>
-  <meta name="description" content="대신증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서 나스닥100, S&amp;P500, 크루드오일, 골드 등 글로벌 파생상품을 24시간 거래하세요." />
+  <meta name="description" content="키움증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서 나스닥100, S&amp;P500, 크루드오일, 골드 등 글로벌 파생상품을 24시간 거래하세요." />
   <meta property="og:title" content="다이아에셋 | 금융투자 플랫폼" />
-  <meta property="og:description" content="대신증권 MOU 협약 체결 · 실시간 거래대금 연동 해외선물 트레이딩 플랫폼" />
+  <meta property="og:description" content="키움증권 MOU 협약 체결 · 실시간 거래대금 연동 해외선물 트레이딩 플랫폼" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
 
@@ -42,6 +42,8 @@
 
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
   <style>
     * {
@@ -335,7 +337,7 @@
           <div class="lg:col-span-6 space-y-6">
             <p data-editable="hero_eyebrow" class="text-xs sm:text-sm font-semibold tracking-[0.16em] text-[#60A5FA] inline-block">GLOBAL DERIVATIVES</p>
             <h1 data-editable="hero_title" class="headline-balance text-[34px] sm:text-[44px] lg:text-[50px] font-bold leading-[1.18] tracking-tight text-white">세계 시장을 움직이는 가장 빠른 거래의 시작</h1>
-            <p data-editable="hero_subtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">대신증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서는 24시간 혁신적인 시장을 만나세요.</p>
+            <p data-editable="hero_subtitle" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">키움증권 연동으로 더 안전해진 투자 환경. 다이아에셋에서는 24시간 혁신적인 시장을 만나세요.</p>
 
             <!-- 좌측 하단 버튼 2개 나란히 배치: 설치 가이드 + 다운로드 (+ 관리자 경로설정 버튼) -->
             <div class="pt-2 flex flex-wrap items-center gap-3.5">
@@ -373,13 +375,13 @@
             <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-400">
               <span data-editable="hero_trust_1">실시간 호가 체결 0.008초</span>
               <span aria-hidden="true" class="text-slate-600">·</span>
-              <span data-editable="hero_trust_2">대신증권 예탁금 분리보관</span>
+              <span data-editable="hero_trust_2">키움증권 예탁금 분리보관</span>
               <span aria-hidden="true" class="text-slate-600">·</span>
               <span data-editable="hero_trust_3">24시간 전문 데스크 운영</span>
             </div>
           </div>
 
-          <!-- 우측 영역: TradingView 실시간 NASDAQ 100 위젯 카드 (이미지 교체/삭제 지원 슬롯) -->
+          <!-- 우측 영역: 자체 제작 실시간 NASDAQ 100 Chart.js 카드 (이미지 교체/삭제 지원 슬롯) -->
           <div class="lg:col-span-6">
             <div data-image-slot="hero_chart" class="rounded-2xl overflow-hidden">
               <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
@@ -393,55 +395,60 @@
                 </button>
               </div>
 
-              <div data-slot-default="hero_chart" class="rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-md p-3 sm:p-4 shadow-2xl overflow-hidden">
-                <div class="w-full h-[380px] sm:h-[420px] rounded-xl overflow-hidden">
-                  <!-- TradingView Widget BEGIN -->
-                  <div class="tradingview-widget-container" style="width: 100%; height: 100%;">
-                    <div class="tradingview-widget-container__widget" style="width: 100%; height: 100%;"></div>
-                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
-                    {
-                      "symbols": [
-                        [
-                          "NASDAQ 100",
-                          "NASDAQ:QQQ|1M"
-                        ]
-                      ],
-                      "dateRange": "1M",
-                      "chartOnly": false,
-                      "width": "100%",
-                      "height": "100%",
-                      "locale": "kr",
-                      "colorTheme": "dark",
-                      "autosize": true,
-                      "showVolume": false,
-                      "showMA": false,
-                      "hideDateRanges": false,
-                      "hideMarketStatus": false,
-                      "hideSymbolLogo": false,
-                      "scalePosition": "right",
-                      "scaleMode": "Normal",
-                      "fontFamily": "-apple-system, BlinkMacSystemFont, Pretendard, Roboto, Ubuntu, sans-serif",
-                      "fontSize": "11",
-                      "noTimeScale": false,
-                      "valuesTracking": "1",
-                      "changeMode": "price-and-percent",
-                      "chartType": "area",
-                      "lineColor": "#1D63FF",
-                      "topColor": "rgba(29, 99, 255, 0.36)",
-                      "bottomColor": "rgba(29, 99, 255, 0.02)",
-                      "lineWidth": 2,
-                      "lineType": 0,
-                      "dateRanges": [
-                        "1d|1",
-                        "1w|15",
-                        "1m|30",
-                        "12m|1D"
-                      ],
-                      "isTransparent": true
-                    }
-                    </script>
+              <div data-slot-default="hero_chart" class="rounded-2xl bg-[#0B1B3B]/95 border border-white/15 backdrop-blur-md p-5 sm:p-6 shadow-2xl overflow-hidden">
+                <!-- 상단 헤더: 종목명 + 초록색 깜빡이는 LIVE 배지 + 기간 선택 탭 -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">NASDAQ 100</span>
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold tracking-wider shrink-0">
+                      <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                      </span>
+                      <span>LIVE</span>
+                    </span>
                   </div>
-                  <!-- TradingView Widget END -->
+
+                  <!-- 기간 선택 탭 (1D, 1주, 1M, 1Y) -->
+                  <div role="tablist" aria-label="차트 기간 선택" class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-950/60 border border-white/10 shrink-0">
+                    <button type="button" data-chart-range="1D" onclick="selectHeroChartRange('1D')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap">1D</button>
+                    <button type="button" data-chart-range="1W" onclick="selectHeroChartRange('1W')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap">1주</button>
+                    <button type="button" data-chart-range="1M" onclick="selectHeroChartRange('1M')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1D63FF] text-white shadow-sm transition-colors whitespace-nowrap">1M</button>
+                    <button type="button" data-chart-range="1Y" onclick="selectHeroChartRange('1Y')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap">1Y</button>
+                  </div>
+                </div>
+
+                <!-- 현재 지수/가격 및 등락률 (단위 USD와 등락률 절대 겹치지 않도록 분리 배치) -->
+                <div class="mt-3.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <div class="inline-flex items-baseline gap-2 whitespace-nowrap min-w-0">
+                    <span id="heroChartPrice" class="text-[28px] sm:text-[34px] font-extrabold text-white tabular-nums tracking-tight leading-none">672.16</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-400 shrink-0">USD</span>
+                  </div>
+
+                  <span id="heroChartChange" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap shrink-0">
+                    ▲ 5.90 (+0.89%)
+                  </span>
+                </div>
+
+                <!-- Chart.js 파란색 그라데이션 영역 차트 -->
+                <div class="relative w-full h-[220px] sm:h-[248px] mt-4">
+                  <canvas id="heroNasdaqChart"></canvas>
+                </div>
+
+                <!-- 실시간 시가 / 고가 / 저가 요약 -->
+                <div class="grid grid-cols-3 gap-3 pt-3.5 mt-3.5 border-t border-white/10 text-xs">
+                  <div class="min-w-0">
+                    <span class="block text-slate-400 font-medium">시가 (OPEN)</span>
+                    <span id="heroChartOpen" class="mt-0.5 block font-bold text-slate-100 tabular-nums truncate">$663.53</span>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="block text-slate-400 font-medium">금일 고가 (HIGH)</span>
+                    <span id="heroChartHigh" class="mt-0.5 block font-bold text-rose-300 tabular-nums truncate">$675.47</span>
+                  </div>
+                  <div class="min-w-0">
+                    <span class="block text-slate-400 font-medium">금일 저가 (LOW)</span>
+                    <span id="heroChartLow" class="mt-0.5 block font-bold text-sky-300 tabular-nums truncate">$663.42</span>
+                  </div>
                 </div>
               </div>
               <div data-slot-custom="hero_chart" class="hidden"></div>
@@ -1343,9 +1350,9 @@
       {
         id: 'n1',
         category: '안내',
-        title: '대신증권 MOU 연동 시스템 정기점검 및 거래 안정화 안내',
+        title: '키움증권 MOU 연동 시스템 정기점검 및 거래 안정화 안내',
         date: '2026.03.15',
-        content: '안녕하세요, 다이아에셋입니다. 대신증권과의 실시간 거래대금 연동 및 체결 속도 개선을 위한 시스템 정기점검을 완료하였습니다. 점검 이후 모든 해외선물 종목이 정상 거래 가능합니다.'
+        content: '안녕하세요, 다이아에셋입니다. 키움증권과의 실시간 거래대금 연동 및 체결 속도 개선을 위한 시스템 정기점검을 완료하였습니다. 점검 이후 모든 해외선물 종목이 정상 거래 가능합니다.'
       },
       {
         id: 'n2',
@@ -1426,6 +1433,9 @@
     // 초기 페이지 원본 HTML 저장용 맵
     const initialEditableHtml = {};
 
+    const defaultDownloadUrl = 'https://github.com';
+    const defaultDownloadFilename = 'dia_setup.exe';
+
     // 런타임 상태 (Cloudinary JSON 설정 연동)
     let cmsState = {
       isAdmin: false,
@@ -1434,8 +1444,8 @@
       events: structuredClone(DEFAULT_EVENTS),
       mgDownload: {
         mode: 'default', // 'default' | 'url' | 'file'
-        download_url: '',
-        fileName: 'DIA_ASSET_MG_Installer.exe',
+        download_url: defaultDownloadUrl,
+        fileName: defaultDownloadFilename,
         fileSize: 0
       },
       guideManual: {
@@ -1605,18 +1615,18 @@
       }
 
       if (typeof config.download_url === 'string') {
-        if (config.download_url) {
+        if (config.download_url && config.download_mode !== 'default') {
           cmsState.mgDownload = {
             mode: config.download_mode === 'file' ? 'file' : 'url',
             download_url: config.download_url,
-            fileName: config.download_filename || 'DIA_ASSET_MG_Installer.exe',
+            fileName: config.download_filename || defaultDownloadFilename,
             fileSize: Number(config.download_filesize) || 0
           };
         } else {
           cmsState.mgDownload = {
             mode: 'default',
-            download_url: '',
-            fileName: 'DIA_ASSET_MG_Installer.exe',
+            download_url: config.download_url || defaultDownloadUrl,
+            fileName: config.download_filename || defaultDownloadFilename,
             fileSize: 0
           };
         }
@@ -1722,6 +1732,7 @@
       renderEvents();
       applyAllImageSlots();
       initTopBannerRollingTicker();
+      initHeroNasdaqChart();
       applyAdminModeUI();
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
@@ -1819,7 +1830,7 @@
         texts: {},
         notices: structuredClone(DEFAULT_NOTICES),
         events: structuredClone(DEFAULT_EVENTS),
-        mgDownload: { mode: 'default', download_url: '', fileName: 'DIA_ASSET_MG_Installer.exe', fileSize: 0 },
+        mgDownload: { mode: 'default', download_url: defaultDownloadUrl, fileName: defaultDownloadFilename, fileSize: 0 },
         guideManual: { mode: 'default', guide_url: '', guide_type: 'default', fileName: '', fileSize: 0 },
         imageSlots: {
           header_logo: { status: 'default', url: '', fileName: '' },
@@ -2301,65 +2312,27 @@
       return rawUrl;
     }
 
-    async function handleMgDownload() {
-      const cfg = cmsState.mgDownload || { mode: 'default', download_url: '', fileName: '' };
+    function handleMgDownload() {
+      const cfg = cmsState.mgDownload || { mode: 'default', download_url: defaultDownloadUrl, fileName: defaultDownloadFilename };
+      const rawUrl = (cfg.download_url && cfg.download_url.trim()) || defaultDownloadUrl;
+      const finalUrl = buildAttachmentDownloadUrl(rawUrl);
+      const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(rawUrl) || defaultDownloadFilename;
 
       // 다운로드 시작 즉시 중앙 설치 안내 모달 팝업 표시
       openDownloadGuideModal();
 
-      if (cfg.download_url) {
-        const targetUrl = cfg.download_url.trim();
-        const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(targetUrl) || 'dia_setup.exe';
-
-        // 1순위: fetch -> Blob 방식으로 새 창 없이 원본 파일명 그대로 강제 다운로드
-        try {
-          const response = await fetch(targetUrl, { mode: 'cors' });
-          if (!response.ok) throw new Error('HTTP ' + response.status);
-          const blob = await response.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = blobUrl;
-          link.download = downloadName;
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-          return;
-        } catch (err) {
-          // 2순위(외부 URL CORS 차단 등 예외 시): fl_attachment 플래그 또는 동일 창 download 트리거
-          const fallbackUrl = buildAttachmentDownloadUrl(targetUrl);
-          const link = document.createElement('a');
-          link.href = fallbackUrl;
-          link.download = downloadName;
-          link.style.display = 'none';
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          return;
-        }
-      }
-
-      // 기본 상태: 실제 브라우저 다운로드가 즉시 동작하도록 설치 안내 패키지 파일 생성 다운로드
-      const defaultPackageContent = [
-        '다이아에셋 MG Trading System Installer Package Info',
-        '==================================================',
-        '서비스명: 다이아에셋 해외선물 트레이딩 시스템 (MG)',
-        '제휴증권: 대신증권 실시간 거래대금 연동',
-        '지원환경: Windows 10 / 11 (64-bit)',
-        '',
-        '* 관리자 로그인 후 [경로설정] 아이콘에서 실제 설치 파일(.exe/.zip/.dmg/.apk/.pdf)을 업로드하거나 다운로드 URL을 지정할 수 있습니다.'
-      ].join('\r\n');
-      const fallbackBlob = new Blob([defaultPackageContent], { type: 'text/plain;charset=utf-8' });
-      const blobUrl = URL.createObjectURL(fallbackBlob);
+      // 실제 다운로드 URL 직접 연결 (<a href="..." download="dia_setup.exe">)
       const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = 'DIA_ASSET_MG_Setup_Info.txt';
+      link.href = finalUrl;
+      link.download = downloadName;
+      if (/^https?:\/\/github\.com\/?$/i.test(finalUrl)) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
     }
 
     function extractFileNameFromUrl(url) {
@@ -2383,7 +2356,7 @@
         ? `Cloudinary 파일 적용됨 (${escapeHtml(cfg.fileName)}${cfg.fileSize ? ', ' + formatFileSize(cfg.fileSize) : ''})`
         : cfg.mode === 'url' && cfg.download_url
           ? `외부 링크 URL 적용됨 (${escapeHtml(cfg.fileName || cfg.download_url)})`
-          : '기본 안내 파일 (미설정)';
+          : `기본 설치 파일 연결됨 (${escapeHtml(cfg.fileName || defaultDownloadFilename)} · ${escapeHtml(cfg.download_url || defaultDownloadUrl)})`;
 
       titleEl.textContent = 'MG 다운로드 경로 및 파일 설정';
       bodyEl.innerHTML = `
@@ -2436,15 +2409,15 @@
             <input
               id="mgDownloadUrlInput"
               type="text"
-              value="${escapeHtml(cfg.download_url || '')}"
-              placeholder="https://res.cloudinary.com/... 또는 외부 다운로드 URL"
+              value="${escapeHtml(cfg.download_url || defaultDownloadUrl)}"
+              placeholder="https://github.com/.../dia_setup.exe 또는 Cloudinary URL"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#1D63FF]"
             />
             <input
               id="mgDownloadUrlNameInput"
               type="text"
-              value="${escapeHtml(cfg.download_url ? (cfg.fileName || '') : '')}"
-              placeholder="원본 파일명 (예: DIA_ASSET_Setup.exe)"
+              value="${escapeHtml(cfg.fileName || defaultDownloadFilename)}"
+              placeholder="원본 파일명 (예: dia_setup.exe)"
               class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]"
             />
             <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
@@ -2489,7 +2462,7 @@
       cmsState.mgDownload = {
         mode: isCloudinary ? 'file' : 'url',
         download_url: url,
-        fileName: fileName || extractFileNameFromUrl(url) || 'DIA_ASSET_MG_Setup',
+        fileName: fileName || extractFileNameFromUrl(url) || defaultDownloadFilename,
         fileSize: cmsState.mgDownload.download_url === url ? (cmsState.mgDownload.fileSize || 0) : 0
       };
       persistSessionDraft();
@@ -2571,8 +2544,8 @@
     function resetMgDownloadConfig() {
       cmsState.mgDownload = {
         mode: 'default',
-        download_url: '',
-        fileName: 'DIA_ASSET_MG_Installer.exe',
+        download_url: defaultDownloadUrl,
+        fileName: defaultDownloadFilename,
         fileSize: 0
       };
       persistSessionDraft();
@@ -2647,7 +2620,7 @@
           `;
         }
       } else {
-        subtitleEl.textContent = '다이아에셋 MG 트레이딩 프로그램 설치 및 대신증권 연동 안내';
+        subtitleEl.textContent = '다이아에셋 MG 트레이딩 프로그램 설치 및 키움증권 연동 안내';
         bodyEl.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-sm">
             <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
@@ -2671,8 +2644,8 @@
               </div>
               <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-5">
                 <span class="w-7 h-7 rounded-lg bg-[#1D63FF] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
-                <h5 class="mt-3 font-bold text-slate-900 text-sm">대신증권 계좌 연동 로그인</h5>
-                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">실행 후 발급받으신 ID/PW 및 대신증권 연동 인증으로 즉시 24시간 거래를 시작하세요.</p>
+                <h5 class="mt-3 font-bold text-slate-900 text-sm">키움증권 계좌 연동 로그인</h5>
+                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">실행 후 발급받으신 ID/PW 및 키움증권 연동 인증으로 즉시 24시간 거래를 시작하세요.</p>
               </div>
             </div>
 
@@ -3612,6 +3585,258 @@
     }
 
     // =========================================================================
+    // 11-3. 메인 히어로 우측 Chart.js 실시간 NASDAQ 100 차트 (Finnhub API 연동)
+    // =========================================================================
+    const HERO_CHART_SYMBOL = 'QQQ';
+    const HERO_CHART_REFRESH_MS = 20000;
+    let heroChartInstance = null;
+    let heroChartRefreshTimer = null;
+    let heroChartRange = '1M';
+    let heroChartQuote = {
+      c: 672.16,
+      d: 5.90,
+      dp: 0.89,
+      h: 675.47,
+      l: 663.42,
+      o: 663.53,
+      pc: 666.26
+    };
+
+    function buildHeroChartSeries(range, quote) {
+      const c = Number(quote.c) || 672.16;
+      const o = Number(quote.o) || c * 0.99;
+      const h = Number(quote.h) || Math.max(c, o) * 1.005;
+      const l = Number(quote.l) || Math.min(c, o) * 0.995;
+      const pc = Number(quote.pc) || o;
+
+      if (range === '1D') {
+        const labels = ['09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00'];
+        const weights = [0.0, 0.22, 0.14, 0.35, 0.28, 0.48, 0.42, 0.65, 0.58, 0.78, 0.72, 0.88, 0.93, 1.0];
+        const span = Math.max(h - l, 0.5);
+        const data = weights.map((w, idx) => {
+          if (idx === 0) return Number(o.toFixed(2));
+          if (idx === weights.length - 1) return Number(c.toFixed(2));
+          const wave = Math.sin(idx * 1.15) * span * 0.18;
+          const val = o + (c - o) * w + wave;
+          return Number(Math.min(h, Math.max(l, val)).toFixed(2));
+        });
+        return { labels, data };
+      }
+
+      if (range === '1W') {
+        const labels = ['월 오전', '월 마감', '화 오전', '화 마감', '수 오전', '수 마감', '목 오전', '목 마감', '금 오전', '현재'];
+        const factors = [0.972, 0.978, 0.974, 0.985, 0.981, 0.989, 0.986, 0.994, 0.991, 1.0];
+        return {
+          labels,
+          data: factors.map((f, idx) => (idx === factors.length - 1 ? Number(c.toFixed(2)) : Number((pc * f).toFixed(2))))
+        };
+      }
+
+      if (range === '1Y') {
+        const labels = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '현재'];
+        const factors = [0.805, 0.828, 0.816, 0.842, 0.869, 0.892, 0.884, 0.915, 0.938, 0.961, 0.982, 1.0];
+        return {
+          labels,
+          data: factors.map((f, idx) => (idx === factors.length - 1 ? Number(c.toFixed(2)) : Number((c * f).toFixed(2))))
+        };
+      }
+
+      // 기본값: 1M (카드 가로 끝까지 꽉 찬 1개월 추이 그래프)
+      const labels = [
+        '30일전', '27일전', '24일전', '21일전', '18일전', '15일전',
+        '12일전', '9일전', '6일전', '4일전', '2일전', '전일', '현재'
+      ];
+      const factors = [
+        0.932, 0.939, 0.935, 0.946, 0.954, 0.949,
+        0.963, 0.971, 0.967, 0.981, 0.988, pc / c, 1.0
+      ];
+      return {
+        labels,
+        data: factors.map((f, idx) => (idx === factors.length - 1 ? Number(c.toFixed(2)) : Number((c * f).toFixed(2))))
+      };
+    }
+
+    function updateHeroChartQuoteUI(quote) {
+      const priceEl = document.getElementById('heroChartPrice');
+      const changeEl = document.getElementById('heroChartChange');
+      const openEl = document.getElementById('heroChartOpen');
+      const highEl = document.getElementById('heroChartHigh');
+      const lowEl = document.getElementById('heroChartLow');
+
+      const c = Number(quote.c) || 0;
+      const d = Number(quote.d) || 0;
+      const dp = Number(quote.dp) || 0;
+      const o = Number(quote.o) || c;
+      const h = Number(quote.h) || c;
+      const l = Number(quote.l) || c;
+
+      if (priceEl) {
+        priceEl.textContent = c.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (changeEl) {
+        const isUp = d >= 0;
+        const arrow = isUp ? '▲' : '▼';
+        const sign = isUp ? '+' : '-';
+        changeEl.textContent = `${arrow} ${Math.abs(d).toFixed(2)} (${sign}${Math.abs(dp).toFixed(2)}%)`;
+        changeEl.className = isUp
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap shrink-0'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-bold tabular-nums whitespace-nowrap shrink-0';
+      }
+      if (openEl) openEl.textContent = '$' + o.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (highEl) highEl.textContent = '$' + h.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (lowEl) lowEl.textContent = '$' + l.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateHeroChartTabsUI() {
+      document.querySelectorAll('[data-chart-range]').forEach((btn) => {
+        const range = btn.getAttribute('data-chart-range');
+        if (range === heroChartRange) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#1D63FF] text-white shadow-sm transition-colors whitespace-nowrap';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap';
+        }
+      });
+    }
+
+    function renderHeroNasdaqChart(animate = true) {
+      const canvas = document.getElementById('heroNasdaqChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const { labels, data } = buildHeroChartSeries(heroChartRange, heroChartQuote);
+
+      if (heroChartInstance) {
+        heroChartInstance.data.labels = labels;
+        heroChartInstance.data.datasets[0].data = data;
+        heroChartInstance.update(animate ? 'default' : 'none');
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.parentElement ? canvas.parentElement.clientHeight || 248 : 248);
+      gradient.addColorStop(0, 'rgba(29, 99, 255, 0.44)');
+      gradient.addColorStop(0.65, 'rgba(29, 99, 255, 0.14)');
+      gradient.addColorStop(1, 'rgba(29, 99, 255, 0.01)');
+
+      heroChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'NASDAQ 100 (QQQ)',
+              data,
+              borderColor: '#3B82F6',
+              borderWidth: 2.5,
+              backgroundColor: gradient,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#60A5FA',
+              pointHoverBorderColor: '#FFFFFF',
+              pointHoverBorderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          layout: {
+            padding: { top: 8, right: 0, bottom: 0, left: 0 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(8, 20, 43, 0.95)',
+              titleColor: '#94A3B8',
+              bodyColor: '#FFFFFF',
+              borderColor: 'rgba(96, 165, 250, 0.35)',
+              borderWidth: 1,
+              padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: (item) => '$' + Number(item.parsed.y).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD'
+              }
+            }
+          },
+          scales: {
+            x: {
+              offset: false,
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                color: 'rgba(148, 163, 184, 0.8)',
+                font: { size: 11, family: 'Pretendard Variable, Pretendard, sans-serif' },
+                maxRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: 6
+              }
+            },
+            y: {
+              position: 'right',
+              grid: {
+                color: 'rgba(255, 255, 255, 0.06)',
+                drawTicks: false
+              },
+              border: { display: false },
+              ticks: {
+                color: 'rgba(148, 163, 184, 0.8)',
+                font: { size: 11, family: 'Pretendard Variable, Pretendard, sans-serif' },
+                padding: 8,
+                callback: (value) => '$' + Number(value).toFixed(0)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function selectHeroChartRange(range) {
+      heroChartRange = range;
+      updateHeroChartTabsUI();
+      renderHeroNasdaqChart(true);
+    }
+
+    async function refreshHeroNasdaqChartQuote() {
+      try {
+        const url = `${FINNHUB_QUOTE_BASE_URL}?symbol=${encodeURIComponent(HERO_CHART_SYMBOL)}&token=${encodeURIComponent(FINNHUB_API_KEY)}`;
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.c === 'number' && Number.isFinite(data.c) && data.c > 0) {
+          heroChartQuote = {
+            c: data.c,
+            d: typeof data.d === 'number' ? data.d : heroChartQuote.d,
+            dp: typeof data.dp === 'number' ? data.dp : heroChartQuote.dp,
+            h: typeof data.h === 'number' && data.h > 0 ? data.h : heroChartQuote.h,
+            l: typeof data.l === 'number' && data.l > 0 ? data.l : heroChartQuote.l,
+            o: typeof data.o === 'number' && data.o > 0 ? data.o : heroChartQuote.o,
+            pc: typeof data.pc === 'number' && data.pc > 0 ? data.pc : heroChartQuote.pc
+          };
+          updateHeroChartQuoteUI(heroChartQuote);
+          renderHeroNasdaqChart(false);
+        }
+      } catch (err) {
+        // Finnhub 일시 지연 시 기존 시세 유지
+      }
+    }
+
+    function initHeroNasdaqChart() {
+      updateHeroChartTabsUI();
+      updateHeroChartQuoteUI(heroChartQuote);
+      renderHeroNasdaqChart(true);
+      refreshHeroNasdaqChartQuote();
+      if (heroChartRefreshTimer) clearInterval(heroChartRefreshTimer);
+      heroChartRefreshTimer = setInterval(() => {
+        refreshHeroNasdaqChartQuote();
+      }, HERO_CHART_REFRESH_MS);
+    }
+
+    // =========================================================================
     // 12. 토스트 및 모바일 메뉴
     // =========================================================================
     let toastTimer = null;
@@ -3675,7 +3900,7 @@
               <ul class="space-y-1 text-slate-600 text-[13px]">
                 <li>1. 본인 명의 스마트폰 및 신분증(주민등록증·운전면허증)</li>
                 <li>2. 본인 명의 시중은행 입출금 계좌</li>
-                <li>3. 대신증권 연동 계좌 또는 신규 계좌 개설 선택</li>
+                <li>3. 키움증권 연동 계좌 또는 신규 계좌 개설 선택</li>
               </ul>
             </div>
             <form onsubmit="handleAccountSubmit(event)" class="space-y-3">

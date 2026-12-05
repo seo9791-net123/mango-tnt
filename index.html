@@ -44,6 +44,8 @@
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <!-- Firebase Auth & Firestore 실시간 CMS 브리지 -->
+  <script type="module" src="/src/firebase-cms.ts"></script>
 
   <style>
     * {
@@ -166,11 +168,24 @@
   <!-- 관리자 편집 모드 상단 툴바 (로그인 후 표시) -->
   <div id="adminToolbar" class="hidden w-full bg-[#0F2247] text-white border-b border-blue-400/30 z-50">
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#1D63FF] text-white font-bold text-xs whitespace-nowrap">
           <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
           관리자 편집 모드
         </span>
+        <span id="firebaseAuthStatusBadge" class="hidden items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold whitespace-nowrap">
+          <i data-lucide="database" class="w-3 h-3"></i>
+          <span>Firestore 실시간 연결됨</span>
+        </span>
+        <button
+          type="button"
+          id="firebaseAuthConnectBtn"
+          onclick="connectGoogleAdminAuth(false)"
+          class="hidden items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold transition-colors whitespace-nowrap"
+        >
+          <i data-lucide="shield-alert" class="w-3 h-3"></i>
+          <span>Firestore Google 인증 연결</span>
+        </button>
         <span class="text-slate-200">
           문구 드래그 시 서식·링크 편집 / 이미지 hover 시 교체·삭제 / 톱니바퀴로 다운로드 경로 설정
         </span>
@@ -1736,16 +1751,7 @@
     const CLOUDINARY_UPLOAD_PRESET = 'mango_preset';
     const CLOUDINARY_AUTO_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
     const CLOUDINARY_RAW_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
-    const CLOUDINARY_CONFIG_PUBLIC_ID = 'mango_tnt_config';
-    function getCanonicalCloudConfigUrls(cacheBuster = Date.now()) {
-      const versionSegment = `v${cacheBuster}`;
-      return [
-        `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/${versionSegment}/${CLOUDINARY_CONFIG_PUBLIC_ID}.json`,
-        `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/${versionSegment}/${CLOUDINARY_CONFIG_PUBLIC_ID}`
-      ];
-    }
 
-    const SESSION_STORAGE_KEY = 'mango_tnt_cloudinary_session_v1';
     const ADMIN_ID = 'admin';
     const ADMIN_PW = 'rlathdud1~';
 
@@ -1964,7 +1970,7 @@
       return slots;
     }
 
-    // 런타임 상태 (DEFAULT_CONFIG -> localStorage 드래프트 -> 최신 Cloudinary JSON 순서로 동기화)
+    // 런타임 상태 (DEFAULT_CONFIG 초기값 -> Firebase Firestore 실시간 동기화)
     let cmsState = {
       isAdmin: false,
       texts: {},
@@ -2140,6 +2146,36 @@
       return value.replace(/대신\s*증권/g, '키움증권');
     }
 
+    // =========================================================================
+    // 2-1. Firebase Firestore 실시간 동기화 & 저장 로직
+    // =========================================================================
+    let firebaseSiteConfigUnsub = null;
+    let firebaseVisitorStatsUnsub = null;
+    let editableAutoSaveTimer = null;
+    let isFirebaseReadyWired = false;
+
+    function getFirebaseBridge() {
+      return window.diaFirebaseBridge || null;
+    }
+
+    function updateFirebaseToolbarAuthIndicator() {
+      const badgeEl = document.getElementById('firebaseAuthStatusBadge');
+      const connectBtn = document.getElementById('firebaseAuthConnectBtn');
+      const bridge = getFirebaseBridge();
+      const authState = bridge ? bridge.getAuthState() : null;
+      const isVerifiedFirebaseAdmin = Boolean(authState && authState.isAdmin);
+
+      if (badgeEl) {
+        badgeEl.classList.toggle('hidden', !isVerifiedFirebaseAdmin);
+        badgeEl.classList.toggle('inline-flex', isVerifiedFirebaseAdmin);
+      }
+      if (connectBtn) {
+        const showConnect = cmsState.isAdmin && !isVerifiedFirebaseAdmin;
+        connectBtn.classList.toggle('hidden', !showConnect);
+        connectBtn.classList.toggle('inline-flex', showConnect);
+      }
+    }
+
     function applyCloudConfigToState(config) {
       if (!config || typeof config !== 'object') return;
 
@@ -2230,142 +2266,155 @@
       }
     }
 
-    function isCanonicalCloudinaryConfigResult(result) {
-      if (!result || !result.public_id) return false;
-      const pid = String(result.public_id).trim().toLowerCase();
-      return pid === `${CLOUDINARY_CONFIG_PUBLIC_ID}.json` || pid === CLOUDINARY_CONFIG_PUBLIC_ID;
+    function applyRealtimeFirestoreConfig(cloudConfig) {
+      if (!cloudConfig || typeof cloudConfig !== 'object') return;
+      applyCloudConfigToState(cloudConfig);
+      renderGuideViewerContent();
+      applyEditableTexts();
+      renderNotices();
+      renderEvents();
+      applyAllImageSlots();
+      applyAdminModeUI();
+      renderDashboardIndexBar(false);
+      initBrokerageNoticePopup();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
     }
 
-    async function fetchConfigFromCloudinary(canonicalOnly = false) {
-      const candidateUrls = getCanonicalCloudConfigUrls(Date.now());
-      if (!canonicalOnly) {
-        try {
-          const sessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-          if (sessionRaw) {
-            const sessionData = JSON.parse(sessionRaw);
-            if (sessionData.lastConfigSecureUrl && !candidateUrls.includes(sessionData.lastConfigSecureUrl)) {
-              candidateUrls.push(sessionData.lastConfigSecureUrl);
-            }
+    async function connectGoogleAdminAuth(silent = false) {
+      const bridge = getFirebaseBridge();
+      if (!bridge) {
+        if (!silent) showToast('Firebase 인증 모듈이 아직 로드되지 않았습니다.');
+        return false;
+      }
+      try {
+        const authState = await bridge.signInWithGoogle();
+        if (!authState.isAdmin) {
+          await bridge.signOutGoogle();
+          updateFirebaseToolbarAuthIndicator();
+          showToast(`관리자 권한이 없는 Google 계정입니다 (${authState.email || '확인 불가'}).`);
+          return false;
+        }
+        cmsState.isAdmin = true;
+        applyAdminModeUI();
+        startAdminVisitorStatsSubscription();
+        if (!silent) {
+          showToast('Google 관리자 인증이 완료되었습니다. Firestore 실시간 저장이 활성화됩니다.');
+        }
+        return true;
+      } catch (err) {
+        const msg = err && err.message ? err.message : '';
+        if (!silent && !/popup-closed-by-user|cancelled-popup-request/i.test(msg)) {
+          showToast('Google 관리자 인증에 실패했습니다. 팝업 차단 여부를 확인해 주세요.');
+        }
+        return false;
+      }
+    }
+
+    async function syncCmsToFirestore(options = {}) {
+      const { silent = false, promptAuthOnFail = false } = options;
+      const bridge = getFirebaseBridge();
+      if (!bridge) {
+        if (!silent) showToast('Firebase 연결 모듈을 초기화 중입니다. 잠시 후 다시 시도해 주세요.');
+        return false;
+      }
+
+      let authState = bridge.getAuthState();
+      if (!authState || !authState.isAdmin) {
+        if (promptAuthOnFail) {
+          const ok = await connectGoogleAdminAuth(true);
+          if (!ok) return false;
+        } else {
+          if (!silent) {
+            showToast('화면에 임시 적용되었습니다. Firestore 저장을 위해 상단 [Firestore Google 인증 연결]을 완료하세요.');
           }
-        } catch (e) {
-          // 세션 캐시 파싱 무시
+          return false;
         }
       }
 
-      for (const baseUrl of candidateUrls) {
+      const payload = buildConfigJsonPayload();
+      await bridge.saveSiteConfig(payload);
+      return true;
+    }
+
+    async function autoPersistAdminChange(successToastMessage) {
+      try {
+        const saved = await syncCmsToFirestore({ silent: true, promptAuthOnFail: false });
+        if (saved) {
+          if (successToastMessage) showToast(successToastMessage);
+        } else {
+          showToast('화면에 반영되었습니다. 영구 저장을 위해 상단 [Firestore Google 인증 연결] 또는 [변경사항 전체 저장]을 눌러주세요.');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Firestore 저장 중 오류가 발생했습니다. 권한 및 네트워크를 확인해 주세요.');
+      }
+    }
+
+    function scheduleEditableTextAutoSave() {
+      if (!cmsState.isAdmin) return;
+      const bridge = getFirebaseBridge();
+      const authState = bridge ? bridge.getAuthState() : null;
+      if (!authState || !authState.isAdmin) return;
+
+      if (editableAutoSaveTimer) clearTimeout(editableAutoSaveTimer);
+      editableAutoSaveTimer = setTimeout(async () => {
         try {
-          const res = await fetch(baseUrl, {
-            method: 'GET',
-            cache: 'no-store'
-          });
-          if (!res.ok) continue;
-          const json = await res.json();
-          if (json && typeof json === 'object') {
-            return { config: json, url: baseUrl };
-          }
+          await syncCmsToFirestore({ silent: true, promptAuthOnFail: false });
         } catch (err) {
-          // 초기 상태(404) 또는 네트워크 예외 시 다음 후보 URL 확인 후 기본 화면 유지
+          console.error('텍스트 자동 저장 오류:', err);
         }
-      }
-      return null;
+      }, 600);
     }
 
-    async function uploadConfigToCloudinary(payload) {
-      const jsonBlob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const formData = new FormData();
-      formData.append('file', jsonBlob, `${CLOUDINARY_CONFIG_PUBLIC_ID}.json`);
-      formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-      formData.append('public_id', CLOUDINARY_CONFIG_PUBLIC_ID);
+    function wireFirebaseBridge() {
+      if (isFirebaseReadyWired) return;
+      const bridge = getFirebaseBridge();
+      if (!bridge) return;
+      isFirebaseReadyWired = true;
 
-      const response = await fetch(CLOUDINARY_RAW_UPLOAD_URL, {
-        method: 'POST',
-        body: formData
+      bridge.onAdminAuthChange((authState) => {
+        if (authState.isAdmin) {
+          if (!cmsState.isAdmin) {
+            cmsState.isAdmin = true;
+            applyAdminModeUI();
+          } else {
+            updateFirebaseToolbarAuthIndicator();
+          }
+          startAdminVisitorStatsSubscription();
+        } else {
+          stopAdminVisitorStatsSubscription();
+          updateFirebaseToolbarAuthIndicator();
+        }
       });
-      const result = await response.json();
-      if (!response.ok || !result.secure_url) {
-        const msg = result && result.error && result.error.message ? result.error.message : '설정 JSON 클라우드 저장 실패';
-        throw new Error(msg);
+
+      if (firebaseSiteConfigUnsub) {
+        firebaseSiteConfigUnsub();
       }
-      result._isCanonical = isCanonicalCloudinaryConfigResult(result);
-      return result;
+      firebaseSiteConfigUnsub = bridge.subscribeSiteConfig(
+        (cloudConfig) => {
+          applyRealtimeFirestoreConfig(cloudConfig);
+        },
+        (err) => {
+          console.error('Firestore site_config 실시간 구독 오류:', err);
+        }
+      );
+
+      trackVisitorOnPageLoad();
     }
 
-    function openCloudinaryOverwriteGuideModal(mode, detail = '') {
-      const modal = document.getElementById('appModal');
-      const titleEl = document.getElementById('modalTitle');
-      const bodyEl = document.getElementById('modalBody');
-      if (!modal || !titleEl || !bodyEl) return;
-
-      setAppModalWidth('max-w-lg');
-      const reasonTitle = mode === 'unique_filename'
-        ? 'Cloudinary 프리셋이 새 고유 파일명을 생성했습니다'
-        : 'Cloudinary 프리셋의 덮어쓰기(Overwrite) 권한이 필요합니다';
-      const reasonDesc = mode === 'unique_filename'
-        ? `현재 업로드 결과가 고정 경로(${CLOUDINARY_CONFIG_PUBLIC_ID}.json) 대신 임시 파일명(${escapeHtml(detail)})으로 저장되어 다른 기기에서 자동으로 찾지 못합니다.`
-        : `기존 공용 설정 파일(${CLOUDINARY_CONFIG_PUBLIC_ID}.json)을 덮어쓰는 과정에서 Cloudinary가 권한을 제한했습니다.${detail ? ' (' + escapeHtml(detail) + ')' : ''}`;
-
-      titleEl.textContent = '모든 기기 자동 동기화 설정 안내';
-      bodyEl.innerHTML = `
-        <div class="space-y-4">
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 leading-relaxed space-y-1">
-            <p class="font-bold text-amber-900">${reasonTitle}</p>
-            <p>${reasonDesc}</p>
-          </div>
-
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed space-y-1.5">
-            <p class="font-bold text-[#08142B]">Cloudinary에서 1회만 설정하면 모든 기기에 즉시 반영됩니다</p>
-            <ol class="list-decimal list-inside space-y-1 text-slate-600">
-              <li>Cloudinary 대시보드 → <strong>Settings → Upload → Upload presets</strong> 이동</li>
-              <li><strong>${escapeHtml(CLOUDINARY_UPLOAD_PRESET)}</strong> 프리셋 편집 클릭</li>
-              <li><strong>Overwrite: Enabled (ON)</strong> 및 <strong>Unique filename: Disabled (OFF)</strong>로 저장</li>
-            </ol>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onclick="openExportConfigModal()"
-              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-bold transition-colors"
-            >
-              <i data-lucide="code-2" class="w-4 h-4"></i>
-              <span>설정 코드 내보내기 (대체 방법)</span>
-            </button>
-            <button
-              type="button"
-              onclick="closeModal()"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
-            >
-              닫기
-            </button>
-          </div>
-        </div>
-      `;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      updateBodyScrollLock();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function shouldApplyCloudConfigOverDefault(cloudConfig) {
-      if (!cloudConfig || typeof cloudConfig !== 'object') return false;
-      const defaultTs = DEFAULT_CONFIG && DEFAULT_CONFIG.updated_at ? Date.parse(DEFAULT_CONFIG.updated_at) : 0;
-      const cloudTs = cloudConfig.updated_at ? Date.parse(cloudConfig.updated_at) : 0;
-      if (!Number.isFinite(defaultTs) || defaultTs <= 0) return true;
-      if (!Number.isFinite(cloudTs) || cloudTs <= 0) return false;
-      return cloudTs > defaultTs;
-    }
+    window.addEventListener('dia:firebase-ready', () => {
+      wireFirebaseBridge();
+    });
 
     // =========================================================================
-    // 3. 초기화, DEFAULT_CONFIG 우선 적용, 세션 로드 & 클라우드 동기화
+    // 3. 초기화, DEFAULT_CONFIG 기본 적용 & Firestore 실시간 동기화
     // =========================================================================
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
       initDefaultBrandLogos();
       captureInitialEditableHtml();
-      // 1) localStorage 유무와 무관하게 코드 내 DEFAULT_CONFIG의 최신 Cloudinary 이미지/설정을 우선 반영
       applyCloudConfigToState(DEFAULT_CONFIG);
-      // 2) 동일 버전의 로컬 편집 드래프트가 있는 경우에만 덮어쓰기
-      loadSessionDraftFromStorage();
       renderGuideViewerContent();
       applyEditableTexts();
       renderNotices();
@@ -2379,33 +2428,11 @@
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
       initBrokerageNoticePopup();
-      trackVisitorOnPageLoad();
       if (window.lucide) {
         lucide.createIcons();
       }
 
-      // 3) Cloudinary 클라우드에 DEFAULT_CONFIG보다 최신 저장본이 있을 경우 추가 동기화 (CDN 우회 버전 경로 사용)
-      const fetched = await fetchConfigFromCloudinary(false);
-      const cloudConfig = fetched && fetched.config ? fetched.config : null;
-      if (cloudConfig && shouldApplyCloudConfigOverDefault(cloudConfig)) {
-        const cloudTs = Date.parse(cloudConfig.updated_at);
-        if (Number.isFinite(cloudTs)) {
-          lastCloudSyncTimestamp = Math.max(lastCloudSyncTimestamp, cloudTs);
-        }
-        applyCloudConfigToState(cloudConfig);
-        persistSessionDraft(fetched.url || '');
-        renderGuideViewerContent();
-        applyEditableTexts();
-        renderNotices();
-        renderEvents();
-        applyAllImageSlots();
-        applyAdminModeUI();
-        renderDashboardIndexBar(false);
-        initBrokerageNoticePopup();
-        if (window.lucide) {
-          lucide.createIcons();
-        }
-      }
+      wireFirebaseBridge();
     });
 
     function captureInitialEditableHtml() {
@@ -2415,66 +2442,10 @@
       });
     }
 
-    function loadSessionDraftFromStorage() {
-      try {
-        cmsState.isAdmin = false;
-        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.baseConfigUpdatedAt !== DEFAULT_CONFIG.updated_at) {
-          return;
-        }
-        if (parsed.cmsState && typeof parsed.cmsState === 'object') {
-          if (parsed.cmsState.texts && Object.keys(parsed.cmsState.texts).length > 0) {
-            cmsState.texts = { ...cmsState.texts, ...parsed.cmsState.texts };
-          }
-          if (parsed.cmsState.notices) cmsState.notices = parsed.cmsState.notices;
-          if (parsed.cmsState.events) cmsState.events = parsed.cmsState.events;
-          if (parsed.cmsState.mgDownload) cmsState.mgDownload = parsed.cmsState.mgDownload;
-          if (parsed.cmsState.guideManual) cmsState.guideManual = parsed.cmsState.guideManual;
-          if (parsed.cmsState.noticePopup) {
-            cmsState.noticePopup = { ...cmsState.noticePopup, ...parsed.cmsState.noticePopup };
-          }
-          if (parsed.cmsState.imageSlots) {
-            IMAGE_SLOTS.forEach((slotId) => {
-              const draftSlot = parsed.cmsState.imageSlots[slotId];
-              if (draftSlot && (draftSlot.status === 'custom' || draftSlot.status === 'deleted')) {
-                cmsState.imageSlots[slotId] = draftSlot;
-              }
-            });
-          }
-        }
-      } catch (err) {
-        console.warn('세션 정보를 불러오는 중 오류가 발생했습니다.', err);
-      }
-    }
-
-    function persistSessionDraft(lastConfigSecureUrl = null) {
-      try {
-        const existingRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-        const existing = existingRaw ? JSON.parse(existingRaw) : {};
-        const nextSession = {
-          isAdmin: cmsState.isAdmin,
-          baseConfigUpdatedAt: DEFAULT_CONFIG.updated_at,
-          lastConfigSecureUrl: lastConfigSecureUrl || existing.lastConfigSecureUrl || '',
-          cmsState: {
-            texts: cmsState.texts,
-            notices: cmsState.notices,
-            events: cmsState.events,
-            mgDownload: cmsState.mgDownload,
-            guideManual: cmsState.guideManual,
-            noticePopup: cmsState.noticePopup,
-            imageSlots: cmsState.imageSlots
-          }
-        };
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(nextSession));
-      } catch (err) {
-        console.warn('세션 저장 오류:', err);
-      }
-    }
-
     function applyEditableTexts() {
+      const activeEl = document.activeElement;
       document.querySelectorAll('[data-editable]').forEach((el) => {
+        if (cmsState.isAdmin && activeEl === el) return;
         const key = el.getAttribute('data-editable');
         if (Object.prototype.hasOwnProperty.call(cmsState.texts, key)) {
           el.innerHTML = sanitizeEditableHtml(cmsState.texts[key]);
@@ -2489,45 +2460,18 @@
       const originalHtml = saveBtn ? saveBtn.innerHTML : '';
       if (saveBtn) {
         saveBtn.disabled = true;
-        saveBtn.innerHTML = '<span>클라우드 저장 중...</span>';
+        saveBtn.innerHTML = '<span>Firestore 저장 중...</span>';
       }
 
       try {
-        const payload = buildConfigJsonPayload();
-        const result = await uploadConfigToCloudinary(payload);
-        persistSessionDraft(result.secure_url);
-
-        if (!result._isCanonical) {
-          openCloudinaryOverwriteGuideModal('unique_filename', result.public_id || '');
-          return;
-        }
-
-        // 모든 기기·브라우저 공용 경로에서 최신 저장본 즉시 조회 가능한지 검증
-        let verified = false;
-        for (let attempt = 0; attempt < 2; attempt += 1) {
-          if (attempt > 0) {
-            await new Promise((r) => setTimeout(r, 500));
-          }
-          const check = await fetchConfigFromCloudinary(true);
-          if (check && check.config && check.config.updated_at === payload.updated_at) {
-            verified = true;
-            break;
-          }
-        }
-
-        if (verified) {
-          showToast('모든 변경사항이 Cloudinary에 저장되어 모든 기기·브라우저에 동일하게 적용됩니다.');
-        } else {
-          showToast('Cloudinary에 저장 완료되었습니다. 다른 기기에서는 새로고침 시 반영됩니다.');
+        const saved = await syncCmsToFirestore({ silent: false, promptAuthOnFail: true });
+        if (saved) {
+          showToast('모든 변경사항이 Firebase Firestore에 저장되어 모든 기기·브라우저에 실시간 반영됩니다.');
         }
       } catch (err) {
         console.error(err);
         const msg = err && err.message ? err.message : '';
-        if (/overwrite|already exists|public_id|preset/i.test(msg)) {
-          openCloudinaryOverwriteGuideModal('overwrite_disabled', msg);
-        } else {
-          showToast(`저장 실패: ${msg}`);
-        }
+        showToast(`저장 실패: ${msg}`);
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
@@ -2561,17 +2505,13 @@
       closeModal();
 
       try {
-        const resetPayload = buildConfigJsonPayload();
-        const result = await uploadConfigToCloudinary(resetPayload);
-        persistSessionDraft(result.secure_url);
-        if (result._isCanonical) {
-          showToast('모든 내용이 초기 상태로 복원되어 Cloudinary를 통해 전 기기에 반영되었습니다.');
-        } else {
-          openCloudinaryOverwriteGuideModal('unique_filename', result.public_id || '');
+        const saved = await syncCmsToFirestore({ silent: false, promptAuthOnFail: true });
+        if (saved) {
+          showToast('모든 내용이 초기 상태로 복원되어 Firestore를 통해 전 기기에 실시간 반영되었습니다.');
         }
       } catch (err) {
-        persistSessionDraft('');
-        showToast('화면이 초기 상태로 복원되었습니다. (클라우드 동기화 시 전체 저장을 눌러주세요.)');
+        console.error(err);
+        showToast('화면이 초기 상태로 복원되었습니다. (Firestore 동기화 시 전체 저장을 눌러주세요.)');
       }
     }
 
@@ -2628,15 +2568,24 @@
         });
       }
 
+      updateFirebaseToolbarAuthIndicator();
       updateRestoreDeletedSlotsBtn();
       renderNotices();
       renderEvents();
       if (window.lucide) lucide.createIcons();
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
       cmsState.isAdmin = false;
-      persistSessionDraft();
+      stopAdminVisitorStatsSubscription();
+      const bridge = getFirebaseBridge();
+      if (bridge && bridge.getAuthState().isSignedIn) {
+        try {
+          await bridge.signOutGoogle();
+        } catch (err) {
+          console.warn('Google signOut error:', err);
+        }
+      }
       applyAdminModeUI();
       showToast('관리자 모드에서 로그아웃되었습니다.');
     }
@@ -2691,6 +2640,14 @@
           positionToolbarOverRange(savedRange);
         }
       }, { passive: true });
+
+      document.addEventListener('focusout', (e) => {
+        if (!cmsState.isAdmin) return;
+        const target = e.target;
+        if (target && target.closest && target.closest('[data-editable]')) {
+          scheduleEditableTextAutoSave();
+        }
+      });
     }
 
     function findEditableAncestor(node) {
@@ -2861,6 +2818,7 @@
       savedRange = newRange.cloneRange();
       syncToolbarStateFromRange(savedRange);
       positionToolbarOverRange(savedRange);
+      scheduleEditableTextAutoSave();
     }
 
     function applyFontFamilyToSelection(fontFamily) {
@@ -2973,7 +2931,8 @@
       closeLinkPromptRow();
       syncToolbarStateFromRange(savedRange);
       positionToolbarOverRange(savedRange);
-      showToast('하이퍼링크가 적용되었습니다. (상단 전체 저장 버튼으로 영구 저장)');
+      scheduleEditableTextAutoSave();
+      showToast('하이퍼링크가 적용되었습니다.');
     }
 
     function removeLinkFromSelection() {
@@ -2993,6 +2952,7 @@
         anchor.remove();
         closeLinkPromptRow();
         hideRichTextToolbar();
+        scheduleEditableTextAutoSave();
         showToast('링크가 해제되었습니다.');
       }
     }
@@ -3176,9 +3136,8 @@
         fileName: fileName || extractFileNameFromUrl(url) || defaultDownloadFilename,
         fileSize: cmsState.mgDownload.download_url === url ? (cmsState.mgDownload.fileSize || 0) : 0
       };
-      persistSessionDraft();
       closeModal();
-      showToast('다운로드 경로가 적용되었습니다. 상단 [변경사항 전체 저장]으로 클라우드에 저장하세요.');
+      void autoPersistAdminChange('다운로드 경로가 Firestore에 실시간 저장되었습니다.');
     }
 
     async function handleMgInstallerFileUpload(event) {
@@ -3226,7 +3185,6 @@
           fileName: file.name,
           fileSize: file.size || uploaded.bytes || 0
         };
-        persistSessionDraft();
 
         // 반환된 secure_url과 원본 파일명을 입력칸에 자동 채움
         if (urlInput) urlInput.value = uploaded.secure_url;
@@ -3238,7 +3196,7 @@
         if (progressPct) progressPct.textContent = '100%';
         if (progressBar) progressBar.style.width = '100%';
 
-        showToast(`'${file.name}' 업로드 및 저장 완료! 상단 [변경사항 전체 저장] 시 모든 방문자에게 적용됩니다.`);
+        await autoPersistAdminChange(`'${file.name}' 업로드 및 Firestore 실시간 저장이 완료되었습니다.`);
       } catch (err) {
         console.error(err);
         if (progressText) progressText.textContent = `업로드 실패: ${err.message}`;
@@ -3259,9 +3217,8 @@
         fileName: defaultDownloadFilename,
         fileSize: 0
       };
-      persistSessionDraft();
       openMgDownloadConfigModal();
-      showToast('다운로드 경로 설정이 초기화되었습니다. [변경사항 전체 저장] 시 반영됩니다.');
+      void autoPersistAdminChange('다운로드 경로 설정이 초기화되어 Firestore에 저장되었습니다.');
     }
 
     // =========================================================================
@@ -3787,12 +3744,11 @@
           fileName: file.name,
           fileSize: file.size || uploaded.bytes || 0
         };
-        persistSessionDraft();
         renderGuideViewerContent();
         applyEditableTexts();
         applyAllImageSlots();
         applyAdminModeUI();
-        showToast(`'${file.name}' 업로드 완료! [변경사항 전체 저장]을 눌러 최종 반영하세요.`);
+        await autoPersistAdminChange(`'${file.name}' 설명서가 Firestore에 실시간 저장되었습니다.`);
       } catch (err) {
         console.error(err);
         showToast(`설명서 업로드 실패: ${err.message}`);
@@ -3807,16 +3763,15 @@
         fileName: '',
         fileSize: 0
       };
-      persistSessionDraft();
       renderGuideViewerContent();
       applyEditableTexts();
       applyAllImageSlots();
       applyAdminModeUI();
-      showToast('기본 10단계 시각적 설치 가이드로 복원되었습니다. [변경사항 전체 저장]을 눌러 최종 반영하세요.');
+      void autoPersistAdminChange('기본 10단계 시각적 설치 가이드로 복원되어 Firestore에 저장되었습니다.');
     }
 
     // =========================================================================
-    // 8. 페이지 내 모든 이미지·목업·배너 수정·교체·삭제 기능 (Cloudinary 연동)
+    // 8. 페이지 내 모든 이미지·목업·배너 수정·교체·삭제 기능 (Cloudinary + Firestore 연동)
     // =========================================================================
     function triggerImageSlotUpload(slotId) {
       activeUploadSlotId = slotId;
@@ -3842,11 +3797,10 @@
           fileName: file.name
         };
         applyImageSlot(slotId);
-        persistSessionDraft();
         if (slotId === 'notice_popup_banner') {
           refreshNoticePopupSettingsModalPreview();
         }
-        showToast('이미지가 교체되었습니다. 상단 [변경사항 전체 저장]을 눌러 최종 반영하세요.');
+        await autoPersistAdminChange('Cloudinary 이미지 URL이 Firestore에 저장되어 모든 기기에 즉시 반영됩니다.');
       } catch (err) {
         console.error(err);
         showToast(`이미지 업로드 실패: ${err.message}`);
@@ -3861,8 +3815,7 @@
       };
       applyImageSlot(slotId);
       updateRestoreDeletedSlotsBtn();
-      persistSessionDraft();
-      showToast('해당 이미지 영역이 숨김 처리되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.');
+      void autoPersistAdminChange('해당 이미지 영역 숨김 설정이 Firestore에 저장되었습니다.');
     }
 
     function restoreAllDeletedImageSlots() {
@@ -3873,8 +3826,7 @@
       });
       applyAllImageSlots();
       updateRestoreDeletedSlotsBtn();
-      persistSessionDraft();
-      showToast('삭제(숨김) 처리되었던 이미지 영역이 복원되었습니다.');
+      void autoPersistAdminChange('삭제(숨김) 처리되었던 이미지 영역이 복원되어 Firestore에 저장되었습니다.');
     }
 
     function updateRestoreDeletedSlotsBtn() {
@@ -3915,13 +3867,12 @@
         refreshNoticePopupSettingsModalPreview();
       }
       updateRestoreDeletedSlotsBtn();
-      persistSessionDraft();
       const msg = slotId && slotId.startsWith('guide_step_')
-        ? '기본 설치 안내 그림으로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.'
+        ? '기본 설치 안내 그림으로 복원되어 Firestore에 저장되었습니다.'
         : (slotId === 'notice_popup_banner'
-          ? '기본 증권사 포스터 배너로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.'
-          : '기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.');
-      showToast(msg);
+          ? '기본 증권사 포스터 배너로 복원되어 Firestore에 저장되었습니다.'
+          : '기본 로고 이미지로 복원되어 Firestore에 저장되었습니다.');
+      void autoPersistAdminChange(msg);
     }
 
     function applyAllImageSlots() {
@@ -4177,16 +4128,15 @@
         showToast('새 공지사항이 추가되었습니다.');
       }
 
-      persistSessionDraft();
       renderNotices();
       closeModal();
+      void autoPersistAdminChange(editId ? '공지사항이 수정되어 Firestore에 저장되었습니다.' : '새 공지사항이 추가되어 Firestore에 저장되었습니다.');
     }
 
     function deleteNotice(id) {
       cmsState.notices = cmsState.notices.filter((n) => n.id !== id);
-      persistSessionDraft();
       renderNotices();
-      showToast('공지사항이 삭제되었습니다.');
+      void autoPersistAdminChange('공지사항이 삭제되어 Firestore에 저장되었습니다.');
     }
 
     // =========================================================================
@@ -4365,9 +4315,9 @@
         showToast('새 이벤트 카드가 추가되었습니다.');
       }
 
-      persistSessionDraft();
       renderEvents();
       closeModal();
+      void autoPersistAdminChange(editId ? '이벤트 카드가 수정되어 Firestore에 저장되었습니다.' : '새 이벤트 카드가 추가되어 Firestore에 저장되었습니다.');
     }
 
     function deleteEvent(id) {
@@ -4375,9 +4325,8 @@
       if (currentSlide >= cmsState.events.length) {
         currentSlide = 0;
       }
-      persistSessionDraft();
       renderEvents();
-      showToast('이벤트 카드가 삭제되었습니다.');
+      void autoPersistAdminChange('이벤트 카드가 삭제되어 Firestore에 저장되었습니다.');
     }
 
     function getVisibleCount() {
@@ -5179,25 +5128,52 @@
       const bodyEl = document.getElementById('modalBody');
 
       if (type === 'login') {
-        titleEl.textContent = '다이아에셋 로그인';
+        titleEl.textContent = '다이아에셋 관리자 로그인';
         bodyEl.innerHTML = `
-          <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-            <p class="text-sm text-slate-600">등록하신 아이디 또는 관리자 계정으로 로그인하세요.</p>
-            <div>
-              <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1.5">아이디</label>
-              <input id="loginId" type="text" required autocomplete="username" placeholder="아이디를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
+          <div class="space-y-4">
+            <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3.5 space-y-2.5">
+              <p class="text-xs font-bold text-[#08142B]">Google 관리자 계정 로그인 (Firestore 실시간 동기화)</p>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                관리자 Google 계정으로 로그인하면 이미지 URL·공지 팝업·텍스트 수정 내역 및 방문자 통계가 Firebase Firestore에 실시간 연동됩니다.
+              </p>
+              <button
+                type="button"
+                onclick="handleGoogleAdminLogin()"
+                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#08142B] text-xs font-bold shadow-xs transition-colors"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Google 계정으로 관리자 로그인</span>
+              </button>
             </div>
-            <div>
-              <label for="loginPw" class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
-              <input id="loginPw" type="password" required autocomplete="current-password" placeholder="비밀번호를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
+
+            <div class="relative flex items-center py-0.5">
+              <div class="flex-grow border-t border-slate-200"></div>
+              <span class="shrink mx-3 text-[11px] font-medium text-slate-400">또는 관리자 아이디 로그인</span>
+              <div class="flex-grow border-t border-slate-200"></div>
             </div>
-            <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-              아이디 또는 비밀번호가 올바르지 않습니다.
-            </p>
-            <button type="submit" class="w-full py-3 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
-              로그인하기
-            </button>
-          </form>
+
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+              <div>
+                <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1.5">아이디</label>
+                <input id="loginId" type="text" required autocomplete="username" placeholder="아이디를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
+              </div>
+              <div>
+                <label for="loginPw" class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
+                <input id="loginPw" type="password" required autocomplete="current-password" placeholder="비밀번호를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
+              </div>
+              <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                아이디 또는 비밀번호가 올바르지 않습니다.
+              </p>
+              <button type="submit" class="w-full py-3 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
+                로그인하기
+              </button>
+            </form>
+          </div>
         `;
       } else if (type === 'account') {
         titleEl.textContent = '비대면 해외선물 계좌개설 안내';
@@ -5502,7 +5478,6 @@
         buttonText: btnTextVal,
         targetUrl: targetUrlVal
       };
-      persistSessionDraft();
       syncBrokerageNoticePopupContent();
     }
 
@@ -5519,7 +5494,7 @@
           popup.classList.remove('flex');
         }
       }
-      showToast('공지 팝업 설정이 적용되었습니다. [변경사항 전체 저장] 또는 [코드 내보내기]로 최종 반영하세요.');
+      void autoPersistAdminChange('공지 팝업 설정이 Firestore에 저장되어 모든 방문자에게 실시간 반영됩니다.');
     }
 
     function previewBrokerageNoticePopupImmediately() {
@@ -5826,6 +5801,18 @@
       }
     }
 
+    async function handleGoogleAdminLogin() {
+      const errEl = document.getElementById('loginErrorMsg');
+      if (errEl) errEl.classList.add('hidden');
+      const ok = await connectGoogleAdminAuth(false);
+      if (ok) {
+        closeModal();
+      } else if (errEl) {
+        errEl.textContent = '관리자 권한이 있는 Google 계정으로 로그인해 주세요.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
     function handleLoginSubmit(event) {
       event.preventDefault();
       const userId = document.getElementById('loginId').value.trim();
@@ -5834,12 +5821,18 @@
 
       if (userId === ADMIN_ID && userPw === ADMIN_PW) {
         cmsState.isAdmin = true;
-        persistSessionDraft();
         applyAdminModeUI();
-        refreshAdminVisitorStats(false);
         closeModal();
-        showToast('관리자 모드로 로그인되었습니다. 문구 드래그 및 이미지·파일 편집이 가능합니다.');
+        const bridge = getFirebaseBridge();
+        if (bridge && bridge.getAuthState().isAdmin) {
+          startAdminVisitorStatsSubscription();
+          void refreshAdminVisitorStats(false);
+          showToast('관리자 모드로 로그인되었습니다. 모든 변경사항이 Firestore에 실시간 저장됩니다.');
+        } else {
+          showToast('관리자 모드에 진입했습니다. Firestore 저장·방문자 통계 조회를 위해 상단 [Firestore Google 인증 연결]을 클릭해 주세요.');
+        }
       } else {
+        errEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
         errEl.classList.remove('hidden');
         document.getElementById('loginPw').value = '';
         document.getElementById('loginPw').focus();
@@ -5847,16 +5840,13 @@
     }
 
     // =========================================================================
-    // 15. 관리자 우측 상단 일일방문자 수 및 전체 방문자 수 실시간 집계
+    // 15. 관리자 우측 상단 일일방문자 수 및 전체 방문자 수 Firestore 실시간 집계
     // =========================================================================
-    const VISITOR_COUNTER_NAMESPACE = 'diaasset-kr-site-v1';
-    const VISITOR_COUNTER_API_BASE = 'https://abacus.jasoncameron.dev';
-    const VISITOR_TRACK_STORAGE_KEY = 'dia_visitor_track_v1';
-
     const visitorStatsState = {
       daily: 0,
       total: 0
     };
+    let visitorVisitTrackedInBoot = false;
 
     function getKstTodayString() {
       try {
@@ -5869,38 +5859,6 @@
       } catch (e) {
         return new Date().toISOString().slice(0, 10);
       }
-    }
-
-    function readLocalVisitorTrack() {
-      try {
-        const raw = localStorage.getItem(VISITOR_TRACK_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function writeLocalVisitorTrack(nextState) {
-      try {
-        localStorage.setItem(VISITOR_TRACK_STORAGE_KEY, JSON.stringify(nextState));
-      } catch (e) {
-        // 스토리지 예외 무시
-      }
-    }
-
-    async function fetchAbacusCounter(action, key) {
-      const safeAction = action === 'hit' ? 'hit' : 'get';
-      const url = `${VISITOR_COUNTER_API_BASE}/${safeAction}/${VISITOR_COUNTER_NAMESPACE}/${encodeURIComponent(key)}`;
-      const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-      if (res.status === 404 && safeAction === 'get') {
-        return 0;
-      }
-      if (!res.ok) {
-        throw new Error(`Counter HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      const val = Number(data && data.value);
-      return Number.isFinite(val) && val >= 0 ? val : 0;
     }
 
     function renderAdminVisitorStats() {
@@ -5917,65 +5875,65 @@
       });
     }
 
-    async function trackVisitorOnPageLoad() {
+    function stopAdminVisitorStatsSubscription() {
+      if (firebaseVisitorStatsUnsub) {
+        firebaseVisitorStatsUnsub();
+        firebaseVisitorStatsUnsub = null;
+      }
+    }
+
+    function startAdminVisitorStatsSubscription() {
+      const bridge = getFirebaseBridge();
+      if (!bridge || !bridge.getAuthState().isAdmin) return;
+      stopAdminVisitorStatsSubscription();
       const todayKey = getKstTodayString();
-      const dailyMetricKey = `daily-${todayKey}`;
-      const totalMetricKey = 'total-visitors';
-      const track = readLocalVisitorTrack();
+      firebaseVisitorStatsUnsub = bridge.subscribeVisitorStats(
+        todayKey,
+        (stats) => {
+          visitorStatsState.daily = stats.daily;
+          visitorStatsState.total = stats.total;
+          renderAdminVisitorStats();
+        },
+        (err) => {
+          console.error('방문자 통계 실시간 구독 오류:', err);
+        }
+      );
+    }
 
-      const needDailyHit = track.lastDailyKey !== todayKey;
-      const needTotalHit = !track.totalCounted;
-
-      let nextLocalDaily = track.lastDailyKey === todayKey ? (Number(track.localDaily) || 1) : 1;
-      let nextLocalTotal = Number(track.localTotal) || 0;
-      if (needTotalHit) nextLocalTotal += 1;
-
-      visitorStatsState.daily = Math.max(visitorStatsState.daily, nextLocalDaily);
-      visitorStatsState.total = Math.max(visitorStatsState.total, nextLocalTotal);
-      renderAdminVisitorStats();
-
+    async function trackVisitorOnPageLoad() {
+      if (visitorVisitTrackedInBoot) return;
+      const bridge = getFirebaseBridge();
+      if (!bridge) return;
+      visitorVisitTrackedInBoot = true;
+      const todayKey = getKstTodayString();
       try {
-        const [dailyVal, totalVal] = await Promise.all([
-          fetchAbacusCounter(needDailyHit ? 'hit' : 'get', dailyMetricKey),
-          fetchAbacusCounter(needTotalHit ? 'hit' : 'get', totalMetricKey)
-        ]);
-
-        visitorStatsState.daily = dailyVal;
-        visitorStatsState.total = totalVal;
-
-        writeLocalVisitorTrack({
-          lastDailyKey: todayKey,
-          totalCounted: true,
-          localDaily: dailyVal,
-          localTotal: totalVal
-        });
-        renderAdminVisitorStats();
+        await bridge.recordVisitorVisit(todayKey);
       } catch (err) {
-        writeLocalVisitorTrack({
-          lastDailyKey: todayKey,
-          totalCounted: true,
-          localDaily: nextLocalDaily,
-          localTotal: nextLocalTotal
-        });
+        console.error('Firestore 방문자 수 기록 오류:', err);
       }
     }
 
     async function refreshAdminVisitorStats(showFeedback = false) {
+      const bridge = getFirebaseBridge();
+      if (!bridge || !bridge.getAuthState().isAdmin) {
+        if (showFeedback) {
+          showToast('Firestore 방문자 통계를 조회하려면 Google 관리자 인증을 연결해 주세요.');
+        }
+        return;
+      }
       const todayKey = getKstTodayString();
       try {
-        const [dailyVal, totalVal] = await Promise.all([
-          fetchAbacusCounter('get', `daily-${todayKey}`),
-          fetchAbacusCounter('get', 'total-visitors')
-        ]);
-        visitorStatsState.daily = dailyVal;
-        visitorStatsState.total = totalVal;
+        const stats = await bridge.refreshVisitorStats(todayKey);
+        visitorStatsState.daily = stats.daily;
+        visitorStatsState.total = stats.total;
         renderAdminVisitorStats();
         if (showFeedback) {
-          showToast('일일·전체 방문자 수를 최신 상태로 새로고침했습니다.');
+          showToast('Firestore에서 일일·전체 방문자 수를 최신 상태로 새로고침했습니다.');
         }
       } catch (err) {
+        console.error(err);
         if (showFeedback) {
-          showToast('방문자 통계 서버 연결을 확인하지 못해 현재 저장된 수치를 표시합니다.');
+          showToast('Firestore 방문자 통계 조회에 실패했습니다.');
         }
       }
     }

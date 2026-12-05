@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global CMS configuration for texts, Cloudinary image URLs, notice popup, notices, events, and download/guide links.",
+      "type": "object",
+      "properties": {
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who updated the configuration."
+        },
+        "html_data": {
+          "type": "object",
+          "description": "Sanitized HTML/text content keyed by data-editable attribute."
+        },
+        "download_url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "HTS installer download URL."
+        },
+        "download_mode": {
+          "type": "string",
+          "enum": ["default", "url", "file"],
+          "description": "Source mode for the installer download."
+        },
+        "download_filename": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Display filename for the installer."
+        },
+        "download_filesize": {
+          "type": "number",
+          "description": "Installer file size in bytes."
+        },
+        "guide_url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Custom guide PDF or image URL."
+        },
+        "guide_type": {
+          "type": "string",
+          "enum": ["default", "pdf", "image"],
+          "description": "Guide display mode."
+        },
+        "guide_filename": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Uploaded guide manual filename."
+        },
+        "guide_filesize": {
+          "type": "number",
+          "description": "Guide manual file size in bytes."
+        },
+        "notice_popup": {
+          "type": "object",
+          "description": "Layer notice popup configuration (enabled, title, summary, buttonText, targetUrl)."
+        },
+        "image_slots": {
+          "type": "object",
+          "description": "Map of image slot IDs to Cloudinary URL, status, and fileName."
+        },
+        "notices": {
+          "type": "array",
+          "description": "List of announcement notice items."
+        },
+        "events": {
+          "type": "array",
+          "description": "List of promotional event cards."
+        }
+      },
+      "required": [
+        "updatedAt",
+        "updatedBy",
+        "html_data",
+        "download_url",
+        "download_mode",
+        "download_filename",
+        "download_filesize",
+        "guide_url",
+        "guide_type",
+        "guide_filename",
+        "guide_filesize",
+        "notice_popup",
+        "image_slots",
+        "notices",
+        "events"
+      ]
+    },
+    "VisitorTotalStat": {
+      "title": "VisitorTotalStat",
+      "description": "Atomic total visitor counter document.",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total cumulative unique visitor count."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest visit."
+        }
+      },
+      "required": ["count", "updatedAt"]
+    },
+    "VisitorDailyStat": {
+      "title": "VisitorDailyStat",
+      "description": "Atomic daily visitor counter document keyed by KST YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10,
+          "description": "KST date key (YYYY-MM-DD)."
+        },
+        "count": {
+          "type": "integer",
+          "description": "Cumulative visitor count for the date."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest visit on this date."
+        }
+      },
+      "required": ["dateKey", "count", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized admin user record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["email", "role"]
+    },
+    "ConnectionTest": {
+      "title": "ConnectionTest",
+      "description": "Read-only connection verification document.",
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Stores the global site configuration at /site_config/main."
+    },
+    "/visitor_stats/{statId}": {
+      "schema": { "$ref": "#/entities/VisitorTotalStat" },
+      "description": "Stores the cumulative total visitor count at /visitor_stats/total."
+    },
+    "/visitor_daily/{dateKey}": {
+      "schema": { "$ref": "#/entities/VisitorDailyStat" },
+      "description": "Stores daily visitor counts keyed by YYYY-MM-DD (KST)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Role-based admin allowlist documents."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionTest" },
+      "description": "Startup Firestore connection check document (/test/connection)."
+    }
+  }
+}

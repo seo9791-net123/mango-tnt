@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'seo9791@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidNoticePopup(popup) {
+      return popup is map
+        && popup.keys().hasAll(['enabled', 'title', 'summary', 'buttonText', 'targetUrl'])
+        && popup.keys().hasOnly(['enabled', 'title', 'summary', 'buttonText', 'targetUrl'])
+        && popup.enabled is bool
+        && popup.title is string && popup.title.size() <= 200
+        && popup.summary is string && popup.summary.size() <= 400
+        && popup.buttonText is string && popup.buttonText.size() <= 80
+        && popup.targetUrl is string && popup.targetUrl.size() <= 1024;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'updatedAt', 'updatedBy', 'html_data',
+          'download_url', 'download_mode', 'download_filename', 'download_filesize',
+          'guide_url', 'guide_type', 'guide_filename', 'guide_filesize',
+          'notice_popup', 'image_slots', 'notices', 'events'
+        ])
+        && data.keys().hasOnly([
+          'updatedAt', 'updatedBy', 'html_data',
+          'download_url', 'download_mode', 'download_filename', 'download_filesize',
+          'guide_url', 'guide_type', 'guide_filename', 'guide_filesize',
+          'notice_popup', 'image_slots', 'notices', 'events'
+        ])
+        && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
+        && data.html_data is map && data.html_data.size() <= 200
+        && data.download_url is string && data.download_url.size() <= 2048
+        && data.download_mode is string && data.download_mode in ['default', 'url', 'file']
+        && data.download_filename is string && data.download_filename.size() <= 256
+        && data.download_filesize is number && data.download_filesize >= 0
+        && data.guide_url is string && data.guide_url.size() <= 2048
+        && data.guide_type is string && data.guide_type in ['default', 'pdf', 'image']
+        && data.guide_filename is string && data.guide_filename.size() <= 256
+        && data.guide_filesize is number && data.guide_filesize >= 0
+        && isValidNoticePopup(data.notice_popup)
+        && data.image_slots is map && data.image_slots.size() <= 40
+        && data.notices is list && data.notices.size() <= 100
+        && (data.notices.size() == 0 || data.notices[0] is map)
+        && data.events is list && data.events.size() <= 50
+        && (data.events.size() == 0 || data.events[0] is map);
+    }
+
+    function isValidVisitorTotalCreate(data) {
+      return data.keys().hasAll(['count', 'updatedAt'])
+        && data.keys().hasOnly(['count', 'updatedAt'])
+        && data.count is int
+        && data.count == 1
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisitorTotalUpdate(newData, oldData) {
+      return newData.keys().hasAll(['count', 'updatedAt'])
+        && newData.keys().hasOnly(['count', 'updatedAt'])
+        && newData.count is int
+        && oldData.count is int
+        && newData.count == oldData.count + 1
+        && newData.updatedAt == request.time;
+    }
+
+    function isValidVisitorDailyCreate(data, dateKey) {
+      return data.keys().hasAll(['dateKey', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['dateKey', 'count', 'updatedAt'])
+        && data.dateKey is string
+        && data.dateKey.size() == 10
+        && data.dateKey == dateKey
+        && data.count is int
+        && data.count == 1
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVisitorDailyUpdate(newData, oldData) {
+      return newData.keys().hasAll(['dateKey', 'count', 'updatedAt'])
+        && newData.keys().hasOnly(['dateKey', 'count', 'updatedAt'])
+        && newData.dateKey is string
+        && newData.dateKey.size() == 10
+        && newData.dateKey == oldData.dateKey
+        && newData.count is int
+        && oldData.count is int
+        && newData.count == oldData.count + 1
+        && newData.updatedAt == request.time;
+    }
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'main';
+      allow list: if false;
+      allow create: if isValidId(configId)
+        && configId == 'main'
+        && isAdmin()
+        && isValidSiteConfig(incoming());
+      allow update: if isValidId(configId)
+        && configId == 'main'
+        && isAdmin()
+        && isValidSiteConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'updatedAt', 'updatedBy', 'html_data',
+          'download_url', 'download_mode', 'download_filename', 'download_filesize',
+          'guide_url', 'guide_type', 'guide_filename', 'guide_filesize',
+          'notice_popup', 'image_slots', 'notices', 'events'
+        ]);
+      allow delete: if false;
+    }
+
+    match /visitor_stats/{statId} {
+      allow get: if isValidId(statId) && statId == 'total' && isAdmin();
+      allow list: if false;
+      allow create: if isValidId(statId)
+        && statId == 'total'
+        && isValidVisitorTotalCreate(incoming());
+      allow update: if isValidId(statId)
+        && statId == 'total'
+        && isValidVisitorTotalUpdate(incoming(), existing())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /visitor_daily/{dateKey} {
+      allow get: if isValidDateKey(dateKey) && isAdmin();
+      allow list: if false;
+      allow create: if isValidDateKey(dateKey)
+        && isValidVisitorDailyCreate(incoming(), dateKey);
+      allow update: if isValidDateKey(dateKey)
+        && isValidVisitorDailyUpdate(incoming(), existing())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

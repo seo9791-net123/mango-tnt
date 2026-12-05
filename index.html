@@ -188,6 +188,24 @@
         </button>
         <button
           type="button"
+          id="noticePopupSettingsBtn"
+          onclick="openNoticePopupSettingsModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#08142B] text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shadow-sm"
+        >
+          <i data-lucide="megaphone" class="w-3.5 h-3.5"></i>
+          <span>공지 팝업 설정</span>
+        </button>
+        <button
+          type="button"
+          id="exportConfigCodeBtn"
+          onclick="openExportConfigModal()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shadow-sm"
+        >
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          <span>현재 설정 코드로 내보내기</span>
+        </button>
+        <button
+          type="button"
           id="saveAllChangesBtn"
           onclick="saveAllChanges()"
           class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shadow-sm"
@@ -409,7 +427,7 @@
                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-all shadow-lg shadow-blue-600/25 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <i data-lucide="download" class="w-4 h-4"></i>
-                  <span>다운로드</span>
+                  <span>HTS다운로드</span>
                 </button>
                 <button
                   type="button"
@@ -581,7 +599,7 @@
                     class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm shadow-blue-600/20 whitespace-nowrap"
                   >
                     <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>다운로드</span>
+                    <span>HTS다운로드</span>
                   </button>
                   <button
                     type="button"
@@ -1375,70 +1393,212 @@
     </div>
   </div>
 
-  <!-- MG 설치 가이드 PDF / 이미지 설명서 전용 대형 팝업 모달 -->
-  <div
+  <!-- 다이아에셋 HTS 설치 안내 좌측 고정 사이드 창 (Left Drawer) -->
+  <aside
     id="guideViewerModal"
     role="dialog"
-    aria-modal="true"
+    aria-modal="false"
+    aria-hidden="true"
     aria-labelledby="guideViewerTitle"
-    class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm"
-    onclick="if(event.target.id==='guideViewerModal') closeGuideViewerModal()"
+    class="fixed top-0 left-0 z-[55] h-screen w-full sm:w-[510px] max-w-full bg-white text-slate-900 shadow-[12px_0_40px_rgba(8,20,43,0.18)] border-r border-slate-200 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out pointer-events-none"
   >
-    <div class="modal-panel w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-      <!-- 상단 고정 헤더: 파란색 배지 INSTALLATION GUIDE + 제목 다이아에셋 HTS 설치 안내 + 우측 닫기(X) 버튼 -->
-      <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white shrink-0">
+    <!-- 상단 고정 헤더: 파란색 배지 INSTALLATION GUIDE + 제목 다이아에셋 HTS 설치 안내 + 우측 닫기(X) 버튼 -->
+    <div class="px-5 py-4 border-b border-slate-200 flex flex-col gap-2.5 bg-white shrink-0">
+      <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#1D63FF] text-white text-[11px] font-bold tracking-wider uppercase">
             INSTALLATION GUIDE
           </span>
-          <h3 id="guideViewerTitle" class="mt-1.5 text-lg sm:text-xl font-extrabold tracking-tight text-[#08142B]">다이아에셋 HTS 설치 안내</h3>
-          <p id="guideViewerSubtitle" class="mt-0.5 text-xs text-slate-500">아래 5단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치할 수 있습니다.</p>
+          <h3 id="guideViewerTitle" class="mt-1.5 text-lg font-extrabold tracking-tight text-[#08142B]">다이아에셋 HTS 설치 안내</h3>
+          <p id="guideViewerSubtitle" class="mt-0.5 text-xs text-slate-500">아래 12단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치·이용할 수 있습니다.</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <!-- 관리자 전용 설명서 관리 버튼 -->
-          <div id="guideAdminControls" class="hidden items-center gap-1.5">
-            <input id="guideFileUploadInput" type="file" accept=".pdf,application/pdf,image/*" class="hidden" onchange="handleGuideFileSelected(event)" />
-            <input id="guideImageReplaceInput" type="file" accept="image/*" class="hidden" onchange="handleGuideFileSelected(event)" />
-            <button
-              type="button"
-              onclick="document.getElementById('guideFileUploadInput').click()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold transition-colors whitespace-nowrap"
-            >
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>PDF/이미지 파일 업로드</span>
-            </button>
-            <button
-              type="button"
-              onclick="document.getElementById('guideImageReplaceInput').click()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
-            >
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>전체 이미지 교체</span>
-            </button>
-            <button
-              type="button"
-              onclick="deleteGuideManual()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition-colors whitespace-nowrap"
-            >
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-              <span>기본 가이드 복원</span>
-            </button>
+        <button
+          type="button"
+          aria-label="설치 가이드 닫기"
+          onclick="closeGuideViewerModal()"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 transition-colors shrink-0"
+          title="닫기"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- 관리자 전용 설명서 관리 버튼 -->
+      <div id="guideAdminControls" class="hidden flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+        <input id="guideFileUploadInput" type="file" accept=".pdf,application/pdf,image/*" class="hidden" onchange="handleGuideFileSelected(event)" />
+        <input id="guideImageReplaceInput" type="file" accept="image/*" class="hidden" onchange="handleGuideFileSelected(event)" />
+        <button
+          type="button"
+          onclick="document.getElementById('guideFileUploadInput').click()"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+        >
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>PDF/이미지 업로드</span>
+        </button>
+        <button
+          type="button"
+          onclick="document.getElementById('guideImageReplaceInput').click()"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold transition-colors whitespace-nowrap"
+        >
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>전체 이미지 교체</span>
+        </button>
+        <button
+          type="button"
+          onclick="deleteGuideManual()"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-[11px] font-semibold transition-colors whitespace-nowrap"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>기본 가이드 복원</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 세로 스크롤 가능한 12단계 시각적 설치 가이드 / PDF / 이미지 설명서 뷰어 본문 -->
+    <div id="guideViewerBody" class="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 bg-slate-100/80 scroll-smooth"></div>
+  </aside>
+
+  <!-- 실제 국내 증권사 스타일 레이어 공지/이벤트 팝업 (420x520 카드형) -->
+  <div
+    id="brokerageNoticePopup"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="popupNoticeTitleEl"
+    class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[48] w-[90vw] sm:w-[420px] max-w-[420px] max-h-[92vh] rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-12px_rgba(8,20,43,0.45)] border border-slate-200/90 overflow-hidden hidden flex-col"
+  >
+    <!-- 상단 배너 영역 (높이 360px, 관리자 클릭/오버레이로 Cloudinary 포스터 교체 가능) -->
+    <div
+      data-image-slot="notice_popup_banner"
+      onclick="handleNoticePopupBannerClick(event)"
+      class="relative w-full h-[360px] bg-[#061024] overflow-hidden shrink-0"
+    >
+      <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/90 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
+        <button
+          type="button"
+          onclick="event.stopPropagation(); triggerImageSlotUpload('notice_popup_banner')"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap"
+        >
+          <i data-lucide="image" class="w-3.5 h-3.5"></i>
+          <span>포스터 이미지 교체</span>
+        </button>
+        <button
+          type="button"
+          onclick="event.stopPropagation(); resetSingleImageSlot('notice_popup_banner')"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold whitespace-nowrap"
+        >
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>기본 포스터</span>
+        </button>
+      </div>
+
+      <!-- 기본 증권사 고급 딥 네이비·골드·블루 그라데이션 포스터 -->
+      <div
+        data-slot-default="notice_popup_banner"
+        class="relative w-full h-full p-6 flex flex-col justify-between text-white select-none"
+        style="background: radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.24) 0%, rgba(212, 175, 55, 0) 46%), radial-gradient(circle at 18% 82%, rgba(29, 99, 255, 0.34) 0%, rgba(29, 99, 255, 0) 52%), linear-gradient(155deg, #061024 0%, #0C2047 54%, #133A7C 100%);"
+      >
+        <div
+          class="absolute inset-0 pointer-events-none opacity-25"
+          style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 32px 32px;"
+        ></div>
+        <div class="absolute inset-3 rounded-xl border border-amber-300/25 pointer-events-none"></div>
+
+        <!-- 상단 제휴/인증 배지 & 로고 -->
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-amber-200 text-[10.5px] font-bold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+            OFFICIAL NOTICE
+          </span>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10.5px] font-semibold text-sky-100">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>정식 코드사인 보안인증</span>
+          </div>
+        </div>
+
+        <!-- 중앙 메인 포스터 타이포그래피 -->
+        <div class="relative z-10 space-y-3 my-auto py-2">
+          <div class="inline-flex items-center gap-2">
+            <img
+              src="https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png"
+              alt="다이아에셋"
+              class="w-8 h-8 rounded-full object-cover ring-2 ring-amber-300/60 shadow-lg"
+            />
+            <span class="text-xs font-bold tracking-wide text-sky-200">DIA ASSET FINANCIAL INVESTMENT</span>
           </div>
 
-          <button
-            type="button"
-            aria-label="설치 가이드 닫기"
-            onclick="closeGuideViewerModal()"
-            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
+          <h4 class="text-[23px] leading-[1.3] font-extrabold tracking-tight text-white">
+            <span class="text-amber-300">2026</span> 해외선물·국내증시<br />
+            <span class="bg-gradient-to-r from-white via-sky-100 to-amber-200 bg-clip-text text-transparent">실시간 거래 시스템 오픈 안내</span>
+          </h4>
+
+          <p class="text-[12.5px] text-slate-200/90 leading-relaxed">
+            제1금융권 및 국내 주요 증권사 연동으로 더욱 안전하고 투명한 24시간 글로벌 파생·국내주식 통합 거래 환경을 제공합니다.
+          </p>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="rounded-lg bg-white/10 border border-white/15 px-2.5 py-2 text-center backdrop-blur-xs">
+              <div class="text-[10px] text-sky-200">체결 속도</div>
+              <div class="text-xs font-extrabold text-amber-300 mt-0.5">0.008초</div>
+            </div>
+            <div class="rounded-lg bg-white/10 border border-white/15 px-2.5 py-2 text-center backdrop-blur-xs">
+              <div class="text-[10px] text-sky-200">지원 시장</div>
+              <div class="text-xs font-extrabold text-white mt-0.5">해외·KRX</div>
+            </div>
+            <div class="rounded-lg bg-white/10 border border-white/15 px-2.5 py-2 text-center backdrop-blur-xs">
+              <div class="text-[10px] text-sky-200">고객 데스크</div>
+              <div class="text-xs font-extrabold text-amber-300 mt-0.5">24시간</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 기관/보안 인증 문구 -->
+        <div class="relative z-10 pt-2.5 border-t border-white/15 flex items-center justify-between text-[10px] text-slate-300/90">
+          <span class="font-semibold text-amber-200/90">제1금융권 · 주요 증권사 예탁금 분리보관</span>
+          <span class="font-mono text-sky-200/80">HTS · WTS</span>
         </div>
       </div>
 
-      <!-- 스크롤 가능한 5단계 시각적 설치 가이드 / PDF / 이미지 설명서 뷰어 본문 -->
-      <div id="guideViewerBody" class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 bg-slate-100/80 scroll-smooth"></div>
+      <!-- 관리자가 업로드한 커스텀 포스터 이미지 슬롯 -->
+      <div data-slot-custom="notice_popup_banner" class="hidden w-full h-full"></div>
+    </div>
+
+    <!-- 중간 안내 영역: 공지 제목, 한 줄 요약, [자세히 보기] 버튼 -->
+    <div class="px-4 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+      <div class="min-w-0 flex-1">
+        <h5 id="popupNoticeTitleEl" class="text-[14.5px] font-extrabold text-[#08142B] truncate">2026 차세대 통합 트레이딩 오픈</h5>
+        <p id="popupNoticeSummaryEl" class="mt-0.5 text-xs text-slate-600 truncate">해외선물·국내증시 실시간 시세 및 초고속 체결 지원</p>
+      </div>
+      <button
+        type="button"
+        id="popupNoticeCtaBtn"
+        onclick="handleNoticePopupCta()"
+        class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-bold whitespace-nowrap shadow-sm transition-colors shrink-0"
+      >
+        <span id="popupNoticeCtaText">자세히 보기</span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- 하단 표준 컨트롤 바: 오늘 하루 보지 않기 + 닫기 X -->
+    <div class="px-4 py-2.5 bg-[#08142B] text-white flex items-center justify-between text-xs shrink-0 border-t border-slate-800">
+      <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-200 hover:text-white">
+        <input
+          id="popupHideTodayCheckbox"
+          type="checkbox"
+          onchange="handlePopupHideTodayChange(this)"
+          class="w-3.5 h-3.5 rounded border-slate-400 text-[#1D63FF] focus:ring-[#1D63FF] cursor-pointer"
+        />
+        <span>오늘 하루 보지 않기</span>
+      </label>
+      <button
+        type="button"
+        onclick="closeBrokerageNoticePopup()"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md hover:bg-white/10 text-slate-200 hover:text-white font-semibold transition-colors"
+      >
+        <span>닫기</span>
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
     </div>
   </div>
 
@@ -1649,8 +1809,9 @@
     };
 
     const IMAGE_SLOTS = [
-      'header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup', 'hero_emblem',
-      'guide_step_1', 'guide_step_2', 'guide_step_3', 'guide_step_4', 'guide_step_5'
+      'header_logo', 'footer_logo', 'top_banner', 'hero_chart', 'hts_mockup', 'wts_mockup', 'hero_emblem', 'notice_popup_banner',
+      'guide_step_1', 'guide_step_2', 'guide_step_3', 'guide_step_4', 'guide_step_5',
+      'guide_step_6', 'guide_step_7', 'guide_step_8', 'guide_step_9', 'guide_step_10', 'guide_step_11', 'guide_step_12'
     ];
 
     // 초기 페이지 원본 HTML 저장용 맵
@@ -1658,8 +1819,66 @@
 
     const defaultDownloadUrl = 'https://github.com/seo9791-net123/mango-tnt/releases/download/v1.0/dia_setup.zip';
     const defaultDownloadFilename = 'dia_setup.zip';
+    const POPUP_HIDE_STORAGE_KEY = 'dia_notice_popup_hide_until_v1';
 
-    // 런타임 상태 (Cloudinary JSON 설정 연동)
+    // =========================================================================
+    // 기본 설정 객체 (DEFAULT_CONFIG)
+    // 관리자 모드에서 [현재 설정 코드로 내보내기]로 복사한 값을 이곳에 덮어쓰면
+    // 별도 DB나 localStorage 없이도 Vercel 등 배포 환경의 모든 기기에 즉시 반영됩니다.
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      updated_at: '2026-12-05T00:00:00.000Z',
+      html_data: {},
+      download_url: defaultDownloadUrl,
+      download_mode: 'default',
+      download_filename: defaultDownloadFilename,
+      download_filesize: 0,
+      guide_url: '',
+      guide_type: 'default',
+      guide_filename: '',
+      guide_filesize: 0,
+      notice_popup: {
+        enabled: true,
+        title: '2026 차세대 통합 트레이딩 오픈',
+        summary: '해외선물·국내증시 실시간 시세 및 초고속 체결 지원',
+        buttonText: '자세히 보기',
+        targetUrl: '#platform'
+      },
+      image_slots: {
+        header_logo: { status: 'custom', url: 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png', fileName: '다이아 에셋 로고.png' },
+        footer_logo: { status: 'custom', url: 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png', fileName: '다이아 에셋 로고.png' },
+        top_banner: { status: 'default', url: '', fileName: '' },
+        hero_chart: { status: 'default', url: '', fileName: '' },
+        hts_mockup: { status: 'default', url: '', fileName: '' },
+        wts_mockup: { status: 'default', url: '', fileName: '' },
+        hero_emblem: { status: 'custom', url: 'https://res.cloudinary.com/ducor31pp/image/upload/v1796396321/cujiweigv1caoujc2iq9.png', fileName: '공식협약엠블럼.png' },
+        notice_popup_banner: { status: 'default', url: '', fileName: '' },
+        guide_step_1: { status: 'default', url: '', fileName: '' },
+        guide_step_2: { status: 'default', url: '', fileName: '' },
+        guide_step_3: { status: 'default', url: '', fileName: '' },
+        guide_step_4: { status: 'default', url: '', fileName: '' },
+        guide_step_5: { status: 'default', url: '', fileName: '' },
+        guide_step_6: { status: 'default', url: '', fileName: '' },
+        guide_step_7: { status: 'default', url: '', fileName: '' },
+        guide_step_8: { status: 'default', url: '', fileName: '' },
+        guide_step_9: { status: 'default', url: '', fileName: '' },
+        guide_step_10: { status: 'default', url: '', fileName: '' },
+        guide_step_11: { status: 'default', url: '', fileName: '' },
+        guide_step_12: { status: 'default', url: '', fileName: '' }
+      },
+      notices: structuredClone(DEFAULT_NOTICES),
+      events: structuredClone(DEFAULT_EVENTS)
+    };
+
+    function createEmptyImageSlots() {
+      const slots = {};
+      IMAGE_SLOTS.forEach((slotId) => {
+        slots[slotId] = { status: 'default', url: '', fileName: '' };
+      });
+      return slots;
+    }
+
+    // 런타임 상태 (DEFAULT_CONFIG -> localStorage 드래프트 -> 최신 Cloudinary JSON 순서로 동기화)
     let cmsState = {
       isAdmin: false,
       texts: {},
@@ -1678,20 +1897,8 @@
         fileName: '',
         fileSize: 0
       },
-      imageSlots: {
-        header_logo: { status: 'default', url: '', fileName: '' },
-        footer_logo: { status: 'default', url: '', fileName: '' },
-        top_banner: { status: 'default', url: '', fileName: '' },
-        hero_chart: { status: 'default', url: '', fileName: '' },
-        hts_mockup: { status: 'default', url: '', fileName: '' },
-        wts_mockup: { status: 'default', url: '', fileName: '' },
-        hero_emblem: { status: 'default', url: '', fileName: '' },
-        guide_step_1: { status: 'default', url: '', fileName: '' },
-        guide_step_2: { status: 'default', url: '', fileName: '' },
-        guide_step_3: { status: 'default', url: '', fileName: '' },
-        guide_step_4: { status: 'default', url: '', fileName: '' },
-        guide_step_5: { status: 'default', url: '', fileName: '' }
-      }
+      noticePopup: structuredClone(DEFAULT_CONFIG.notice_popup),
+      imageSlots: createEmptyImageSlots()
     };
 
     let activeUploadSlotId = null;
@@ -1828,6 +2035,7 @@
         guide_type: cmsState.guideManual.mode === 'file' ? (cmsState.guideManual.guide_type || 'image') : 'default',
         guide_filename: cmsState.guideManual.fileName || '',
         guide_filesize: cmsState.guideManual.fileSize || 0,
+        notice_popup: cmsState.noticePopup,
         image_slots: cmsState.imageSlots,
         notices: cmsState.notices,
         events: cmsState.events
@@ -1901,6 +2109,16 @@
         });
       }
 
+      if (config.notice_popup && typeof config.notice_popup === 'object') {
+        cmsState.noticePopup = {
+          enabled: config.notice_popup.enabled !== false,
+          title: typeof config.notice_popup.title === 'string' ? config.notice_popup.title : DEFAULT_CONFIG.notice_popup.title,
+          summary: typeof config.notice_popup.summary === 'string' ? config.notice_popup.summary : DEFAULT_CONFIG.notice_popup.summary,
+          buttonText: typeof config.notice_popup.buttonText === 'string' ? config.notice_popup.buttonText : DEFAULT_CONFIG.notice_popup.buttonText,
+          targetUrl: typeof config.notice_popup.targetUrl === 'string' ? config.notice_popup.targetUrl : DEFAULT_CONFIG.notice_popup.targetUrl
+        };
+      }
+
       if (Array.isArray(config.notices)) {
         cmsState.notices = config.notices.map((notice) => ({
           ...notice,
@@ -1971,14 +2189,26 @@
       return result;
     }
 
+    function shouldApplyCloudConfigOverDefault(cloudConfig) {
+      if (!cloudConfig || typeof cloudConfig !== 'object') return false;
+      const defaultTs = DEFAULT_CONFIG && DEFAULT_CONFIG.updated_at ? Date.parse(DEFAULT_CONFIG.updated_at) : 0;
+      const cloudTs = cloudConfig.updated_at ? Date.parse(cloudConfig.updated_at) : 0;
+      if (!Number.isFinite(defaultTs) || defaultTs <= 0) return true;
+      if (!Number.isFinite(cloudTs) || cloudTs <= 0) return false;
+      return cloudTs > defaultTs;
+    }
+
     // =========================================================================
-    // 3. 초기화, 세션 로드 & 클라우드 동기화
+    // 3. 초기화, DEFAULT_CONFIG 우선 적용, 세션 로드 & 클라우드 동기화
     // =========================================================================
     document.addEventListener('DOMContentLoaded', async () => {
       initDefaultBrandLogos();
-      renderGuideViewerContent();
       captureInitialEditableHtml();
+      // 1) localStorage 유무와 무관하게 코드 내 DEFAULT_CONFIG의 최신 Cloudinary 이미지/설정을 우선 반영
+      applyCloudConfigToState(DEFAULT_CONFIG);
+      // 2) 동일 버전의 로컬 편집 드래프트가 있는 경우에만 덮어쓰기
       loadSessionDraftFromStorage();
+      renderGuideViewerContent();
       applyEditableTexts();
       renderNotices();
       renderEvents();
@@ -1990,13 +2220,14 @@
       applyAdminModeUI();
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
+      initBrokerageNoticePopup();
       if (window.lucide) {
         lucide.createIcons();
       }
 
-      // 방문자 접속 시 즉시 Cloudinary에서 최신 설정 JSON 불러오기 (캐시 방지)
+      // 3) Cloudinary 클라우드에 DEFAULT_CONFIG보다 최신 저장본이 있을 경우 추가 동기화
       const cloudConfig = await fetchConfigFromCloudinary();
-      if (cloudConfig) {
+      if (cloudConfig && shouldApplyCloudConfigOverDefault(cloudConfig)) {
         applyCloudConfigToState(cloudConfig);
         renderGuideViewerContent();
         applyEditableTexts();
@@ -2005,6 +2236,7 @@
         applyAllImageSlots();
         applyAdminModeUI();
         renderDashboardIndexBar(false);
+        initBrokerageNoticePopup();
         if (window.lucide) {
           lucide.createIcons();
         }
@@ -2024,13 +2256,28 @@
         const raw = localStorage.getItem(SESSION_STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
+        if (parsed.baseConfigUpdatedAt !== DEFAULT_CONFIG.updated_at) {
+          return;
+        }
         if (parsed.cmsState && typeof parsed.cmsState === 'object') {
-          cmsState.texts = parsed.cmsState.texts || {};
+          if (parsed.cmsState.texts && Object.keys(parsed.cmsState.texts).length > 0) {
+            cmsState.texts = { ...cmsState.texts, ...parsed.cmsState.texts };
+          }
           if (parsed.cmsState.notices) cmsState.notices = parsed.cmsState.notices;
           if (parsed.cmsState.events) cmsState.events = parsed.cmsState.events;
           if (parsed.cmsState.mgDownload) cmsState.mgDownload = parsed.cmsState.mgDownload;
           if (parsed.cmsState.guideManual) cmsState.guideManual = parsed.cmsState.guideManual;
-          if (parsed.cmsState.imageSlots) cmsState.imageSlots = parsed.cmsState.imageSlots;
+          if (parsed.cmsState.noticePopup) {
+            cmsState.noticePopup = { ...cmsState.noticePopup, ...parsed.cmsState.noticePopup };
+          }
+          if (parsed.cmsState.imageSlots) {
+            IMAGE_SLOTS.forEach((slotId) => {
+              const draftSlot = parsed.cmsState.imageSlots[slotId];
+              if (draftSlot && (draftSlot.status === 'custom' || draftSlot.status === 'deleted')) {
+                cmsState.imageSlots[slotId] = draftSlot;
+              }
+            });
+          }
         }
       } catch (err) {
         console.warn('세션 정보를 불러오는 중 오류가 발생했습니다.', err);
@@ -2043,6 +2290,7 @@
         const existing = existingRaw ? JSON.parse(existingRaw) : {};
         const nextSession = {
           isAdmin: cmsState.isAdmin,
+          baseConfigUpdatedAt: DEFAULT_CONFIG.updated_at,
           lastConfigSecureUrl: lastConfigSecureUrl || existing.lastConfigSecureUrl || '',
           cmsState: {
             texts: cmsState.texts,
@@ -2050,6 +2298,7 @@
             events: cmsState.events,
             mgDownload: cmsState.mgDownload,
             guideManual: cmsState.guideManual,
+            noticePopup: cmsState.noticePopup,
             imageSlots: cmsState.imageSlots
           }
         };
@@ -2104,19 +2353,8 @@
         events: structuredClone(DEFAULT_EVENTS),
         mgDownload: { mode: 'default', download_url: defaultDownloadUrl, fileName: defaultDownloadFilename, fileSize: 0 },
         guideManual: { mode: 'default', guide_url: '', guide_type: 'default', fileName: '', fileSize: 0 },
-        imageSlots: {
-          header_logo: { status: 'default', url: '', fileName: '' },
-          footer_logo: { status: 'default', url: '', fileName: '' },
-          top_banner: { status: 'default', url: '', fileName: '' },
-          hero_chart: { status: 'default', url: '', fileName: '' },
-          hts_mockup: { status: 'default', url: '', fileName: '' },
-          wts_mockup: { status: 'default', url: '', fileName: '' },
-          guide_step_1: { status: 'default', url: '', fileName: '' },
-          guide_step_2: { status: 'default', url: '', fileName: '' },
-          guide_step_3: { status: 'default', url: '', fileName: '' },
-          guide_step_4: { status: 'default', url: '', fileName: '' },
-          guide_step_5: { status: 'default', url: '', fileName: '' }
-        }
+        noticePopup: structuredClone(DEFAULT_CONFIG.notice_popup),
+        imageSlots: createEmptyImageSlots()
       };
 
       renderGuideViewerContent();
@@ -2126,6 +2364,7 @@
       renderEvents();
       applyAllImageSlots();
       applyAdminModeUI();
+      initBrokerageNoticePopup();
       closeModal();
 
       try {
@@ -2828,7 +3067,7 @@
     }
 
     // =========================================================================
-    // 7. 5단계 시각적 설치 가이드 + PDF/이미지 설명서 팝업(모달) 뷰어 (Cloudinary 연동)
+    // 7. 12단계 시각적 설치 가이드 + PDF/이미지 설명서 우측 사이드 패널(Drawer) (Cloudinary 연동)
     // =========================================================================
     const GUIDE_STEPS_DEFAULT = [
       {
@@ -2837,7 +3076,7 @@
         titleKey: 'guide_step_1_title',
         title: '설치 파일 다운로드',
         descKey: 'guide_step_1_desc',
-        desc: '메인 화면 또는 하단 메뉴의 다운로드 버튼을 클릭해 설치 파일을 내려받습니다.',
+        desc: '메인 화면 또는 하단 메뉴의 HTS다운로드 버튼을 클릭해 설치 파일을 내려받습니다.',
         tip: '다운로드가 시작되면 브라우저 우측 상단 또는 하단에서 진행 상태를 확인할 수 있습니다.'
       },
       {
@@ -2875,6 +3114,69 @@
         descKey: 'guide_step_5_desc',
         desc: '설치 마법사의 \'다음\' 버튼을 눌러 완료하면 바탕화면의 아이콘으로 바로 실행할 수 있습니다.',
         tip: '설치 완료 후 바탕화면에 생성된 [다이아에셋 HTS] 아이콘을 눌러 바로 로그인하세요.'
+      },
+      {
+        slotId: 'guide_step_6',
+        badge: 'STEP 06',
+        titleKey: 'guide_step_6_title',
+        title: '설치 마법사 진행',
+        descKey: 'guide_step_6_desc',
+        desc: '다운로드한 설치 파일을 실행한 뒤 \'다이아_HTS 설치 마법사\' 창에서 하단의 [설치] 버튼을 클릭합니다.',
+        tip: '설치 경로 변경 없이 기본 설정 그대로 [설치] 버튼을 누르시면 자동으로 진행됩니다.'
+      },
+      {
+        slotId: 'guide_step_7',
+        badge: 'STEP 07',
+        titleKey: 'guide_step_7_title',
+        title: '프로그램 설치 완료',
+        descKey: 'guide_step_7_desc',
+        desc: '설치가 완료되면 안내 창의 [마침] 버튼을 눌러 설치 마법사를 종료합니다.',
+        tip: '설치가 끝나면 [마침] 버튼이 활성화되며, 바로 프로그램을 실행할 수 있습니다.'
+      },
+      {
+        slotId: 'guide_step_8',
+        badge: 'STEP 08',
+        titleKey: 'guide_step_8_title',
+        title: '바탕화면 아이콘 실행',
+        descKey: 'guide_step_8_desc',
+        desc: 'PC 바탕화면에 생성된 \'다이아에셋 HTS\' 바로가기 아이콘을 더블클릭하여 프로그램을 실행합니다.',
+        tip: '바탕화면에서 아이콘이 보이지 않을 경우 Windows 시작 메뉴에서 \'다이아에셋\'을 검색해 주세요.'
+      },
+      {
+        slotId: 'guide_step_9',
+        badge: 'STEP 09',
+        titleKey: 'guide_step_9_title',
+        title: '자동 업데이트 확인',
+        descKey: 'guide_step_9_desc',
+        desc: '최신 시세 및 시스템 데이터 반영을 위해 자동 업데이트가 완료될 때까지 잠시 기다립니다.',
+        tip: '업데이트 진행 중에는 창을 닫지 마시고 완료 후 로그인 화면이 뜰 때까지 대기해 주세요.'
+      },
+      {
+        slotId: 'guide_step_10',
+        badge: 'STEP 10',
+        titleKey: 'guide_step_10_title',
+        title: 'HTS 로그인',
+        descKey: 'guide_step_10_desc',
+        desc: '\'Diasset\' 로그인 창이 나타나면 발급받은 아이디와 비밀번호를 입력하고 [로그인] 버튼을 클릭합니다.',
+        tip: '아이디·비밀번호 입력 시 한/영 키 및 Caps Lock 상태를 확인하신 후 로그인해 주세요.'
+      },
+      {
+        slotId: 'guide_step_11',
+        badge: 'STEP 11',
+        titleKey: 'guide_step_11_title',
+        title: '출금 계좌 등록',
+        descKey: 'guide_step_11_desc',
+        desc: '상단 메뉴에서 [입출금신청]을 누른 뒤, 안내에 따라 고객님의 은행명, 계좌번호, 예금주 정보를 입력하고 [발송]을 클릭합니다.',
+        tip: '본인 명의 계좌 정보를 정확히 입력해야 원활한 입출금 처리가 가능합니다.'
+      },
+      {
+        slotId: 'guide_step_12',
+        badge: 'STEP 12',
+        titleKey: 'guide_step_12_title',
+        title: '종합주문 및 공지사항 확인',
+        descKey: 'guide_step_12_desc',
+        desc: '상단 [종합주문] 버튼으로 실시간 호가 및 주문을 이용하고, [공지사항]에서 휴장일 및 주요 안내를 확인하세요.',
+        tip: '거래 전 공지사항의 해외선물 만기일 및 휴장일 일정을 먼저 확인하시면 더욱 안전하게 거래할 수 있습니다.'
       }
     ];
 
@@ -2891,16 +3193,16 @@
               <div class="px-3 py-0.5 rounded-md bg-white/10 text-[10px] text-slate-300 font-medium">diaasset.co.kr</div>
               <div class="w-8"></div>
             </div>
-            <div class="p-5 sm:p-6 relative hero-grid-bg">
+            <div class="p-5 relative hero-grid-bg">
               <div class="max-w-[260px] space-y-2.5">
                 <span class="inline-block text-[10px] font-bold tracking-widest text-[#60A5FA]">GLOBAL DERIVATIVES</span>
-                <div class="text-sm sm:text-base font-extrabold text-white leading-snug">다이아에셋 트레이딩 시스템</div>
+                <div class="text-sm font-extrabold text-white leading-snug">다이아에셋 트레이딩 시스템</div>
                 <div class="h-1.5 w-36 rounded-full bg-white/15"></div>
                 <div class="pt-2 flex items-center gap-2">
                   <div class="px-3 py-2 rounded-lg border border-white/25 bg-white/10 text-white text-[11px] font-semibold">설치 가이드</div>
                   <div class="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1D63FF] text-white text-[11px] font-bold shadow-lg shadow-blue-500/40 ring-4 ring-blue-400/35">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>다운로드</span>
+                    <span>HTS다운로드</span>
                     <span class="absolute -bottom-5 -right-5 pointer-events-none flex items-center gap-1">
                       <svg class="w-6 h-6 drop-shadow-md" viewBox="0 0 24 24" fill="none">
                         <path d="M5 3l14 9-6.5 1.8L10 20 5 3z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
@@ -2933,7 +3235,7 @@
                 <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>
               </div>
             </div>
-            <div class="p-3.5 sm:p-4 flex justify-end bg-gradient-to-br from-slate-100 to-slate-200/70">
+            <div class="p-3.5 flex justify-end bg-gradient-to-br from-slate-100 to-slate-200/70">
               <div class="w-full max-w-[290px] rounded-xl bg-white border border-slate-200 shadow-lg p-3 space-y-2.5">
                 <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 border-b border-slate-100 pb-2">
                   <span>최근 다운로드 기록</span>
@@ -2969,7 +3271,7 @@
                 <span>—</span><span>□</span><span>×</span>
               </div>
             </div>
-            <div class="p-3 sm:p-4 space-y-2">
+            <div class="p-3.5 space-y-2">
               <div class="grid grid-cols-12 text-[10px] font-semibold text-slate-400 px-2.5 pb-1 border-b border-slate-100">
                 <span class="col-span-6">이름</span>
                 <span class="col-span-3">유형</span>
@@ -2998,63 +3300,104 @@
 
       if (stepNum === 4) {
         return `
-          <div class="rounded-xl overflow-hidden border border-[#004A99] bg-[#0066CC] text-white shadow-inner p-4 sm:p-5 select-none">
-            <div class="flex items-start justify-between gap-2">
-              <div class="text-sm sm:text-[15px] font-bold tracking-tight">Windows의 PC 보호</div>
-              <span class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-semibold">SmartScreen</span>
-            </div>
-            <p class="mt-2 text-[11px] text-blue-100 leading-relaxed">
-              Microsoft Defender SmartScreen에서 인식할 수 없는 앱의 시작을 차단했습니다. 이 앱을 실행하면 PC가 위험에 노출될 수 있습니다.
-            </p>
-            <div class="mt-3 relative flex flex-col gap-3">
+          <div class="rounded-xl overflow-hidden border border-emerald-200 bg-gradient-to-br from-emerald-50 to-blue-50 text-[#08142B] shadow-inner p-4 select-none">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-emerald-200/70">
               <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-400 text-[#08142B] text-[10px] font-extrabold shrink-0">1</span>
-                <span class="px-2 py-0.5 rounded border-2 border-amber-300 bg-white/15 text-xs font-bold underline underline-offset-2 text-white">추가 정보</span>
-                <svg class="w-16 h-6 text-amber-300 shrink-0" viewBox="0 0 80 28" fill="none">
-                  <path d="M2 8 C 35 8, 52 10, 66 23" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3"/>
-                  <polyline points="60 23 67 24 67 17" stroke="currentColor" stroke-width="2.2" fill="none"/>
-                </svg>
-              </div>
-              <div class="flex items-center justify-end gap-2 pt-1">
-                <div class="relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-white text-[#08142B] text-xs font-extrabold shadow-lg ring-2 ring-amber-300">
-                  <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-400 text-[#08142B] text-[9px] font-extrabold">2</span>
-                  <span>실행</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
                 </div>
-                <div class="px-3.5 py-1.5 rounded bg-white/20 text-white/85 text-xs font-medium border border-white/25">실행 안 함</div>
+                <div>
+                  <div class="text-xs font-extrabold text-[#08142B]">정식 코드사인(Code Signing) 인증 완료</div>
+                  <div class="text-[10px] text-emerald-700 font-semibold">Verified Publisher · 다이아에셋금융투자</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">안전</span>
+            </div>
+            <div class="mt-2.5 rounded-lg bg-white/90 border border-slate-200 p-2.5 text-[11px] text-slate-600 leading-relaxed">
+              정식 보안 인증서가 적용된 프로그램으로, 추가 경고 없이 안전하게 설치가 진행됩니다.
+            </div>
+          </div>
+        `;
+      }
+
+      if (stepNum === 5) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/60 p-4 shadow-inner select-none">
+            <div class="grid grid-cols-12 gap-3 items-center">
+              <div class="col-span-7 rounded-lg bg-white border border-slate-200 shadow-sm p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-[#08142B]">
+                  <span>설치 준비 완료</span>
+                  <span class="text-[#1D63FF] tabular-nums">OK</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full w-3/4 rounded-full bg-[#1D63FF]"></div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[10px] font-semibold text-slate-500">다음 단계 이동</span>
+                  <span class="px-2.5 py-1 rounded bg-[#1D63FF] text-white text-[10px] font-bold shadow">다음 &gt;</span>
+                </div>
+              </div>
+              <div class="col-span-5 rounded-lg bg-[#0B1B3B] p-3 flex flex-col items-center justify-center text-center shadow-sm">
+                <img src="https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png" alt="다이아에셋" class="w-10 h-10 rounded-full object-cover ring-1 ring-white/30" />
+                <span class="mt-2 text-[11px] font-bold text-white leading-tight">다이아에셋 HTS</span>
+                <span class="mt-0.5 text-[9px] text-sky-300">설치 마법사 실행</span>
               </div>
             </div>
           </div>
         `;
       }
 
-      return `
-        <div class="rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/60 p-4 shadow-inner select-none">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-            <div class="sm:col-span-7 rounded-lg bg-white border border-slate-200 shadow-sm p-3 space-y-2.5">
-              <div class="flex items-center justify-between text-[11px] font-bold text-[#08142B]">
-                <span>다이아에셋 HTS 설치 마법사</span>
-                <span class="text-[#1D63FF] tabular-nums">100%</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                <div class="h-full w-full rounded-full bg-gradient-to-r from-[#1D63FF] to-emerald-500"></div>
-              </div>
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-[10px] font-semibold text-emerald-600">설치가 완료되었습니다</span>
-                <span class="px-3 py-1 rounded bg-[#1D63FF] text-white text-[10px] font-bold shadow">다음 &gt;</span>
-              </div>
-            </div>
-            <div class="sm:col-span-5 rounded-lg bg-[#0B1B3B] p-3 flex flex-col items-center justify-center text-center shadow-sm">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#050D1E] border border-sky-300/40 shadow-lg flex items-center justify-center">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-                  <polygon points="6,4 18,4 22,10 12,21 2,10" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.3"/>
-                  <polyline points="2,10 22,10" stroke="#E0F2FE" stroke-width="1.1"/>
-                  <polyline points="8,4 12,21 16,4" stroke="#E0F2FE" stroke-width="1"/>
-                </svg>
-              </div>
-              <span class="mt-2 text-[11px] font-bold text-white leading-tight">다이아에셋 HTS</span>
-              <span class="mt-0.5 text-[9px] text-sky-300">바탕화면 바로 실행</span>
-            </div>
+      if (stepNum === 6) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/1_f2e31363.png" alt="STEP 6 설치 마법사 진행 - 다이아_HTS 설치 버튼 화면" class="w-full h-auto block object-contain" />
           </div>
+        `;
+      }
+
+      if (stepNum === 7) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/2_cdb0653e.png" alt="STEP 7 프로그램 설치 완료 - 마침 버튼 화면" class="w-full h-auto block object-contain" />
+          </div>
+        `;
+      }
+
+      if (stepNum === 8) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/3_21843e9b.png" alt="STEP 8 바탕화면 다이아에셋 HTS 아이콘 실행 화면" class="w-full h-auto block object-contain" />
+          </div>
+        `;
+      }
+
+      if (stepNum === 9) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/4_f316f786.png" alt="STEP 9 자동 업데이트 33% 진행 화면" class="w-full h-auto block object-contain" />
+          </div>
+        `;
+      }
+
+      if (stepNum === 10) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/5_9af2b4ad.png" alt="STEP 10 Diasset HTS 로그인 창 화면" class="w-full h-auto block object-contain" />
+          </div>
+        `;
+      }
+
+      if (stepNum === 11) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/6_46238d4d.png" alt="STEP 11 입출금신청 및 계좌등록 팝업 화면" class="w-full h-auto block object-contain" />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+          <img src="/assets/aistudio/7_ae15330e.png" alt="STEP 12 종합주문 호가창 및 공지사항 화면" class="w-full h-auto block object-contain" />
         </div>
       `;
     }
@@ -3068,17 +3411,18 @@
         applyAllImageSlots();
         applyAdminModeUI();
       }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      updateBodyScrollLock();
+      modal.classList.remove('-translate-x-full', 'pointer-events-none');
+      modal.classList.add('translate-x-0', 'pointer-events-auto');
+      modal.setAttribute('aria-hidden', 'false');
       if (window.lucide) lucide.createIcons();
     }
 
     function closeGuideViewerModal() {
       const modal = document.getElementById('guideViewerModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      updateBodyScrollLock();
+      if (!modal) return;
+      modal.classList.add('-translate-x-full', 'pointer-events-none');
+      modal.classList.remove('translate-x-0', 'pointer-events-auto');
+      modal.setAttribute('aria-hidden', 'true');
     }
 
     function renderGuideViewerContent() {
@@ -3114,7 +3458,7 @@
               <iframe
                 src="${safeUrl}#toolbar=1&navpanes=0"
                 title="설치 가이드 PDF 설명서"
-                class="w-full h-[68vh] rounded-xl border border-slate-200 bg-white shadow-sm"
+                class="w-full h-[72vh] rounded-xl border border-slate-200 bg-white shadow-sm"
               ></iframe>
             </div>
           `;
@@ -3133,57 +3477,55 @@
         }
       } else {
         if (subtitleEl) {
-          subtitleEl.textContent = '아래 5단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치할 수 있습니다.';
+          subtitleEl.textContent = '아래 12단계 안내를 따라 하시면 누구나 쉽고 빠르게 설치·이용할 수 있습니다.';
         }
         const cardsHtml = GUIDE_STEPS_DEFAULT.map((step, index) => {
           const stepNum = index + 1;
           return `
-            <article class="rounded-2xl bg-white border border-slate-200/90 shadow-sm p-5 sm:p-6">
-              <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                <div class="md:col-span-7">
-                  <div data-image-slot="${step.slotId}" class="relative rounded-xl overflow-hidden">
-                    <div class="image-slot-overlay absolute top-2.5 right-2.5 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-white/20 shadow-xl">
-                      <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('${step.slotId}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold whitespace-nowrap">
-                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                        <span>스크린샷 이미지로 교체</span>
-                      </button>
-                      <button type="button" onclick="event.stopPropagation(); resetSingleImageSlot('${step.slotId}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold whitespace-nowrap">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>기본 그림</span>
-                      </button>
-                    </div>
-                    <div data-slot-default="${step.slotId}">${buildGuideStepIllustrationHtml(stepNum)}</div>
-                    <div data-slot-custom="${step.slotId}" class="hidden"></div>
-                  </div>
+            <article class="rounded-2xl bg-white border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-3.5">
+              <div class="space-y-1.5">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200/70 text-[#1D63FF] text-[11px] font-extrabold tracking-wider">${step.badge}</span>
+                <h4 data-editable="${step.titleKey}" class="text-base font-extrabold text-[#08142B] leading-snug">${escapeHtml(step.title)}</h4>
+                <p data-editable="${step.descKey}" class="text-[13px] text-slate-600 leading-relaxed">${escapeHtml(step.desc)}</p>
+              </div>
+
+              <div data-image-slot="${step.slotId}" class="relative rounded-xl overflow-hidden">
+                <div class="image-slot-overlay absolute top-2 right-2 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2 py-1 rounded-xl border border-white/20 shadow-xl">
+                  <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('${step.slotId}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="image" class="w-3 h-3"></i>
+                    <span>스크린샷 이미지로 교체</span>
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); resetSingleImageSlot('${step.slotId}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                    <span>기본 그림</span>
+                  </button>
                 </div>
-                <div class="md:col-span-5 space-y-2.5">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200/70 text-[#1D63FF] text-xs font-extrabold tracking-wider">${step.badge}</span>
-                  <h4 data-editable="${step.titleKey}" class="text-base sm:text-lg font-extrabold text-[#08142B] leading-snug">${escapeHtml(step.title)}</h4>
-                  <p data-editable="${step.descKey}" class="text-sm text-slate-600 leading-relaxed">${escapeHtml(step.desc)}</p>
-                  <div class="pt-1 text-xs text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2">
-                    ${escapeHtml(step.tip)}
-                  </div>
-                </div>
+                <div data-slot-default="${step.slotId}">${buildGuideStepIllustrationHtml(stepNum)}</div>
+                <div data-slot-custom="${step.slotId}" class="hidden"></div>
+              </div>
+
+              <div class="text-[11.5px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/70 rounded-lg px-3 py-2">
+                ${escapeHtml(step.tip)}
               </div>
             </article>
           `;
         }).join('');
 
         bodyEl.innerHTML = `
-          <div class="space-y-4 sm:space-y-5">
+          <div class="space-y-4">
             ${cardsHtml}
-            <div class="rounded-2xl bg-[#08142B] text-white p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="rounded-2xl bg-[#08142B] text-white p-5 space-y-3">
               <div>
-                <p class="text-sm sm:text-base font-bold">아직 설치 파일을 받지 못하셨나요?</p>
+                <p class="text-sm font-bold">아직 설치 파일을 받지 못하셨나요?</p>
                 <p class="mt-0.5 text-xs text-slate-300">아래 버튼을 누르시면 다이아에셋 HTS 설치 파일(dia_setup.zip)이 즉시 다운로드됩니다.</p>
               </div>
               <button
                 type="button"
-                onclick="closeGuideViewerModal(); handleMgDownload();"
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors shrink-0 whitespace-nowrap"
+                onclick="handleMgDownload()"
+                class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap"
               >
                 <i data-lucide="download" class="w-4 h-4"></i>
-                <span>설치 파일 다운로드</span>
+                <span>HTS다운로드</span>
               </button>
             </div>
           </div>
@@ -3234,7 +3576,7 @@
       applyEditableTexts();
       applyAllImageSlots();
       applyAdminModeUI();
-      showToast('기본 5단계 시각적 설치 가이드로 복원되었습니다. [변경사항 전체 저장]을 눌러 최종 반영하세요.');
+      showToast('기본 12단계 시각적 설치 가이드로 복원되었습니다. [변경사항 전체 저장]을 눌러 최종 반영하세요.');
     }
 
     // =========================================================================
@@ -3265,6 +3607,9 @@
         };
         applyImageSlot(slotId);
         persistSessionDraft();
+        if (slotId === 'notice_popup_banner') {
+          refreshNoticePopupSettingsModalPreview();
+        }
         showToast('이미지가 교체되었습니다. 상단 [변경사항 전체 저장]을 눌러 최종 반영하세요.');
       } catch (err) {
         console.error(err);
@@ -3330,11 +3675,16 @@
     function resetSingleImageSlot(slotId) {
       cmsState.imageSlots[slotId] = { status: 'default', url: '', fileName: '' };
       applyImageSlot(slotId);
+      if (slotId === 'notice_popup_banner') {
+        refreshNoticePopupSettingsModalPreview();
+      }
       updateRestoreDeletedSlotsBtn();
       persistSessionDraft();
       const msg = slotId && slotId.startsWith('guide_step_')
         ? '기본 설치 안내 그림으로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.'
-        : '기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.';
+        : (slotId === 'notice_popup_banner'
+          ? '기본 증권사 포스터 배너로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.'
+          : '기본 로고 이미지로 복원되었습니다. [변경사항 전체 저장]으로 클라우드에 반영하세요.');
       showToast(msg);
     }
 
@@ -3372,6 +3722,8 @@
             imgClass = 'w-full h-full object-cover rounded-2xl absolute inset-0 block';
           } else if (slotId === 'hero_emblem') {
             imgClass = 'w-36 md:w-44 h-auto object-contain mix-blend-lighten block';
+          } else if (slotId === 'notice_popup_banner') {
+            imgClass = 'w-full h-full object-cover block';
           } else if (slotId.startsWith('guide_step_')) {
             imgClass = 'w-full h-auto max-h-[260px] rounded-xl object-contain bg-slate-50 border border-slate-200 shadow-sm block mx-auto';
           }
@@ -3406,9 +3758,8 @@
     // =========================================================================
     function updateBodyScrollLock() {
       const appModalOpen = !document.getElementById('appModal').classList.contains('hidden');
-      const guideModalOpen = !document.getElementById('guideViewerModal').classList.contains('hidden');
       const downloadModalOpen = !document.getElementById('downloadGuideModal').classList.contains('hidden');
-      if (appModalOpen || guideModalOpen || downloadModalOpen) {
+      if (appModalOpen || downloadModalOpen) {
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
       } else {
@@ -4683,8 +5034,499 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function setAppModalWidth(maxWidthClass) {
+      const panel = document.querySelector('#appModal .modal-panel');
+      if (!panel) return;
+      panel.classList.remove('max-w-md', 'max-w-lg', 'max-w-2xl');
+      panel.classList.add(maxWidthClass || 'max-w-md');
+    }
+
+    // =========================================================================
+    // 14. 국내 증권사 스타일 레이어 공지/이벤트 팝업 및 관리자 설정
+    // =========================================================================
+    function isPopupHiddenForToday() {
+      try {
+        const raw = localStorage.getItem(POPUP_HIDE_STORAGE_KEY);
+        if (!raw) return false;
+        const hideUntil = Number(raw);
+        if (Number.isFinite(hideUntil) && Date.now() < hideUntil) {
+          return true;
+        }
+        localStorage.removeItem(POPUP_HIDE_STORAGE_KEY);
+        return false;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setPopupHideUntilMidnight() {
+      try {
+        const now = new Date();
+        const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+        localStorage.setItem(POPUP_HIDE_STORAGE_KEY, String(endOfDay));
+      } catch (e) {
+        // 스토리지 예외 무시
+      }
+    }
+
+    function clearPopupHideToday() {
+      try {
+        localStorage.removeItem(POPUP_HIDE_STORAGE_KEY);
+      } catch (e) {
+        // 스토리지 예외 무시
+      }
+      const chk = document.getElementById('popupHideTodayCheckbox');
+      if (chk) chk.checked = false;
+      showToast('오늘 하루 보지 않기 기록이 초기화되었습니다.');
+    }
+
+    function syncBrokerageNoticePopupContent() {
+      const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
+      const titleEl = document.getElementById('popupNoticeTitleEl');
+      const summaryEl = document.getElementById('popupNoticeSummaryEl');
+      const ctaTextEl = document.getElementById('popupNoticeCtaText');
+      if (titleEl) titleEl.textContent = cfg.title || DEFAULT_CONFIG.notice_popup.title;
+      if (summaryEl) summaryEl.textContent = cfg.summary || DEFAULT_CONFIG.notice_popup.summary;
+      if (ctaTextEl) ctaTextEl.textContent = cfg.buttonText || DEFAULT_CONFIG.notice_popup.buttonText;
+    }
+
+    function showBrokerageNoticePopup() {
+      const popup = document.getElementById('brokerageNoticePopup');
+      if (!popup) return;
+      syncBrokerageNoticePopupContent();
+      applyImageSlot('notice_popup_banner');
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeBrokerageNoticePopup() {
+      const popup = document.getElementById('brokerageNoticePopup');
+      if (!popup) return;
+      const chk = document.getElementById('popupHideTodayCheckbox');
+      if (chk && chk.checked) {
+        setPopupHideUntilMidnight();
+      }
+      popup.classList.add('hidden');
+      popup.classList.remove('flex');
+    }
+
+    function handlePopupHideTodayChange(checkbox) {
+      if (checkbox && checkbox.checked) {
+        setPopupHideUntilMidnight();
+        setTimeout(() => {
+          closeBrokerageNoticePopup();
+        }, 120);
+      }
+    }
+
+    function handleNoticePopupBannerClick(event) {
+      if (cmsState.isAdmin) {
+        event.stopPropagation();
+        triggerImageSlotUpload('notice_popup_banner');
+      }
+    }
+
+    function handleNoticePopupCta() {
+      const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
+      const target = (cfg.targetUrl || '#platform').trim();
+      if (target.startsWith('#')) {
+        const el = document.querySelector(target);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        closeBrokerageNoticePopup();
+      } else if (/^https?:\/\//i.test(target)) {
+        const a = document.createElement('a');
+        a.href = target;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } else {
+        const platformEl = document.getElementById('platform');
+        if (platformEl) platformEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        closeBrokerageNoticePopup();
+      }
+    }
+
+    function initBrokerageNoticePopup() {
+      const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
+      syncBrokerageNoticePopupContent();
+      if (cfg.enabled && !isPopupHiddenForToday()) {
+        showBrokerageNoticePopup();
+      } else {
+        const popup = document.getElementById('brokerageNoticePopup');
+        if (popup) {
+          popup.classList.add('hidden');
+          popup.classList.remove('flex');
+        }
+      }
+    }
+
+    function refreshNoticePopupSettingsModalPreview() {
+      const previewWrap = document.getElementById('popupSettingsBannerPreview');
+      if (!previewWrap) return;
+      const bannerSlot = cmsState.imageSlots.notice_popup_banner;
+      if (bannerSlot && bannerSlot.status === 'custom' && bannerSlot.url) {
+        previewWrap.innerHTML = `<img src="${escapeHtml(bannerSlot.url)}" alt="팝업 포스터 미리보기" class="w-full h-full object-cover block" />`;
+      } else {
+        previewWrap.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center px-4 text-white" style="background: linear-gradient(155deg, #061024 0%, #0C2047 54%, #133A7C 100%);">
+            <span class="text-[10px] font-bold text-amber-300 tracking-wider">DEFAULT POSTER</span>
+            <p class="mt-1 text-xs font-extrabold">2026 해외선물·국내증시 실시간 거래 시스템 오픈 안내</p>
+          </div>
+        `;
+      }
+    }
+
+    function toggleNoticePopupAdminEnabled() {
+      const hiddenInput = document.getElementById('popupAdminEnabledInput');
+      const switchBtn = document.getElementById('popupAdminToggleBtn');
+      const switchKnob = document.getElementById('popupAdminToggleKnob');
+      const statusLabel = document.getElementById('popupAdminToggleLabel');
+      if (!hiddenInput || !switchBtn || !switchKnob || !statusLabel) return;
+
+      const nextVal = hiddenInput.value !== 'true';
+      hiddenInput.value = nextVal ? 'true' : 'false';
+
+      if (nextVal) {
+        switchBtn.className = 'relative inline-flex h-6 w-11 items-center rounded-full bg-[#1D63FF] transition-colors cursor-pointer';
+        switchKnob.className = 'inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6';
+        statusLabel.textContent = 'ON (방문자 노출 중)';
+        statusLabel.className = 'text-xs font-bold text-[#1D63FF]';
+      } else {
+        switchBtn.className = 'relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors cursor-pointer';
+        switchKnob.className = 'inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1';
+        statusLabel.textContent = 'OFF (숨김 상태)';
+        statusLabel.className = 'text-xs font-bold text-slate-500';
+      }
+    }
+
+    function applyNoticePopupFormValues() {
+      const enabledVal = document.getElementById('popupAdminEnabledInput')?.value === 'true';
+      const titleVal = (document.getElementById('popupAdminTitleInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.title;
+      const summaryVal = (document.getElementById('popupAdminSummaryInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.summary;
+      const btnTextVal = (document.getElementById('popupAdminBtnTextInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.buttonText;
+      const targetUrlVal = (document.getElementById('popupAdminTargetUrlInput')?.value || '').trim() || '#platform';
+
+      cmsState.noticePopup = {
+        enabled: enabledVal,
+        title: titleVal,
+        summary: summaryVal,
+        buttonText: btnTextVal,
+        targetUrl: targetUrlVal
+      };
+      persistSessionDraft();
+      syncBrokerageNoticePopupContent();
+    }
+
+    function saveNoticePopupSettings(event) {
+      if (event) event.preventDefault();
+      applyNoticePopupFormValues();
+      closeModal();
+      if (cmsState.noticePopup.enabled && !isPopupHiddenForToday()) {
+        showBrokerageNoticePopup();
+      } else if (!cmsState.noticePopup.enabled) {
+        const popup = document.getElementById('brokerageNoticePopup');
+        if (popup) {
+          popup.classList.add('hidden');
+          popup.classList.remove('flex');
+        }
+      }
+      showToast('공지 팝업 설정이 적용되었습니다. [변경사항 전체 저장] 또는 [코드 내보내기]로 최종 반영하세요.');
+    }
+
+    function previewBrokerageNoticePopupImmediately() {
+      applyNoticePopupFormValues();
+      clearPopupHideToday();
+      closeModal();
+      showBrokerageNoticePopup();
+    }
+
+    function openNoticePopupSettingsModal() {
+      const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
+      const modal = document.getElementById('appModal');
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      setAppModalWidth('max-w-lg');
+
+      const isEnabled = cfg.enabled !== false;
+
+      titleEl.textContent = '공지 팝업 설정';
+      bodyEl.innerHTML = `
+        <form onsubmit="saveNoticePopupSettings(event)" class="space-y-4">
+          <!-- 1. 노출 여부 ON / OFF -->
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <div class="text-xs font-bold text-[#08142B]">방문자 공지 팝업 자동 노출</div>
+              <div id="popupAdminToggleLabel" class="text-xs font-bold ${isEnabled ? 'text-[#1D63FF]' : 'text-slate-500'} mt-0.5">
+                ${isEnabled ? 'ON (방문자 노출 중)' : 'OFF (숨김 상태)'}
+              </div>
+            </div>
+            <input id="popupAdminEnabledInput" type="hidden" value="${isEnabled ? 'true' : 'false'}" />
+            <button
+              type="button"
+              id="popupAdminToggleBtn"
+              onclick="toggleNoticePopupAdminEnabled()"
+              class="relative inline-flex h-6 w-11 items-center rounded-full ${isEnabled ? 'bg-[#1D63FF]' : 'bg-slate-300'} transition-colors cursor-pointer"
+            >
+              <span id="popupAdminToggleKnob" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isEnabled ? 'translate-x-6' : 'translate-x-1'}"></span>
+            </button>
+          </div>
+
+          <!-- 2. 팝업 포스터 이미지 업로드/교체 (Cloudinary) -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">상단 팝업 포스터 이미지 (권장 420×360px)</label>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div id="popupSettingsBannerPreview" class="w-24 h-20 rounded-lg overflow-hidden border border-slate-200 shrink-0"></div>
+              <div class="flex-1 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="triggerImageSlotUpload('notice_popup_banner')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>포스터 업로드/교체</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="resetSingleImageSlot('notice_popup_banner')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>기본 포스터</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 제목, 한 줄 요약, 버튼 문구, 이동 링크 수정 -->
+          <div class="space-y-2.5">
+            <div>
+              <label for="popupAdminTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">공지 제목</label>
+              <input id="popupAdminTitleInput" type="text" required value="${escapeHtml(cfg.title || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
+            </div>
+            <div>
+              <label for="popupAdminSummaryInput" class="block text-xs font-semibold text-slate-700 mb-1">핵심 한 줄 요약</label>
+              <input id="popupAdminSummaryInput" type="text" required value="${escapeHtml(cfg.summary || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="popupAdminBtnTextInput" class="block text-xs font-semibold text-slate-700 mb-1">버튼 문구</label>
+                <input id="popupAdminBtnTextInput" type="text" required value="${escapeHtml(cfg.buttonText || '자세히 보기')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
+              </div>
+              <div>
+                <label for="popupAdminTargetUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">이동 섹션 / URL</label>
+                <input id="popupAdminTargetUrlInput" type="text" required value="${escapeHtml(cfg.targetUrl || '#platform')}" placeholder="#platform 또는 https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-[#1D63FF]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 오늘 하루 보지 않기 초기화 & 즉시 미리보기 -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onclick="clearPopupHideToday()"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap"
+            >
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+              <span>오늘 보지 않기 초기화</span>
+            </button>
+            <button
+              type="button"
+              onclick="previewBrokerageNoticePopupImmediately()"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold transition-colors whitespace-nowrap"
+            >
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>즉시 미리보기</span>
+            </button>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-bold transition-colors shadow-sm">
+            팝업 설정 적용하기
+          </button>
+        </form>
+      `;
+
+      refreshNoticePopupSettingsModalPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let currentExportConfigTab = 'defaultConfig';
+    let lastExportedPayload = null;
+
+    function getExportCodeString(mode) {
+      if (!lastExportedPayload) {
+        lastExportedPayload = buildConfigJsonPayload();
+      }
+      const prettyJson = JSON.stringify(lastExportedPayload, null, 2);
+      if (mode === 'json') {
+        return prettyJson;
+      }
+      return `const DEFAULT_CONFIG = ${prettyJson};`;
+    }
+
+    function switchExportConfigTab(mode) {
+      currentExportConfigTab = mode === 'json' ? 'json' : 'defaultConfig';
+      const textarea = document.getElementById('exportConfigTextarea');
+      const tabDefaultBtn = document.getElementById('exportTabDefaultBtn');
+      const tabJsonBtn = document.getElementById('exportTabJsonBtn');
+      if (textarea) {
+        textarea.value = getExportCodeString(currentExportConfigTab);
+      }
+      if (tabDefaultBtn && tabJsonBtn) {
+        if (currentExportConfigTab === 'defaultConfig') {
+          tabDefaultBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D63FF] text-white transition-colors';
+          tabJsonBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+        } else {
+          tabDefaultBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+          tabJsonBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D63FF] text-white transition-colors';
+        }
+      }
+    }
+
+    async function copyExportedConfigCode() {
+      const textarea = document.getElementById('exportConfigTextarea');
+      const copyBtn = document.getElementById('copyExportConfigBtn');
+      const text = textarea ? textarea.value : getExportCodeString(currentExportConfigTab);
+      let copied = false;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (e) {
+        copied = false;
+      }
+
+      if (!copied && textarea) {
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+      }
+
+      if (copied) {
+        if (copyBtn) {
+          copyBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>복사 완료!</span>';
+          if (window.lucide) lucide.createIcons();
+          setTimeout(() => {
+            if (copyBtn) {
+              copyBtn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span>전체 코드 복사하기</span>';
+              if (window.lucide) lucide.createIcons();
+            }
+          }, 2200);
+        }
+        showToast('설정 코드가 클립보드에 복사되었습니다. index.html의 DEFAULT_CONFIG에 붙여넣고 배포하세요.');
+      } else {
+        showToast('텍스트 영역을 전체 선택(Ctrl+A) 후 복사(Ctrl+C)해 주세요.');
+      }
+    }
+
+    function openExportConfigModal() {
+      lastExportedPayload = buildConfigJsonPayload();
+      currentExportConfigTab = 'defaultConfig';
+
+      const modal = document.getElementById('appModal');
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      setAppModalWidth('max-w-2xl');
+
+      const customImageEntries = IMAGE_SLOTS
+        .map((slotId) => ({ slotId, slot: cmsState.imageSlots[slotId] }))
+        .filter((item) => item.slot && item.slot.status === 'custom' && item.slot.url);
+
+      const textCount = Object.keys(lastExportedPayload.html_data || {}).length;
+      const customImgSummaryHtml = customImageEntries.length > 0
+        ? customImageEntries.map(({ slotId, slot }) => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-[11px]">
+              <span class="font-bold text-[#08142B] shrink-0">${escapeHtml(slotId)}</span>
+              <span class="text-slate-500 font-mono truncate">${escapeHtml(slot.url)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-slate-500">아직 새로 교체된 Cloudinary 이미지 슬롯이 없습니다. (기본 이미지 상태)</p>';
+
+      titleEl.textContent = '현재 설정 코드로 내보내기';
+      bodyEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3.5 text-xs text-slate-700 leading-relaxed space-y-1">
+            <p class="font-bold text-[#08142B]">배포 환경(Vercel) 영구 반영 방법</p>
+            <p>아래 코드를 복사해 프로젝트의 <code class="px-1.5 py-0.5 rounded bg-white border border-blue-200 font-mono text-[11px] text-[#1D63FF]">DEFAULT_CONFIG</code> 위치에 덮어쓰고 배포하면, 별도 DB나 localStorage 없이 모든 방문자 기기에 즉시 적용됩니다.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[11px] text-slate-500 font-medium">연결된 이미지</div>
+              <div class="mt-0.5 text-base font-extrabold text-[#1D63FF] tabular-nums">${customImageEntries.length}개</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[11px] text-slate-500 font-medium">텍스트 항목</div>
+              <div class="mt-0.5 text-base font-extrabold text-[#08142B] tabular-nums">${textCount}개</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
+              <div class="text-[11px] text-slate-500 font-medium">공지·이벤트</div>
+              <div class="mt-0.5 text-base font-extrabold text-emerald-600 tabular-nums">${cmsState.notices.length + cmsState.events.length}건</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">포함된 Cloudinary 이미지 URL 목록</div>
+            <div class="max-h-28 overflow-y-auto space-y-1 pr-1">
+              ${customImgSummaryHtml}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="exportTabDefaultBtn" onclick="switchExportConfigTab('defaultConfig')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1D63FF] text-white transition-colors">
+                  DEFAULT_CONFIG 코드
+                </button>
+                <button type="button" id="exportTabJsonBtn" onclick="switchExportConfigTab('json')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+                  순수 JSON 데이터
+                </button>
+              </div>
+              <button type="button" id="copyExportConfigBtn" onclick="copyExportedConfigCode()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors shadow-sm">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>전체 코드 복사하기</span>
+              </button>
+            </div>
+
+            <textarea
+              id="exportConfigTextarea"
+              readonly
+              spellcheck="false"
+              onclick="this.select()"
+              class="w-full h-56 p-3 rounded-xl bg-[#0B1220] text-emerald-300 font-mono text-[11.5px] leading-relaxed border border-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1D63FF]"
+            ></textarea>
+          </div>
+        </div>
+      `;
+
+      const textarea = document.getElementById('exportConfigTextarea');
+      if (textarea) {
+        textarea.value = getExportCodeString('defaultConfig');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
     function closeModal() {
       const modal = document.getElementById('appModal');
+      setAppModalWidth('max-w-md');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       updateBodyScrollLock();
@@ -4724,7 +5566,6 @@
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         closeModal();
-        closeGuideViewerModal();
         closeDownloadGuideModal();
         hideRichTextToolbar();
       }

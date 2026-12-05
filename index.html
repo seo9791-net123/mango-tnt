@@ -1576,7 +1576,9 @@
         class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-bold whitespace-nowrap shadow-sm transition-colors shrink-0"
       >
         <span id="popupNoticeCtaText">자세히 보기</span>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        <span id="popupNoticeCtaIconWrap" class="inline-flex items-center">
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </span>
       </button>
     </div>
 
@@ -1652,10 +1654,13 @@
     const CLOUDINARY_AUTO_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/auto/upload`;
     const CLOUDINARY_RAW_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
     const CLOUDINARY_CONFIG_PUBLIC_ID = 'mango_tnt_config';
-    const CLOUDINARY_CONFIG_FETCH_URLS = [
-      `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/mango_tnt_config.json`,
-      `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/mango_tnt_config`
-    ];
+    function getCanonicalCloudConfigUrls(cacheBuster = Date.now()) {
+      const versionSegment = `v${cacheBuster}`;
+      return [
+        `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/${versionSegment}/${CLOUDINARY_CONFIG_PUBLIC_ID}.json`,
+        `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/raw/upload/${versionSegment}/${CLOUDINARY_CONFIG_PUBLIC_ID}`
+      ];
+    }
 
     const SESSION_STORAGE_KEY = 'mango_tnt_cloudinary_session_v1';
     const ADMIN_ID = 'admin';
@@ -2022,10 +2027,17 @@
       return map;
     }
 
+    let lastCloudSyncTimestamp = 0;
+
     function buildConfigJsonPayload() {
       const htmlData = collectEditableHtmlMap();
+      const defaultTs = DEFAULT_CONFIG && DEFAULT_CONFIG.updated_at ? Date.parse(DEFAULT_CONFIG.updated_at) : 0;
+      const minTs = Number.isFinite(defaultTs) && defaultTs > 0 ? defaultTs + 1000 : 0;
+      const effectiveTs = Math.max(Date.now(), minTs, lastCloudSyncTimestamp + 1);
+      lastCloudSyncTimestamp = effectiveTs;
+
       return {
-        updated_at: new Date().toISOString(),
+        updated_at: new Date(effectiveTs).toISOString(),
         html_data: htmlData,
         download_url: cmsState.mgDownload.download_url || '',
         download_mode: cmsState.mgDownload.mode || 'default',
@@ -2137,31 +2149,38 @@
       }
     }
 
-    async function fetchConfigFromCloudinary() {
-      const candidateUrls = [...CLOUDINARY_CONFIG_FETCH_URLS];
-      try {
-        const sessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
-        if (sessionRaw) {
-          const sessionData = JSON.parse(sessionRaw);
-          if (sessionData.lastConfigSecureUrl && !candidateUrls.includes(sessionData.lastConfigSecureUrl)) {
-            candidateUrls.unshift(sessionData.lastConfigSecureUrl);
+    function isCanonicalCloudinaryConfigResult(result) {
+      if (!result || !result.public_id) return false;
+      const pid = String(result.public_id).trim().toLowerCase();
+      return pid === `${CLOUDINARY_CONFIG_PUBLIC_ID}.json` || pid === CLOUDINARY_CONFIG_PUBLIC_ID;
+    }
+
+    async function fetchConfigFromCloudinary(canonicalOnly = false) {
+      const candidateUrls = getCanonicalCloudConfigUrls(Date.now());
+      if (!canonicalOnly) {
+        try {
+          const sessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
+          if (sessionRaw) {
+            const sessionData = JSON.parse(sessionRaw);
+            if (sessionData.lastConfigSecureUrl && !candidateUrls.includes(sessionData.lastConfigSecureUrl)) {
+              candidateUrls.push(sessionData.lastConfigSecureUrl);
+            }
           }
+        } catch (e) {
+          // 세션 캐시 파싱 무시
         }
-      } catch (e) {
-        // 세션 캐시 파싱 무시
       }
 
       for (const baseUrl of candidateUrls) {
         try {
-          const separator = baseUrl.includes('?') ? '&' : '?';
-          const res = await fetch(`${baseUrl}${separator}t=${Date.now()}`, {
+          const res = await fetch(baseUrl, {
             method: 'GET',
             cache: 'no-store'
           });
           if (!res.ok) continue;
           const json = await res.json();
           if (json && typeof json === 'object') {
-            return json;
+            return { config: json, url: baseUrl };
           }
         } catch (err) {
           // 초기 상태(404) 또는 네트워크 예외 시 다음 후보 URL 확인 후 기본 화면 유지
@@ -2173,7 +2192,7 @@
     async function uploadConfigToCloudinary(payload) {
       const jsonBlob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const formData = new FormData();
-      formData.append('file', jsonBlob, 'mango_tnt_config.json');
+      formData.append('file', jsonBlob, `${CLOUDINARY_CONFIG_PUBLIC_ID}.json`);
       formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
       formData.append('public_id', CLOUDINARY_CONFIG_PUBLIC_ID);
 
@@ -2186,7 +2205,65 @@
         const msg = result && result.error && result.error.message ? result.error.message : '설정 JSON 클라우드 저장 실패';
         throw new Error(msg);
       }
+      result._isCanonical = isCanonicalCloudinaryConfigResult(result);
       return result;
+    }
+
+    function openCloudinaryOverwriteGuideModal(mode, detail = '') {
+      const modal = document.getElementById('appModal');
+      const titleEl = document.getElementById('modalTitle');
+      const bodyEl = document.getElementById('modalBody');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      setAppModalWidth('max-w-lg');
+      const reasonTitle = mode === 'unique_filename'
+        ? 'Cloudinary 프리셋이 새 고유 파일명을 생성했습니다'
+        : 'Cloudinary 프리셋의 덮어쓰기(Overwrite) 권한이 필요합니다';
+      const reasonDesc = mode === 'unique_filename'
+        ? `현재 업로드 결과가 고정 경로(${CLOUDINARY_CONFIG_PUBLIC_ID}.json) 대신 임시 파일명(${escapeHtml(detail)})으로 저장되어 다른 기기에서 자동으로 찾지 못합니다.`
+        : `기존 공용 설정 파일(${CLOUDINARY_CONFIG_PUBLIC_ID}.json)을 덮어쓰는 과정에서 Cloudinary가 권한을 제한했습니다.${detail ? ' (' + escapeHtml(detail) + ')' : ''}`;
+
+      titleEl.textContent = '모든 기기 자동 동기화 설정 안내';
+      bodyEl.innerHTML = `
+        <div class="space-y-4">
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-950 leading-relaxed space-y-1">
+            <p class="font-bold text-amber-900">${reasonTitle}</p>
+            <p>${reasonDesc}</p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed space-y-1.5">
+            <p class="font-bold text-[#08142B]">Cloudinary에서 1회만 설정하면 모든 기기에 즉시 반영됩니다</p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-600">
+              <li>Cloudinary 대시보드 → <strong>Settings → Upload → Upload presets</strong> 이동</li>
+              <li><strong>${escapeHtml(CLOUDINARY_UPLOAD_PRESET)}</strong> 프리셋 편집 클릭</li>
+              <li><strong>Overwrite: Enabled (ON)</strong> 및 <strong>Unique filename: Disabled (OFF)</strong>로 저장</li>
+            </ol>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button
+              type="button"
+              onclick="openExportConfigModal()"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-xs font-bold transition-colors"
+            >
+              <i data-lucide="code-2" class="w-4 h-4"></i>
+              <span>설정 코드 내보내기 (대체 방법)</span>
+            </button>
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
     }
 
     function shouldApplyCloudConfigOverDefault(cloudConfig) {
@@ -2225,10 +2302,16 @@
         lucide.createIcons();
       }
 
-      // 3) Cloudinary 클라우드에 DEFAULT_CONFIG보다 최신 저장본이 있을 경우 추가 동기화
-      const cloudConfig = await fetchConfigFromCloudinary();
+      // 3) Cloudinary 클라우드에 DEFAULT_CONFIG보다 최신 저장본이 있을 경우 추가 동기화 (CDN 우회 버전 경로 사용)
+      const fetched = await fetchConfigFromCloudinary(false);
+      const cloudConfig = fetched && fetched.config ? fetched.config : null;
       if (cloudConfig && shouldApplyCloudConfigOverDefault(cloudConfig)) {
+        const cloudTs = Date.parse(cloudConfig.updated_at);
+        if (Number.isFinite(cloudTs)) {
+          lastCloudSyncTimestamp = Math.max(lastCloudSyncTimestamp, cloudTs);
+        }
         applyCloudConfigToState(cloudConfig);
+        persistSessionDraft(fetched.url || '');
         renderGuideViewerContent();
         applyEditableTexts();
         renderNotices();
@@ -2331,10 +2414,38 @@
         const payload = buildConfigJsonPayload();
         const result = await uploadConfigToCloudinary(payload);
         persistSessionDraft(result.secure_url);
-        showToast('모든 변경사항이 Cloudinary 클라우드에 영구 저장되었습니다.');
+
+        if (!result._isCanonical) {
+          openCloudinaryOverwriteGuideModal('unique_filename', result.public_id || '');
+          return;
+        }
+
+        // 모든 기기·브라우저 공용 경로에서 최신 저장본 즉시 조회 가능한지 검증
+        let verified = false;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          if (attempt > 0) {
+            await new Promise((r) => setTimeout(r, 500));
+          }
+          const check = await fetchConfigFromCloudinary(true);
+          if (check && check.config && check.config.updated_at === payload.updated_at) {
+            verified = true;
+            break;
+          }
+        }
+
+        if (verified) {
+          showToast('모든 변경사항이 Cloudinary에 저장되어 모든 기기·브라우저에 동일하게 적용됩니다.');
+        } else {
+          showToast('Cloudinary에 저장 완료되었습니다. 다른 기기에서는 새로고침 시 반영됩니다.');
+        }
       } catch (err) {
         console.error(err);
-        showToast(`저장 실패: ${err.message}`);
+        const msg = err && err.message ? err.message : '';
+        if (/overwrite|already exists|public_id|preset/i.test(msg)) {
+          openCloudinaryOverwriteGuideModal('overwrite_disabled', msg);
+        } else {
+          showToast(`저장 실패: ${msg}`);
+        }
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
@@ -2371,7 +2482,11 @@
         const resetPayload = buildConfigJsonPayload();
         const result = await uploadConfigToCloudinary(resetPayload);
         persistSessionDraft(result.secure_url);
-        showToast('모든 내용이 초기 상태로 복원되어 Cloudinary에 반영되었습니다.');
+        if (result._isCanonical) {
+          showToast('모든 내용이 초기 상태로 복원되어 Cloudinary를 통해 전 기기에 반영되었습니다.');
+        } else {
+          openCloudinaryOverwriteGuideModal('unique_filename', result.public_id || '');
+        }
       } catch (err) {
         persistSessionDraft('');
         showToast('화면이 초기 상태로 복원되었습니다. (클라우드 동기화 시 전체 저장을 눌러주세요.)');
@@ -5084,15 +5199,37 @@
       const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
       const titleEl = document.getElementById('popupNoticeTitleEl');
       const summaryEl = document.getElementById('popupNoticeSummaryEl');
+      const ctaBtn = document.getElementById('popupNoticeCtaBtn');
       const ctaTextEl = document.getElementById('popupNoticeCtaText');
+      const ctaIconWrap = document.getElementById('popupNoticeCtaIconWrap');
+
       if (titleEl) titleEl.textContent = cfg.title || DEFAULT_CONFIG.notice_popup.title;
       if (summaryEl) summaryEl.textContent = cfg.summary || DEFAULT_CONFIG.notice_popup.summary;
-      if (ctaTextEl) ctaTextEl.textContent = cfg.buttonText || DEFAULT_CONFIG.notice_popup.buttonText;
+
+      const btnText = typeof cfg.buttonText === 'string' ? cfg.buttonText.trim() : '';
+      const targetUrl = typeof cfg.targetUrl === 'string' ? cfg.targetUrl.trim() : '';
+
+      if (ctaBtn && ctaTextEl) {
+        if (!btnText) {
+          ctaBtn.classList.add('hidden');
+          ctaBtn.classList.remove('inline-flex');
+        } else {
+          ctaTextEl.textContent = btnText;
+          ctaBtn.classList.remove('hidden');
+          ctaBtn.classList.add('inline-flex');
+          if (ctaIconWrap) {
+            ctaIconWrap.classList.toggle('hidden', !targetUrl);
+          }
+        }
+      }
     }
+
+    let popupClosedInCurrentPage = false;
 
     function showBrokerageNoticePopup() {
       const popup = document.getElementById('brokerageNoticePopup');
       if (!popup) return;
+      popupClosedInCurrentPage = false;
       syncBrokerageNoticePopupContent();
       applyImageSlot('notice_popup_banner');
       popup.classList.remove('hidden');
@@ -5103,6 +5240,7 @@
     function closeBrokerageNoticePopup() {
       const popup = document.getElementById('brokerageNoticePopup');
       if (!popup) return;
+      popupClosedInCurrentPage = true;
       const chk = document.getElementById('popupHideTodayCheckbox');
       if (chk && chk.checked) {
         setPopupHideUntilMidnight();
@@ -5129,9 +5267,18 @@
 
     function handleNoticePopupCta() {
       const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
-      const target = (cfg.targetUrl || '#platform').trim();
+      const target = typeof cfg.targetUrl === 'string' ? cfg.targetUrl.trim() : '';
+      if (!target || /^javascript:/i.test(target)) {
+        closeBrokerageNoticePopup();
+        return;
+      }
       if (target.startsWith('#')) {
-        const el = document.querySelector(target);
+        let el = null;
+        try {
+          el = document.querySelector(target);
+        } catch (e) {
+          el = document.getElementById(target.slice(1));
+        }
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -5145,8 +5292,11 @@
         a.click();
         a.remove();
       } else {
-        const platformEl = document.getElementById('platform');
-        if (platformEl) platformEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const safeTarget = target.startsWith('/') ? target : `#${target}`;
+        if (safeTarget.startsWith('#')) {
+          const el = document.getElementById(safeTarget.slice(1));
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         closeBrokerageNoticePopup();
       }
     }
@@ -5154,7 +5304,7 @@
     function initBrokerageNoticePopup() {
       const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
       syncBrokerageNoticePopupContent();
-      if (cfg.enabled && !isPopupHiddenForToday()) {
+      if (cfg.enabled && !isPopupHiddenForToday() && !popupClosedInCurrentPage) {
         showBrokerageNoticePopup();
       } else {
         const popup = document.getElementById('brokerageNoticePopup');
@@ -5208,8 +5358,8 @@
       const enabledVal = document.getElementById('popupAdminEnabledInput')?.value === 'true';
       const titleVal = (document.getElementById('popupAdminTitleInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.title;
       const summaryVal = (document.getElementById('popupAdminSummaryInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.summary;
-      const btnTextVal = (document.getElementById('popupAdminBtnTextInput')?.value || '').trim() || DEFAULT_CONFIG.notice_popup.buttonText;
-      const targetUrlVal = (document.getElementById('popupAdminTargetUrlInput')?.value || '').trim() || '#platform';
+      const btnTextVal = (document.getElementById('popupAdminBtnTextInput')?.value || '').trim();
+      const targetUrlVal = (document.getElementById('popupAdminTargetUrlInput')?.value || '').trim();
 
       cmsState.noticePopup = {
         enabled: enabledVal,
@@ -5312,14 +5462,18 @@
               <label for="popupAdminSummaryInput" class="block text-xs font-semibold text-slate-700 mb-1">핵심 한 줄 요약</label>
               <input id="popupAdminSummaryInput" type="text" required value="${escapeHtml(cfg.summary || '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="popupAdminBtnTextInput" class="block text-xs font-semibold text-slate-700 mb-1">버튼 문구</label>
-                <input id="popupAdminBtnTextInput" type="text" required value="${escapeHtml(cfg.buttonText || '자세히 보기')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
+                <label for="popupAdminBtnTextInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  버튼 문구 <span class="text-[11px] font-normal text-slate-400">(선택 · 비우면 숨김)</span>
+                </label>
+                <input id="popupAdminBtnTextInput" type="text" value="${escapeHtml(typeof cfg.buttonText === 'string' ? cfg.buttonText : '')}" placeholder="예: 자세히 보기 (선택사항)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-[#1D63FF]" />
               </div>
               <div>
-                <label for="popupAdminTargetUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">이동 섹션 / URL</label>
-                <input id="popupAdminTargetUrlInput" type="text" required value="${escapeHtml(cfg.targetUrl || '#platform')}" placeholder="#platform 또는 https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-[#1D63FF]" />
+                <label for="popupAdminTargetUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                  이동 섹션 / URL <span class="text-[11px] font-normal text-slate-400">(선택)</span>
+                </label>
+                <input id="popupAdminTargetUrlInput" type="text" value="${escapeHtml(typeof cfg.targetUrl === 'string' ? cfg.targetUrl : '')}" placeholder="#platform 또는 https://... (선택사항)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-[#1D63FF]" />
               </div>
             </div>
           </div>

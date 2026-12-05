@@ -12,11 +12,10 @@ import {
   getDoc,
   getDocFromServer,
   getFirestore,
-  increment,
   onSnapshot,
+  runTransaction,
   serverTimestamp,
   setDoc,
-  updateDoc,
   type Unsubscribe,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
@@ -185,48 +184,27 @@ onAuthStateChanged(auth, async (user) => {
   });
 });
 
-function getErrorCode(err: unknown): string {
-  if (err && typeof err === 'object' && 'code' in err) {
-    return String((err as { code?: unknown }).code || '');
-  }
-  return '';
-}
-
 async function incrementTotalCounter(): Promise<void> {
   const path = 'visitor_stats/total';
   const ref = doc(db, 'visitor_stats', 'total');
   try {
-    await updateDoc(ref, {
-      count: increment(1),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (err) {
-    const code = getErrorCode(err);
-    const msg = err instanceof Error ? err.message : String(err);
-    if (code === 'not-found' || msg.includes('No document to update')) {
-      try {
-        await setDoc(ref, {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) {
+        tx.set(ref, {
           count: 1,
           updatedAt: serverTimestamp(),
         });
-      } catch (createErr) {
-        const createCode = getErrorCode(createErr);
-        if (createCode === 'permission-denied' || createCode === 'already-exists') {
-          try {
-            await updateDoc(ref, {
-              count: increment(1),
-              updatedAt: serverTimestamp(),
-            });
-            return;
-          } catch (retryErr) {
-            handleFirestoreError(retryErr, OperationType.UPDATE, path);
-          }
-        }
-        handleFirestoreError(createErr, OperationType.CREATE, path);
+      } else {
+        const current = Number(snap.data()?.count) || 0;
+        tx.update(ref, {
+          count: current + 1,
+          updatedAt: serverTimestamp(),
+        });
       }
-      return;
-    }
-    handleFirestoreError(err, OperationType.UPDATE, path);
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 }
 
@@ -237,38 +215,24 @@ async function incrementDailyCounter(dateKey: string): Promise<void> {
   const path = `visitor_daily/${dateKey}`;
   const ref = doc(db, 'visitor_daily', dateKey);
   try {
-    await updateDoc(ref, {
-      count: increment(1),
-      updatedAt: serverTimestamp(),
-    });
-  } catch (err) {
-    const code = getErrorCode(err);
-    const msg = err instanceof Error ? err.message : String(err);
-    if (code === 'not-found' || msg.includes('No document to update')) {
-      try {
-        await setDoc(ref, {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists()) {
+        tx.set(ref, {
           dateKey,
           count: 1,
           updatedAt: serverTimestamp(),
         });
-      } catch (createErr) {
-        const createCode = getErrorCode(createErr);
-        if (createCode === 'permission-denied' || createCode === 'already-exists') {
-          try {
-            await updateDoc(ref, {
-              count: increment(1),
-              updatedAt: serverTimestamp(),
-            });
-            return;
-          } catch (retryErr) {
-            handleFirestoreError(retryErr, OperationType.UPDATE, path);
-          }
-        }
-        handleFirestoreError(createErr, OperationType.CREATE, path);
+      } else {
+        const current = Number(snap.data()?.count) || 0;
+        tx.update(ref, {
+          count: current + 1,
+          updatedAt: serverTimestamp(),
+        });
       }
-      return;
-    }
-    handleFirestoreError(err, OperationType.UPDATE, path);
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 }
 
@@ -399,7 +363,7 @@ export const diaFirebaseBridge = {
     onStats: (stats: VisitorStatsResult) => void,
     onError?: (err: unknown) => void
   ): () => void {
-    if (!currentAuthState.isAdmin || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
       return () => {};
     }
 
@@ -442,9 +406,6 @@ export const diaFirebaseBridge = {
   },
 
   async refreshVisitorStats(dateKey: string): Promise<VisitorStatsResult> {
-    if (!auth.currentUser || !currentAuthState.isAdmin) {
-      throw new Error('FIREBASE_ADMIN_REQUIRED');
-    }
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
       return { daily: 0, total: 0 };
     }

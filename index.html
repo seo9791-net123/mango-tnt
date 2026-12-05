@@ -5823,13 +5823,13 @@
         cmsState.isAdmin = true;
         applyAdminModeUI();
         closeModal();
+        startAdminVisitorStatsSubscription();
+        void refreshAdminVisitorStats(false);
         const bridge = getFirebaseBridge();
         if (bridge && bridge.getAuthState().isAdmin) {
-          startAdminVisitorStatsSubscription();
-          void refreshAdminVisitorStats(false);
           showToast('관리자 모드로 로그인되었습니다. 모든 변경사항이 Firestore에 실시간 저장됩니다.');
         } else {
-          showToast('관리자 모드에 진입했습니다. Firestore 저장·방문자 통계 조회를 위해 상단 [Firestore Google 인증 연결]을 클릭해 주세요.');
+          showToast('관리자 모드에 진입했습니다. 설정 저장을 위해 상단 [Firestore Google 인증 연결]을 클릭해 주세요.');
         }
       } else {
         errEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
@@ -5884,7 +5884,7 @@
 
     function startAdminVisitorStatsSubscription() {
       const bridge = getFirebaseBridge();
-      if (!bridge || !bridge.getAuthState().isAdmin) return;
+      if (!bridge || !cmsState.isAdmin) return;
       stopAdminVisitorStatsSubscription();
       const todayKey = getKstTodayString();
       firebaseVisitorStatsUnsub = bridge.subscribeVisitorStats(
@@ -5915,9 +5915,9 @@
 
     async function refreshAdminVisitorStats(showFeedback = false) {
       const bridge = getFirebaseBridge();
-      if (!bridge || !bridge.getAuthState().isAdmin) {
+      if (!bridge) {
         if (showFeedback) {
-          showToast('Firestore 방문자 통계를 조회하려면 Google 관리자 인증을 연결해 주세요.');
+          showToast('Firebase 모듈 초기화 중입니다. 잠시 후 다시 시도해 주세요.');
         }
         return;
       }

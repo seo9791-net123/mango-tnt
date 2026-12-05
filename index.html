@@ -1400,7 +1400,7 @@
     aria-modal="false"
     aria-hidden="true"
     aria-labelledby="guideViewerTitle"
-    class="fixed top-0 left-0 z-[55] h-screen w-full sm:w-[510px] max-w-full bg-white text-slate-900 shadow-[12px_0_40px_rgba(8,20,43,0.18)] border-r border-slate-200 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out pointer-events-none"
+    class="fixed top-0 left-0 z-[55] h-screen w-[95vw] md:w-[720px] max-w-[95vw] bg-white text-slate-900 shadow-[12px_0_40px_rgba(8,20,43,0.18)] border-r border-slate-200 flex flex-col transform -translate-x-full transition-transform duration-300 ease-out pointer-events-none"
   >
     <!-- 상단 고정 헤더: 파란색 배지 INSTALLATION GUIDE + 제목 다이아에셋 HTS 설치 안내 + 우측 닫기(X) 버튼 -->
     <div class="px-5 py-4 border-b border-slate-200 flex flex-col gap-2.5 bg-white shrink-0">
@@ -1456,7 +1456,7 @@
     </div>
 
     <!-- 세로 스크롤 가능한 12단계 시각적 설치 가이드 / PDF / 이미지 설명서 뷰어 본문 -->
-    <div id="guideViewerBody" class="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 bg-slate-100/80 scroll-smooth"></div>
+    <div id="guideViewerBody" onclick="handleGuideViewerBodyClick(event)" class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 bg-slate-100/80 scroll-smooth"></div>
   </aside>
 
   <!-- 실제 국내 증권사 스타일 레이어 공지/이벤트 팝업 (420x520 카드형) -->
@@ -1642,6 +1642,47 @@
       >
         확인
       </button>
+    </div>
+  </div>
+
+  <!-- 설치 가이드 스크린샷 전체 화면 확대 보기(Lightbox) 모달 (화면 90%) -->
+  <div
+    id="guideImageLightboxModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="guideLightboxCaption"
+    class="fixed inset-0 z-[75] hidden items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-sm"
+    onclick="if(event.target.id==='guideImageLightboxModal') closeGuideImageLightbox()"
+  >
+    <div class="modal-panel relative w-[90vw] h-[90vh] max-w-[90vw] max-h-[90vh] rounded-2xl bg-[#08142B] border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 bg-[#0B1B3B] border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#1D63FF]/25 text-sky-300 shrink-0">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </span>
+          <p id="guideLightboxCaption" class="text-xs sm:text-sm font-bold text-white truncate">설치 안내 스크린샷 확대 보기</p>
+        </div>
+        <button
+          type="button"
+          aria-label="확대 이미지 닫기"
+          onclick="closeGuideImageLightbox()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition-colors shrink-0"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+          <span>닫기</span>
+        </button>
+      </div>
+      <div
+        class="flex-1 min-h-0 p-3 sm:p-5 flex items-center justify-center bg-slate-950/60 overflow-auto"
+        onclick="if(event.target === this) closeGuideImageLightbox()"
+      >
+        <img
+          id="guideLightboxImage"
+          src=""
+          alt="확대 이미지"
+          class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl shadow-2xl select-none"
+        />
+      </div>
     </div>
   </div>
 
@@ -3464,57 +3505,132 @@
 
       if (stepNum === 6) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/1_f2e31363.png" alt="STEP 6 설치 마법사 진행 - 다이아_HTS 설치 버튼 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/1_f2e31363.png" data-lightbox-img="true" alt="STEP 6 설치 마법사 진행 - 다이아_HTS 설치 버튼 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       if (stepNum === 7) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/2_cdb0653e.png" alt="STEP 7 프로그램 설치 완료 - 마침 버튼 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/2_cdb0653e.png" data-lightbox-img="true" alt="STEP 7 프로그램 설치 완료 - 마침 버튼 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       if (stepNum === 8) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/3_21843e9b.png" alt="STEP 8 바탕화면 다이아에셋 HTS 아이콘 실행 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/3_21843e9b.png" data-lightbox-img="true" alt="STEP 8 바탕화면 다이아에셋 HTS 아이콘 실행 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       if (stepNum === 9) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/4_f316f786.png" alt="STEP 9 자동 업데이트 33% 진행 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/4_f316f786.png" data-lightbox-img="true" alt="STEP 9 자동 업데이트 33% 진행 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       if (stepNum === 10) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/5_9af2b4ad.png" alt="STEP 10 Diasset HTS 로그인 창 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/5_9af2b4ad.png" data-lightbox-img="true" alt="STEP 10 Diasset HTS 로그인 창 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       if (stepNum === 11) {
         return `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-            <img src="/assets/aistudio/6_46238d4d.png" alt="STEP 11 입출금신청 및 계좌등록 팝업 화면" class="w-full h-auto block object-contain" />
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+            <img src="/assets/aistudio/6_46238d4d.png" data-lightbox-img="true" alt="STEP 11 입출금신청 및 계좌등록 팝업 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+            <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="maximize-2" class="w-3 h-3"></i>
+              <span>클릭해 크게 보기</span>
+            </span>
           </div>
         `;
       }
 
       return `
-        <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
-          <img src="/assets/aistudio/7_ae15330e.png" alt="STEP 12 종합주문 호가창 및 공지사항 화면" class="w-full h-auto block object-contain" />
+        <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+          <img src="/assets/aistudio/7_ae15330e.png" data-lightbox-img="true" alt="STEP 12 종합주문 호가창 및 공지사항 화면" class="w-full h-auto block object-contain cursor-zoom-in transition-opacity group-hover:opacity-95" />
+          <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+            <i data-lucide="maximize-2" class="w-3 h-3"></i>
+            <span>클릭해 크게 보기</span>
+          </span>
         </div>
       `;
+    }
+
+    function openGuideImageLightbox(imgSrc, caption = '') {
+      if (!imgSrc) return;
+      const modal = document.getElementById('guideImageLightboxModal');
+      const imgEl = document.getElementById('guideLightboxImage');
+      const captionEl = document.getElementById('guideLightboxCaption');
+      if (!modal || !imgEl) return;
+
+      imgEl.src = imgSrc;
+      imgEl.alt = caption || '설치 안내 확대 이미지';
+      if (captionEl) {
+        captionEl.textContent = caption || '설치 안내 스크린샷 확대 보기';
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeGuideImageLightbox() {
+      const modal = document.getElementById('guideImageLightboxModal');
+      const imgEl = document.getElementById('guideLightboxImage');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (imgEl) imgEl.src = '';
+      updateBodyScrollLock();
+    }
+
+    function handleGuideViewerBodyClick(event) {
+      if (!event || !event.target) return;
+      if (event.target.closest('.image-slot-overlay') || event.target.closest('button') || event.target.closest('a')) {
+        return;
+      }
+      const clickedImg = event.target.closest('img[data-lightbox-img="true"]');
+      if (!clickedImg || !clickedImg.src) return;
+
+      const card = clickedImg.closest('article');
+      const badgeEl = card ? card.querySelector('span') : null;
+      const titleEl = card ? card.querySelector('h4') : null;
+      const stepCaption = (badgeEl && titleEl)
+        ? `${badgeEl.textContent.trim()} · ${titleEl.textContent.trim()}`
+        : (clickedImg.alt || '설치 안내 스크린샷 확대 보기');
+
+      openGuideImageLightbox(clickedImg.src, stepCaption);
     }
 
     function openGuideViewerModal() {
@@ -3580,12 +3696,17 @@
         } else {
           bodyEl.innerHTML = `
             <div class="space-y-3">
-              <div class="rounded-xl bg-white p-2 sm:p-3 border border-slate-200 shadow-sm">
+              <div class="group relative rounded-xl bg-white p-2 sm:p-3 border border-slate-200 shadow-sm">
                 <img
                   src="${safeUrl}"
+                  data-lightbox-img="true"
                   alt="설치 가이드 이미지 설명서"
-                  class="w-full h-auto rounded-lg object-contain mx-auto"
+                  class="w-full h-auto rounded-lg object-contain mx-auto cursor-zoom-in transition-opacity group-hover:opacity-95"
                 />
+                <span class="pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                  <span>클릭해 크게 보기</span>
+                </span>
               </div>
             </div>
           `;
@@ -3840,7 +3961,18 @@
           } else if (slotId === 'notice_popup_banner') {
             imgClass = 'w-full h-full object-cover block';
           } else if (slotId.startsWith('guide_step_')) {
-            imgClass = 'w-full h-auto max-h-[260px] rounded-xl object-contain bg-slate-50 border border-slate-200 shadow-sm block mx-auto';
+            imgClass = 'w-full h-auto rounded-xl object-contain bg-slate-50 border border-slate-200 shadow-sm block cursor-zoom-in transition-opacity hover:opacity-95';
+            customEl.innerHTML = `
+              <div class="group relative">
+                <img src="${escapeHtml(info.url)}" data-lightbox-img="true" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />
+                <span class="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/75 text-white text-[11px] font-semibold backdrop-blur-xs opacity-85 group-hover:opacity-100 transition-opacity">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                  <span>클릭해 크게 보기</span>
+                </span>
+              </div>
+            `;
+            if (window.lucide) lucide.createIcons();
+            return;
           }
           customEl.innerHTML = `<img src="${escapeHtml(info.url)}" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />`;
         }
@@ -3874,7 +4006,9 @@
     function updateBodyScrollLock() {
       const appModalOpen = !document.getElementById('appModal').classList.contains('hidden');
       const downloadModalOpen = !document.getElementById('downloadGuideModal').classList.contains('hidden');
-      if (appModalOpen || downloadModalOpen) {
+      const lightboxModal = document.getElementById('guideImageLightboxModal');
+      const lightboxOpen = lightboxModal ? !lightboxModal.classList.contains('hidden') : false;
+      if (appModalOpen || downloadModalOpen || lightboxOpen) {
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
       } else {
@@ -5719,6 +5853,7 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
+        closeGuideImageLightbox();
         closeModal();
         closeDownloadGuideModal();
         hideRichTextToolbar();

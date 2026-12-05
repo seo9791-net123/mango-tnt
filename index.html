@@ -276,9 +276,9 @@
           <img
             id="headerLogoImg"
             data-slot-default="header_logo"
-            src=""
+            src="https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png"
             alt="다이아에셋 로고"
-            class="h-9 w-auto rounded-xl object-contain block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10"
+            class="h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10"
           />
           <div data-slot-custom="header_logo" class="hidden shrink-0"></div>
           <span data-editable="header_brand_name" class="text-xl font-extrabold tracking-tight text-[#08142B]">다이아에셋</span>
@@ -1148,9 +1148,9 @@
             <img
               id="footerLogoImg"
               data-slot-default="footer_logo"
-              src=""
+              src="https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png"
               alt="다이아에셋 로고"
-              class="h-9 w-auto rounded-xl object-contain block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20"
+              class="h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/30"
             />
             <div data-slot-custom="footer_logo" class="hidden shrink-0"></div>
             <span data-editable="footer_brand_name" class="text-xl font-extrabold tracking-tight text-white">다이아에셋</span>
@@ -1502,7 +1502,7 @@
     const ADMIN_PW = 'rlathdud1~';
 
     // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
-    const BRAND_LOGO_URL = '';
+    const BRAND_LOGO_URL = 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png';
     const FALLBACK_BRAND_LOGO_SVG = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
         <defs>
@@ -3365,9 +3365,9 @@
           if (slotId === 'top_banner') {
             imgClass = 'w-full max-h-28 object-cover block';
           } else if (slotId === 'header_logo') {
-            imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
+            imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
           } else if (slotId === 'footer_logo') {
-            imgClass = 'h-9 w-auto rounded-xl object-contain block shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/20';
+            imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/30';
           } else if (slotId === 'wts_mockup') {
             imgClass = 'w-full h-full object-cover rounded-2xl absolute inset-0 block';
           } else if (slotId === 'hero_emblem') {
@@ -3378,11 +3378,26 @@
           customEl.innerHTML = `<img src="${escapeHtml(info.url)}" alt="${escapeHtml(info.fileName || '업로드 이미지')}" class="${imgClass}" />`;
         }
       } else {
-        if (defaultEl) defaultEl.classList.remove('hidden');
+        if (defaultEl) {
+          defaultEl.classList.remove('hidden');
+          if (slotId === 'footer_logo') {
+            const headerSlot = cmsState.imageSlots.header_logo;
+            const syncedSrc = (headerSlot && headerSlot.status === 'custom' && headerSlot.url)
+              ? headerSlot.url
+              : (BRAND_LOGO_URL && BRAND_LOGO_URL.trim() ? BRAND_LOGO_URL.trim() : FALLBACK_BRAND_LOGO_SVG);
+            if (defaultEl.tagName === 'IMG') {
+              defaultEl.src = syncedSrc;
+            }
+          }
+        }
         if (customEl) {
           customEl.classList.add('hidden');
           customEl.innerHTML = '';
         }
+      }
+
+      if (slotId === 'header_logo' && (!cmsState.imageSlots.footer_logo || cmsState.imageSlots.footer_logo.status !== 'custom')) {
+        applyImageSlot('footer_logo');
       }
     }
 

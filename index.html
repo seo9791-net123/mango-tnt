@@ -1699,6 +1699,7 @@
             type="password"
             autocomplete="one-time-code"
             placeholder="가입코드를 입력하세요"
+            autofocus
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono tracking-wider focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20"
           />
           <p id="accessCodeErrorMsg" class="hidden mt-2 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
@@ -1818,7 +1819,7 @@
     const CLOUDINARY_RAW_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
 
     const ADMIN_ID = 'admin';
-    const ADMIN_PW = 'rlathdud1~';
+    const ADMIN_PW = 'qwer1234!@#$';
 
     // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
     const BRAND_LOGO_URL = 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png';
@@ -2214,6 +2215,7 @@
     // =========================================================================
     // 2-1. Firebase Firestore 실시간 동기화, FOUC 방지 로딩 상태 & localStorage 캐싱
     // =========================================================================
+    const APP_CONFIG_VERSION = "2026_v3";
     const FIRESTORE_CONFIG_CACHE_KEY = 'dia_firestore_config_cache_v1';
     let firebaseSiteConfigUnsub = null;
     let firebaseVisitorStatsUnsub = null;
@@ -2226,6 +2228,7 @@
     function extractCacheableConfig(config) {
       if (!config || typeof config !== 'object') return null;
       return {
+        version: APP_CONFIG_VERSION,
         html_data: config.html_data && typeof config.html_data === 'object' ? config.html_data : {},
         download_url: typeof config.download_url === 'string' ? config.download_url : defaultDownloadUrl,
         download_mode: typeof config.download_mode === 'string' ? config.download_mode : 'default',
@@ -2258,6 +2261,10 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
+        if (parsed.version !== APP_CONFIG_VERSION) {
+          localStorage.removeItem(FIRESTORE_CONFIG_CACHE_KEY);
+          return null;
+        }
         return parsed;
       } catch (e) {
         return null;
@@ -2312,6 +2319,9 @@
 
     function applyCloudConfigToState(config) {
       if (!config || typeof config !== 'object') return;
+      if (config.version !== APP_CONFIG_VERSION) {
+        return;
+      }
 
       const rawTexts = (config.html_data && typeof config.html_data === 'object')
         ? config.html_data

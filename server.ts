@@ -8,7 +8,7 @@ async function startServer() {
   app.use(express.json());
 
   // API route for KRX live market data (/api/krx)
-  app.get('/api/krx', async (req, res) => {
+  app.get('/api/krx', async (_req, res) => {
     try {
       const fetchStock = async (code: string) => {
         try {

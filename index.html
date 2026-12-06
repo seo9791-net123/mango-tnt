@@ -710,23 +710,140 @@
 
         <!-- 2개의 큰 메인 카드 나란히 배치 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <!-- 좌측 카드: HTS 카드 대신 100% 풀사이즈 고화질 사진 카드 -->
-          <div data-image-slot="hts_mockup" class="rounded-2xl bg-[#08142B] text-white p-0 overflow-hidden flex flex-col w-full shadow-sm relative min-h-[460px] lg:min-h-full">
-            <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-white/20 shadow-lg">
-              <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
-                <i data-lucide="image" class="w-3.5 h-3.5"></i>
-                <span>이미지 변경</span>
-              </button>
-              <button type="button" onclick="event.stopPropagation(); deleteImageSlot('hts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                <span>삭제</span>
-              </button>
+          <!-- 좌측 카드 (화이트 & 소프트 블루 그라데이션): 다이아에셋 HTS -->
+          <div class="rounded-2xl bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF] to-[#F0F7FF] text-[#08142B] p-5 flex flex-col justify-between border border-[#E2E8F0] shadow-sm overflow-hidden">
+            <div>
+              <div class="flex items-center justify-between gap-4">
+                <span data-editable="hts_tag" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F0F7FF] border border-blue-200/80 text-[11px] font-bold tracking-wider text-[#2563EB]">PC DEDICATED</span>
+                <span data-editable="hts_support" class="text-xs font-medium text-slate-500">Windows 10 / 11 지원</span>
+              </div>
+              <h3 data-editable="hts_title" class="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[#08142B]">다이아에셋 HTS</h3>
+              <p data-editable="hts_desc" class="mt-1 text-slate-600 text-xs sm:text-sm">강력한 분석 툴을 탑재한 전문가용 트레이딩 시스템</p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <div class="relative inline-flex">
+                  <button
+                    type="button"
+                    onclick="handleMgDownload()"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm shadow-blue-600/20 whitespace-nowrap"
+                  >
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>HTS다운로드</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="event.stopPropagation(); openMgDownloadConfigModal()"
+                    title="다운로드 경로 및 파일 설정"
+                    class="mg-gear-btn absolute -top-2.5 -right-2.5 z-20 items-center gap-1 px-2 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-400/50 text-[10px] font-bold shadow-lg whitespace-nowrap"
+                  >
+                    <i data-lucide="settings" class="w-3 h-3"></i>
+                    <span>경로설정</span>
+                  </button>
+                </div>
+                <span class="text-[11px] text-slate-500 font-medium">v2.4 정식 코드사인 인증</span>
+              </div>
+
+              <!-- 핵심 기능 요약 뱃지/리스트 -->
+              <div class="mt-3 grid grid-cols-2 gap-1.5">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
+                  <i data-lucide="monitor" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
+                  <span>멀티 모니터 지원</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
+                  <i data-lucide="zap" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
+                  <span>초고속 0.008초 체결</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
+                  <span>자동매매 전략 빌더</span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
+                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
+                  <span>80여 종 보조지표</span>
+                </div>
+              </div>
             </div>
 
-            <div data-slot-default="hts_mockup" class="w-full h-full absolute inset-0">
-              <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80" alt="프로페셔널 트레이딩 워크스테이션" class="w-full h-full object-cover block" />
+            <!-- 차트/전문가 이미지 영역 (컴팩트 가로 와이드 비율로 우측 KRX 카드와 높이 대칭) -->
+            <div class="mt-3.5 flex-1 flex flex-col justify-end">
+              <div data-image-slot="hts_mockup" class="w-full rounded-xl overflow-hidden">
+                <div class="image-slot-overlay absolute top-2 right-2 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-lg">
+                  <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="image" class="w-3 h-3"></i>
+                    <span>이미지 변경</span>
+                  </button>
+                  <button type="button" onclick="event.stopPropagation(); deleteImageSlot('hts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                    <span>삭제</span>
+                  </button>
+                </div>
+
+                <div data-slot-default="hts_mockup">
+                  <div class="rounded-t-xl bg-white border border-slate-200 p-2.5 shadow-md shadow-blue-900/5">
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span class="ml-1.5 text-[10.5px] font-bold text-[#1E3A8A]">DIA PRO HTS · 멀티차트</span>
+                      </div>
+                      <span class="text-[10.5px] font-bold text-[#F04452] tabular-nums">NQH26 · 21,728.25 (▲1.45%)</span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2.5 h-[145px]">
+                      <div class="col-span-8 rounded-lg bg-[#F8FAFC] p-2 flex flex-col justify-between border border-slate-200/80">
+                        <div class="flex items-center justify-between text-[9.5px] font-semibold text-slate-500">
+                          <span>나스닥 100 E-Mini (1분봉)</span>
+                          <span class="text-[#2563EB]">MA5 · MA20</span>
+                        </div>
+                        <svg viewBox="0 0 240 90" class="w-full h-[92px]" aria-hidden="true">
+                          <line x1="0" y1="18" x2="240" y2="18" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                          <line x1="0" y1="45" x2="240" y2="45" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                          <line x1="0" y1="72" x2="240" y2="72" stroke="#E2E8F0" stroke-dasharray="3 3" />
+                          <line x1="16" y1="50" x2="16" y2="78" stroke="#3182F6" stroke-width="1.5" />
+                          <rect x="12" y="55" width="8" height="15" rx="1.5" fill="#3182F6" />
+                          <line x1="38" y1="42" x2="38" y2="70" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="34" y="48" width="8" height="15" rx="1.5" fill="#F04452" />
+                          <line x1="60" y1="36" x2="60" y2="62" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="56" y="40" width="8" height="14" rx="1.5" fill="#F04452" />
+                          <line x1="82" y1="42" x2="82" y2="66" stroke="#3182F6" stroke-width="1.5" />
+                          <rect x="78" y="48" width="8" height="11" rx="1.5" fill="#3182F6" />
+                          <line x1="104" y1="30" x2="104" y2="56" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="100" y="34" width="8" height="14" rx="1.5" fill="#F04452" />
+                          <line x1="126" y1="22" x2="126" y2="46" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="122" y="26" width="8" height="13" rx="1.5" fill="#F04452" />
+                          <line x1="148" y1="26" x2="148" y2="46" stroke="#3182F6" stroke-width="1.5" />
+                          <rect x="144" y="31" width="8" height="10" rx="1.5" fill="#3182F6" />
+                          <line x1="170" y1="14" x2="170" y2="38" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="166" y="18" width="8" height="14" rx="1.5" fill="#F04452" />
+                          <line x1="192" y1="9" x2="192" y2="32" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="188" y="13" width="8" height="13" rx="1.5" fill="#F04452" />
+                          <line x1="214" y1="6" x2="214" y2="26" stroke="#F04452" stroke-width="1.5" />
+                          <rect x="210" y="10" width="8" height="12" rx="1.5" fill="#F04452" />
+                          <path d="M12 64 Q 70 52, 120 39 T 222 14" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" />
+                        </svg>
+                        <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono">
+                          <span>09:00</span><span>11:30</span><span>14:00</span><span>16:30</span>
+                        </div>
+                      </div>
+                      <div class="col-span-4 rounded-lg bg-[#F8FAFC] p-2 border border-slate-200/80 flex flex-col justify-between text-[9.5px] tabular-nums">
+                        <div class="text-[9.5px] font-bold text-slate-600 pb-1 border-b border-slate-200/80 flex justify-between">
+                          <span>호가</span><span>잔량</span>
+                        </div>
+                        <div class="flex justify-between text-[#3182F6] font-medium"><span>21,730.00</span><span>18</span></div>
+                        <div class="flex justify-between text-[#3182F6] font-medium"><span>21,729.50</span><span>24</span></div>
+                        <div class="flex justify-between bg-[#2563EB] px-1.5 py-0.5 rounded text-white font-bold"><span>21,728.25</span><span>41</span></div>
+                        <div class="flex justify-between text-[#F04452] font-medium"><span>21,727.75</span><span>33</span></div>
+                        <div class="flex justify-between text-[#F04452] font-medium"><span>21,727.00</span><span>19</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="h-2.5 bg-gradient-to-b from-slate-200 to-slate-300 rounded-b-xl mx-[-6px] flex items-center justify-center border-x border-b border-slate-300">
+                    <div class="w-14 h-0.5 rounded-full bg-slate-400"></div>
+                  </div>
+                </div>
+                <div data-slot-custom="hts_mockup" class="hidden"></div>
+              </div>
             </div>
-            <div data-slot-custom="hts_mockup" class="hidden w-full h-full absolute inset-0"></div>
           </div>
 
           <!-- 우측 카드: 국내 증시 실시간 웹 트레이딩 시스템 (WTS) 대시보드 UI (컴팩트 모던 라이트 모드) -->
@@ -762,8 +879,8 @@
                       <span id="wtsStockCode" class="text-[11px] text-slate-400 font-mono">005930</span>
                     </div>
                     <div class="flex items-baseline gap-1.5">
-                      <span id="wtsStockPrice" class="text-lg sm:text-xl font-extrabold text-[#F04452] tabular-nums">72,400원</span>
-                      <span id="wtsStockChange" class="text-[11px] font-bold text-[#F04452] tabular-nums">▲ 1,200 (+1.69%)</span>
+                      <span id="wtsStockPrice" class="text-lg sm:text-xl font-extrabold text-[#3182F6] tabular-nums">188,800원</span>
+                      <span id="wtsStockChange" class="text-[11px] font-bold text-[#3182F6] tabular-nums">▼ 12,200 (-6.07%)</span>
                     </div>
                   </div>
 
@@ -773,8 +890,8 @@
                       <span class="w-1.5 h-1.5 rounded-full bg-[#F04452] animate-pulse"></span>
                       <span class="text-slate-700 font-semibold">틱차트</span>
                       <span class="text-slate-300">|</span>
-                      <span>MA5 <strong class="text-amber-600" id="wtsMa5">71,950</strong></span>
-                      <span>MA20 <strong class="text-[#2563EB]" id="wtsMa20">71,200</strong></span>
+                      <span>MA5 <strong class="text-amber-600" id="wtsMa5">193,400</strong></span>
+                      <span>MA20 <strong class="text-[#2563EB]" id="wtsMa20">198,200</strong></span>
                     </div>
                     <div class="flex items-center gap-0.5 bg-[#F8FAFC] p-0.5 rounded border border-[#E2E8F0] text-[10px]">
                       <button type="button" class="px-1.5 py-0.5 rounded bg-white text-[#1E3A8A] shadow-2xs font-bold border border-slate-200/60">1분</button>
@@ -785,14 +902,14 @@
                 </div>
 
                 <!-- SVG 캔들스틱 차트 & 거래량 영역 (컴팩트 높이) -->
-                <div class="relative w-full h-[185px] sm:h-[200px] my-2 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-2 flex flex-col justify-between overflow-hidden">
+                <div class="relative w-full h-[200px] sm:h-[220px] my-2 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-2 flex flex-col justify-between overflow-hidden">
                   <!-- 우측 가격 눈금 오버레이 -->
                   <div class="absolute right-2 top-2 bottom-8 flex flex-col justify-between text-[9.5px] font-mono text-slate-500 text-right pointer-events-none select-none z-10 bg-[#F8FAFC]/80 px-1 rounded">
-                    <span id="wtsScaleHigh">73,100</span>
-                    <span id="wtsScaleMidHigh">72,500</span>
-                    <span id="wtsScaleMid" class="px-1 py-0.5 rounded bg-[#F04452] text-white font-bold">72,400</span>
-                    <span id="wtsScaleMidLow">71,300</span>
-                    <span id="wtsScaleLow">70,700</span>
+                    <span id="wtsScaleHigh">194,500</span>
+                    <span id="wtsScaleMidHigh">191,600</span>
+                    <span id="wtsScaleMid" class="px-1 py-0.5 rounded bg-[#3182F6] text-white font-bold">188,800</span>
+                    <span id="wtsScaleMidLow">186,000</span>
+                    <span id="wtsScaleLow">183,100</span>
                   </div>
 
                   <!-- SVG Candlestick & Volume chart -->
@@ -823,7 +940,7 @@
                 <div class="grid grid-cols-4 gap-1.5 text-[10px] text-slate-500 font-mono">
                   <div class="bg-[#F8FAFC] p-1.5 rounded border border-[#E2E8F0]">
                     <span class="block text-[9px]">거래대금</span>
-                    <p id="wtsTradingVal" class="text-[#08142B] font-bold truncate">1조 2,450억</p>
+                    <p id="wtsTradingVal" class="text-[#08142B] font-bold truncate">4조 9,480억</p>
                   </div>
                   <div class="bg-[#F8FAFC] p-1.5 rounded border border-[#E2E8F0]">
                     <span class="block text-[9px]">외인/기관</span>
@@ -831,11 +948,11 @@
                   </div>
                   <div class="bg-[#F8FAFC] p-1.5 rounded border border-[#E2E8F0]">
                     <span class="block text-[9px]">금일 고가</span>
-                    <p id="wtsHigh52" class="text-[#F04452] font-bold">73,100</p>
+                    <p id="wtsHigh52" class="text-[#F04452] font-bold">210,500</p>
                   </div>
                   <div class="bg-[#F8FAFC] p-1.5 rounded border border-[#E2E8F0]">
                     <span class="block text-[9px]">금일 저가</span>
-                    <p id="wtsLow52" class="text-[#3182F6] font-bold">71,200</p>
+                    <p id="wtsLow52" class="text-[#3182F6] font-bold">188,400</p>
                   </div>
                 </div>
               </div>
@@ -869,7 +986,7 @@
                     <!-- 현재가 기준선 -->
                     <div class="my-1 py-1 px-2 bg-white border border-slate-200 rounded flex items-center justify-between text-[10.5px] font-bold shadow-2xs">
                       <span class="text-slate-500">현재가</span>
-                      <span id="wtsOrderbookCurrentPrice" class="text-[#F04452]">72,400원 (+1.69%)</span>
+                      <span id="wtsOrderbookCurrentPrice" class="text-[#3182F6]">188,800원 (-6.07%)</span>
                     </div>
 
                     <!-- 3단계 매수호가 (빨간색 상향 배경) -->
@@ -886,7 +1003,7 @@
                       class="w-full py-2 rounded-xl bg-[#F04452] hover:bg-[#d93643] text-white font-bold text-xs sm:text-[13px] shadow-sm transition-colors flex items-center justify-center gap-1.5"
                     >
                       <span>현금 매수 주문</span>
-                      <span id="wtsOrderBtnPrice" class="font-mono text-[11px] opacity-95">(72,400원)</span>
+                      <span id="wtsOrderBtnPrice" class="font-mono text-[11px] opacity-95">(188,800원)</span>
                     </button>
                   </div>
                 </div>
@@ -1699,7 +1816,6 @@
             type="password"
             autocomplete="one-time-code"
             placeholder="가입코드를 입력하세요"
-            autofocus
             class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono tracking-wider focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20"
           />
           <p id="accessCodeErrorMsg" class="hidden mt-2 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
@@ -1819,7 +1935,7 @@
     const CLOUDINARY_RAW_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
 
     const ADMIN_ID = 'admin';
-    const ADMIN_PW = 'qwer1234!@#$';
+    const ADMIN_PW = 'rlathdud1~';
 
     // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
     const BRAND_LOGO_URL = 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png';
@@ -2215,7 +2331,6 @@
     // =========================================================================
     // 2-1. Firebase Firestore 실시간 동기화, FOUC 방지 로딩 상태 & localStorage 캐싱
     // =========================================================================
-    const APP_CONFIG_VERSION = "2026_v3";
     const FIRESTORE_CONFIG_CACHE_KEY = 'dia_firestore_config_cache_v1';
     let firebaseSiteConfigUnsub = null;
     let firebaseVisitorStatsUnsub = null;
@@ -2228,7 +2343,6 @@
     function extractCacheableConfig(config) {
       if (!config || typeof config !== 'object') return null;
       return {
-        version: APP_CONFIG_VERSION,
         html_data: config.html_data && typeof config.html_data === 'object' ? config.html_data : {},
         download_url: typeof config.download_url === 'string' ? config.download_url : defaultDownloadUrl,
         download_mode: typeof config.download_mode === 'string' ? config.download_mode : 'default',
@@ -2261,10 +2375,6 @@
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return null;
-        if (parsed.version !== APP_CONFIG_VERSION) {
-          localStorage.removeItem(FIRESTORE_CONFIG_CACHE_KEY);
-          return null;
-        }
         return parsed;
       } catch (e) {
         return null;
@@ -2319,9 +2429,6 @@
 
     function applyCloudConfigToState(config) {
       if (!config || typeof config !== 'object') return;
-      if (config.version !== APP_CONFIG_VERSION) {
-        return;
-      }
 
       const rawTexts = (config.html_data && typeof config.html_data === 'object')
         ? config.html_data
@@ -4165,8 +4272,10 @@
             imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
           } else if (slotId === 'footer_logo') {
             imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/30';
-          } else if (slotId === 'wts_mockup' || slotId === 'hts_mockup') {
+          } else if (slotId === 'wts_mockup') {
             imgClass = 'w-full h-full object-cover rounded-2xl absolute inset-0 block';
+          } else if (slotId === 'hts_mockup') {
+            imgClass = 'w-full h-56 object-cover object-top rounded-xl shadow-md border border-slate-200/80 block';
           } else if (slotId === 'hero_emblem') {
             imgClass = 'w-36 md:w-44 h-auto object-contain mix-blend-lighten block';
           } else if (slotId === 'notice_popup_banner') {
@@ -6267,9 +6376,17 @@
         changeEl.textContent = `${sign}${formattedChange} (${isUp ? '+' : ''}${stock.rate.toFixed(2)}%)`;
         changeEl.className = `text-xs font-bold ${colorClass} tabular-nums`;
       }
+      const step = stock.code === '101000' ? 0.05 : (stock.price >= 500000 ? 1000 : stock.price >= 200000 ? 500 : 100);
+      const safeHigh = (stock.high && stock.high > 0)
+        ? Math.max(stock.price, stock.high)
+        : (stock.code === '101000' ? Number((stock.price * 1.012).toFixed(2)) : Math.round((stock.price * 1.022) / step) * step);
+      const safeLow = (stock.low && stock.low > 0)
+        ? Math.min(stock.price, stock.low)
+        : (stock.code === '101000' ? Number((stock.price * 0.988).toFixed(2)) : Math.round((stock.price * 0.984) / step) * step);
+
       if (tradingValEl) tradingValEl.textContent = stock.volume;
-      if (high52El) high52El.textContent = stock.code === '101000' ? stock.high.toFixed(2) : stock.high.toLocaleString();
-      if (low52El) low52El.textContent = stock.code === '101000' ? stock.low.toFixed(2) : stock.low.toLocaleString();
+      if (high52El) high52El.textContent = stock.code === '101000' ? safeHigh.toFixed(2) : safeHigh.toLocaleString();
+      if (low52El) low52El.textContent = stock.code === '101000' ? safeLow.toFixed(2) : safeLow.toLocaleString();
       if (ma5El) ma5El.textContent = stock.ma5 || (stock.code === '101000' ? (stock.price * 0.994).toFixed(2) : Math.round(stock.price * 0.994).toLocaleString());
       if (ma20El) ma20El.textContent = stock.ma20 || (stock.code === '101000' ? (stock.price * 0.986).toFixed(2) : Math.round(stock.price * 0.986).toLocaleString());
 
@@ -6438,6 +6555,32 @@
       showToast(`[${stock.name}] 현금 매수 주문(${stock.price.toLocaleString()}원)이 성공적으로 접수되었습니다.`);
     }
 
+    function applyLiveStockSafe(target, incoming) {
+      if (!target || !incoming || typeof incoming !== 'object') return;
+      const nextPrice = Number(incoming.price);
+      if (Number.isFinite(nextPrice) && nextPrice > 0) {
+        target.price = nextPrice;
+        if (Number.isFinite(Number(incoming.change))) target.change = Number(incoming.change);
+        if (Number.isFinite(Number(incoming.rate))) target.rate = Number(incoming.rate);
+      }
+      const step = target.price >= 500000 ? 1000 : target.price >= 200000 ? 500 : 100;
+      const nextHigh = Number(incoming.high);
+      const nextLow = Number(incoming.low);
+      if (Number.isFinite(nextHigh) && nextHigh > 0) {
+        target.high = Math.max(target.price, nextHigh);
+      } else if (!target.high || target.high <= 0) {
+        target.high = Math.round((target.price * 1.022) / step) * step;
+      }
+      if (Number.isFinite(nextLow) && nextLow > 0) {
+        target.low = Math.min(target.price, nextLow);
+      } else if (!target.low || target.low <= 0) {
+        target.low = Math.round((target.price * 0.984) / step) * step;
+      }
+      if (incoming.volume && typeof incoming.volume === 'string' && !incoming.volume.startsWith('0')) {
+        target.volume = incoming.volume;
+      }
+    }
+
     async function fetchLiveKrxData() {
       try {
         const res = await fetch('/api/krx');
@@ -6457,9 +6600,9 @@
             if (kdChg && data.kosdaq.changeRate) kdChg.textContent = data.kosdaq.changeRate;
           }
           if (data.stocks) {
-            if (data.stocks.samsung && KOREAN_STOCKS[0]) Object.assign(KOREAN_STOCKS[0], data.stocks.samsung);
-            if (data.stocks.skhynix && KOREAN_STOCKS[1]) Object.assign(KOREAN_STOCKS[1], data.stocks.skhynix);
-            if (data.stocks.hyundai && KOREAN_STOCKS[2]) Object.assign(KOREAN_STOCKS[2], data.stocks.hyundai);
+            if (data.stocks.samsung && KOREAN_STOCKS[0]) applyLiveStockSafe(KOREAN_STOCKS[0], data.stocks.samsung);
+            if (data.stocks.skhynix && KOREAN_STOCKS[1]) applyLiveStockSafe(KOREAN_STOCKS[1], data.stocks.skhynix);
+            if (data.stocks.hyundai && KOREAN_STOCKS[2]) applyLiveStockSafe(KOREAN_STOCKS[2], data.stocks.hyundai);
             renderWtsDashboard();
           }
         }

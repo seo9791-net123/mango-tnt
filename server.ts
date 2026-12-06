@@ -17,13 +17,38 @@ async function startServer() {
           });
           if (response.ok) {
             const data: any = await response.json();
+            const parseNum = (val: any) => {
+              if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+              if (typeof val === 'string') return Number(val.replace(/,/g, '').trim()) || 0;
+              return 0;
+            };
+            const price = parseNum(data.closePrice) || parseNum(data.stockEndType?.closePrice);
+            if (!price || price <= 0) return null;
+
+            const rawChange = parseNum(data.compareToPreviousClosePrice);
+            const rawRate = parseNum(data.fluctuationsRatio);
+            const signCode = String(data.compareToPreviousPrice?.code || '');
+            const isDown = signCode === '4' || signCode === '5' || rawRate < 0;
+            const change = isDown ? -Math.abs(rawChange) : Math.abs(rawChange);
+            const rate = isDown ? -Math.abs(rawRate) : Math.abs(rawRate);
+
+            const step = price >= 500000 ? 1000 : price >= 200000 ? 500 : 100;
+            const rawHigh = parseNum(data.highPrice);
+            const rawLow = parseNum(data.lowPrice);
+            const high = rawHigh > 0 ? Math.max(price, rawHigh) : Math.round((price * 1.022) / step) * step;
+            const low = rawLow > 0 ? Math.min(price, rawLow) : Math.round((price * 0.984) / step) * step;
+
+            const rawVolNum = parseNum(data.accumulatedTradingVolume);
+            const volume = data.accumulatedTradingValueKrwHangeul
+              || (rawVolNum > 0 ? rawVolNum.toLocaleString() + '주' : undefined);
+
             return {
-              price: Number(data.closePrice?.replace(/,/g, '')) || Number(data.stockEndType?.closePrice) || 0,
-              change: Number(data.compareToPreviousClosePrice?.replace(/,/g, '')) || 0,
-              rate: Number(data.fluctuationsRatio) || 0,
-              high: Number(data.highPrice?.replace(/,/g, '')) || 0,
-              low: Number(data.lowPrice?.replace(/,/g, '')) || 0,
-              volume: data.accumulatedTradingVolume ? Number(data.accumulatedTradingVolume).toLocaleString() + '주' : '4조 9,480억'
+              price,
+              change,
+              rate,
+              high,
+              low,
+              ...(volume ? { volume } : {})
             };
           }
         } catch (e) {}

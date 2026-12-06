@@ -710,140 +710,23 @@
 
         <!-- 2개의 큰 메인 카드 나란히 배치 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-          <!-- 좌측 카드 (화이트 & 소프트 블루 그라데이션): 다이아에셋 HTS -->
-          <div class="rounded-2xl bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF] to-[#F0F7FF] text-[#08142B] p-5 sm:p-6 flex flex-col justify-between border border-[#E2E8F0] shadow-sm overflow-hidden">
-            <div>
-              <div class="flex items-center justify-between gap-4">
-                <span data-editable="hts_tag" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#F0F7FF] border border-blue-200/80 text-[11px] font-bold tracking-wider text-[#2563EB]">PC DEDICATED</span>
-                <span data-editable="hts_support" class="text-xs font-medium text-slate-500">Windows 10 / 11 지원</span>
-              </div>
-              <h3 data-editable="hts_title" class="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-[#08142B]">다이아에셋 HTS</h3>
-              <p data-editable="hts_desc" class="mt-1 text-slate-600 text-xs sm:text-sm">강력한 분석 툴을 탑재한 전문가용 트레이딩 시스템</p>
-
-              <div class="mt-3 flex flex-wrap items-center gap-3">
-                <div class="relative inline-flex">
-                  <button
-                    type="button"
-                    onclick="handleMgDownload()"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1E3A8A] text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm shadow-blue-600/20 whitespace-nowrap"
-                  >
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    <span>HTS다운로드</span>
-                  </button>
-                  <button
-                    type="button"
-                    onclick="event.stopPropagation(); openMgDownloadConfigModal()"
-                    title="다운로드 경로 및 파일 설정"
-                    class="mg-gear-btn absolute -top-2.5 -right-2.5 z-20 items-center gap-1 px-2 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-400/50 text-[10px] font-bold shadow-lg whitespace-nowrap"
-                  >
-                    <i data-lucide="settings" class="w-3 h-3"></i>
-                    <span>경로설정</span>
-                  </button>
-                </div>
-                <span class="text-[11px] text-slate-500 font-medium">v2.4 정식 코드사인 인증</span>
-              </div>
-
-              <!-- 핵심 기능 요약 뱃지/리스트 -->
-              <div class="mt-3 grid grid-cols-2 gap-1.5">
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
-                  <i data-lucide="monitor" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
-                  <span>멀티 모니터 지원</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
-                  <i data-lucide="zap" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
-                  <span>초고속 0.008초 체결</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
-                  <i data-lucide="cpu" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
-                  <span>자동매매 전략 빌더</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F0F7FF]/90 border border-blue-100 text-[11px] font-semibold text-[#1E3A8A]">
-                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-[#2563EB] shrink-0"></i>
-                  <span>80여 종 보조지표</span>
-                </div>
-              </div>
+          <!-- 좌측 카드: HTS 카드 대신 100% 풀사이즈 고화질 사진 카드 -->
+          <div data-image-slot="hts_mockup" class="rounded-2xl bg-[#08142B] text-white p-0 overflow-hidden flex flex-col w-full shadow-sm relative min-h-[460px] lg:min-h-full">
+            <div class="image-slot-overlay absolute top-3 right-3 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2.5 py-1.5 rounded-lg border border-white/20 shadow-lg">
+              <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                <span>이미지 변경</span>
+              </button>
+              <button type="button" onclick="event.stopPropagation(); deleteImageSlot('hts_mockup')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>삭제</span>
+              </button>
             </div>
 
-            <!-- 차트 목업 그래픽 (컴팩트 높이 동기화) -->
-            <div class="mt-3.5 flex-1 flex flex-col justify-end">
-              <div data-image-slot="hts_mockup" class="w-full">
-                <div class="image-slot-overlay absolute top-2 right-2 z-30 items-center gap-1.5 bg-slate-950/85 backdrop-blur-sm px-2 py-1 rounded-lg border border-white/20 shadow-lg">
-                  <button type="button" onclick="event.stopPropagation(); triggerImageSlotUpload('hts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#1D63FF] hover:bg-[#1449C7] text-white text-[11px] font-semibold whitespace-nowrap">
-                    <i data-lucide="image" class="w-3 h-3"></i>
-                    <span>이미지 변경</span>
-                  </button>
-                  <button type="button" onclick="event.stopPropagation(); deleteImageSlot('hts_mockup')" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold whitespace-nowrap">
-                    <i data-lucide="trash-2" class="w-3 h-3"></i>
-                    <span>삭제</span>
-                  </button>
-                </div>
-
-                <div data-slot-default="hts_mockup">
-                  <div class="rounded-t-xl bg-white border border-slate-200 p-2.5 shadow-md shadow-blue-900/5">
-                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100">
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span class="ml-1.5 text-[10.5px] font-bold text-[#1E3A8A]">DIA PRO HTS · 멀티차트</span>
-                      </div>
-                      <span class="text-[10.5px] font-bold text-[#F04452] tabular-nums">NQH26 · 21,728.25 (▲1.45%)</span>
-                    </div>
-                    <div class="grid grid-cols-12 gap-2.5 h-[145px]">
-                      <div class="col-span-8 rounded-lg bg-[#F8FAFC] p-2 flex flex-col justify-between border border-slate-200/80">
-                        <div class="flex items-center justify-between text-[9.5px] font-semibold text-slate-500">
-                          <span>나스닥 100 E-Mini (1분봉)</span>
-                          <span class="text-[#2563EB]">MA5 · MA20</span>
-                        </div>
-                        <svg viewBox="0 0 240 90" class="w-full h-[92px]" aria-hidden="true">
-                          <line x1="0" y1="18" x2="240" y2="18" stroke="#E2E8F0" stroke-dasharray="3 3" />
-                          <line x1="0" y1="45" x2="240" y2="45" stroke="#E2E8F0" stroke-dasharray="3 3" />
-                          <line x1="0" y1="72" x2="240" y2="72" stroke="#E2E8F0" stroke-dasharray="3 3" />
-                          <line x1="16" y1="50" x2="16" y2="78" stroke="#3182F6" stroke-width="1.5" />
-                          <rect x="12" y="55" width="8" height="15" rx="1.5" fill="#3182F6" />
-                          <line x1="38" y1="42" x2="38" y2="70" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="34" y="48" width="8" height="15" rx="1.5" fill="#F04452" />
-                          <line x1="60" y1="36" x2="60" y2="62" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="56" y="40" width="8" height="14" rx="1.5" fill="#F04452" />
-                          <line x1="82" y1="42" x2="82" y2="66" stroke="#3182F6" stroke-width="1.5" />
-                          <rect x="78" y="48" width="8" height="11" rx="1.5" fill="#3182F6" />
-                          <line x1="104" y1="30" x2="104" y2="56" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="100" y="34" width="8" height="14" rx="1.5" fill="#F04452" />
-                          <line x1="126" y1="22" x2="126" y2="46" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="122" y="26" width="8" height="13" rx="1.5" fill="#F04452" />
-                          <line x1="148" y1="26" x2="148" y2="46" stroke="#3182F6" stroke-width="1.5" />
-                          <rect x="144" y="31" width="8" height="10" rx="1.5" fill="#3182F6" />
-                          <line x1="170" y1="14" x2="170" y2="38" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="166" y="18" width="8" height="14" rx="1.5" fill="#F04452" />
-                          <line x1="192" y1="9" x2="192" y2="32" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="188" y="13" width="8" height="13" rx="1.5" fill="#F04452" />
-                          <line x1="214" y1="6" x2="214" y2="26" stroke="#F04452" stroke-width="1.5" />
-                          <rect x="210" y="10" width="8" height="12" rx="1.5" fill="#F04452" />
-                          <path d="M12 64 Q 70 52, 120 39 T 222 14" fill="none" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" />
-                        </svg>
-                        <div class="flex items-center justify-between text-[9px] text-slate-400 font-mono">
-                          <span>09:00</span><span>11:30</span><span>14:00</span><span>16:30</span>
-                        </div>
-                      </div>
-                      <div class="col-span-4 rounded-lg bg-[#F8FAFC] p-2 border border-slate-200/80 flex flex-col justify-between text-[9.5px] tabular-nums">
-                        <div class="text-[9.5px] font-bold text-slate-600 pb-1 border-b border-slate-200/80 flex justify-between">
-                          <span>호가</span><span>잔량</span>
-                        </div>
-                        <div class="flex justify-between text-[#3182F6] font-medium"><span>21,730.00</span><span>18</span></div>
-                        <div class="flex justify-between text-[#3182F6] font-medium"><span>21,729.50</span><span>24</span></div>
-                        <div class="flex justify-between bg-[#2563EB] px-1.5 py-0.5 rounded text-white font-bold"><span>21,728.25</span><span>41</span></div>
-                        <div class="flex justify-between text-[#F04452] font-medium"><span>21,727.75</span><span>33</span></div>
-                        <div class="flex justify-between text-[#F04452] font-medium"><span>21,727.00</span><span>19</span></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="h-2.5 bg-gradient-to-b from-slate-200 to-slate-300 rounded-b-xl mx-[-6px] flex items-center justify-center border-x border-b border-slate-300">
-                    <div class="w-14 h-0.5 rounded-full bg-slate-400"></div>
-                  </div>
-                </div>
-                <div data-slot-custom="hts_mockup" class="hidden"></div>
-              </div>
+            <div data-slot-default="hts_mockup" class="w-full h-full absolute inset-0">
+              <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=1200&q=80" alt="프로페셔널 트레이딩 워크스테이션" class="w-full h-full object-cover block" />
             </div>
+            <div data-slot-custom="hts_mockup" class="hidden w-full h-full absolute inset-0"></div>
           </div>
 
           <!-- 우측 카드: 국내 증시 실시간 웹 트레이딩 시스템 (WTS) 대시보드 UI (컴팩트 모던 라이트 모드) -->
@@ -851,14 +734,14 @@
             <!-- 1. 상단 국내 지수 및 업종 히트맵 바 (핵심 4개 1행 배치) -->
             <div class="bg-[#F8FAFC] border-b border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-1.5 text-[10.5px] whitespace-nowrap">
               <div class="flex items-center gap-1.5 overflow-hidden">
-                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F04452]/10 border border-[#F04452]/20 text-[#F04452] font-bold">
-                  <span>KOSPI</span> <span id="wtsKospiVal">2,598.12</span> <span id="wtsKospiChg">▲0.85%</span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#3182F6]/10 border border-[#3182F6]/20 text-[#3182F6] font-bold">
+                  <span>KOSPI</span> <span id="wtsKospiVal">5,241.55</span> <span id="wtsKospiChg">▼5.01%</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#3182F6]/10 border border-[#3182F6]/20 text-[#3182F6] font-bold">
-                  <span>KOSDAQ</span> <span id="wtsKosdaqVal">764.20</span> <span id="wtsKosdaqChg">▼0.32%</span>
+                  <span>KOSDAQ</span> <span id="wtsKosdaqVal">711.39</span> <span id="wtsKosdaqChg">▼5.92%</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F04452]/10 border border-[#F04452]/20 text-[#F04452] font-bold">
-                  <span>선물200</span> <span id="wtsFutVal">358.20</span> <span id="wtsFutChg">▲1.12%</span>
+                  <span>선물200</span> <span id="wtsFutVal">819.10</span> <span id="wtsFutChg">▲1.01%</span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#F04452]/10 border border-[#F04452]/20 text-[#F04452] font-bold">
                   <span>반도체</span> <span id="wtsSemiChg">▲2.45%</span>
@@ -1767,6 +1650,116 @@
       <button
         type="button"
         onclick="closeDownloadGuideModal()"
+        class="mt-6 w-full py-3.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm sm:text-[15px] font-bold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D63FF]"
+      >
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 1단계: 가입코드 인증 팝업 모달 -->
+  <div
+    id="accessCodeAuthModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="accessCodeAuthTitle"
+    class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+    onclick="if(event.target.id==='accessCodeAuthModal') closeAccessCodeAuthModal()"
+  >
+    <div id="accessCodeAuthCard" class="modal-panel w-full max-w-md rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 p-7 sm:p-8">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#1D63FF]/10 border border-[#1D63FF]/30 text-[#1D63FF] flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="accessCodeAuthTitle" class="text-base sm:text-lg font-extrabold text-[#08142B] tracking-tight">HTS 전용 설치 파일 다운로드 인증</h3>
+            <p class="text-[11.5px] text-slate-500">다이아에셋 정식 회원 보안 인증</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="닫기"
+          onclick="closeAccessCodeAuthModal()"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAccessCodeAuthSubmit(event)" class="space-y-4 pt-5">
+        <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+          보안 및 정식 회원 전용 프로그램 배포를 위해 발급받으신 <strong class="text-[#08142B] font-bold">가입코드</strong>를 입력해 주세요.
+        </p>
+
+        <div>
+          <label for="accessCodeInput" class="block text-xs font-semibold text-slate-700 mb-1.5">가입코드 입력</label>
+          <input
+            id="accessCodeInput"
+            type="password"
+            autocomplete="one-time-code"
+            placeholder="가입코드를 입력하세요"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono tracking-wider focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20"
+          />
+          <p id="accessCodeErrorMsg" class="hidden mt-2 text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+            가입코드가 일치하지 않습니다. 담당자를 통해 코드를 확인해 주세요.
+          </p>
+        </div>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="closeAccessCodeAuthModal()"
+            class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-3 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-bold transition-colors shadow-sm"
+          >
+            확인 및 다운로드
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2단계: 인증 성공 시 본사 승인 안내 및 다운로드 완료 팝업 (고급 금융사 톤앤매너) -->
+  <div
+    id="headquartersApprovalModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="headquartersApprovalTitle"
+    class="fixed inset-0 z-[85] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+    onclick="if(event.target.id==='headquartersApprovalModal') closeHeadquartersApprovalModal()"
+  >
+    <div class="modal-panel w-full max-w-lg rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 p-7 sm:p-9 text-center">
+      <!-- 상단 골드/블루 체크 완료 배지 아이콘 -->
+      <div class="relative w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-[#1D63FF] text-white inline-flex items-center justify-center shadow-xl shadow-blue-600/30 ring-4 ring-blue-100">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+        <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#08142B] flex items-center justify-center text-[11px] font-extrabold shadow ring-2 ring-white">✓</span>
+      </div>
+
+      <!-- 제목 -->
+      <h3 id="headquartersApprovalTitle" class="mt-5 text-xl sm:text-[22px] font-extrabold tracking-tight text-[#08142B] leading-snug">
+        다이아에셋 HTS 다운로드가 시작되었습니다
+      </h3>
+
+      <!-- 핵심 안내 문구 (정중한 금융사 톤앤매너) -->
+      <div class="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4 text-left text-xs sm:text-[13px] text-slate-700 leading-relaxed space-y-2.5">
+        <p class="font-bold text-[#08142B]">
+          브라우저 우측 상단에 내려받은 <span class="text-[#1D63FF] font-extrabold underline underline-offset-2">dia_setup.zip</span> 파일을 실행하여 HTS 설치를 완료해 주세요.
+        </p>
+        <p class="text-slate-600">
+          설치 후 회원가입을 진행하시면 안전 거래를 위한 본사 승인 절차가 진행되며, 접수 후 <strong class="text-amber-700 font-bold">약 5분~30분 이내</strong>에 승인 완료 후 즉시 이용하실 수 있습니다. 감사합니다.
+        </p>
+      </div>
+
+      <!-- 하단 확인 버튼 -->
+      <button
+        type="button"
+        onclick="closeHeadquartersApprovalModal()"
         class="mt-6 w-full py-3.5 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm sm:text-[15px] font-bold transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1D63FF]"
       >
         확인
@@ -3169,15 +3162,74 @@
     }
 
     function handleMgDownload() {
+      if (cmsState.isAdmin) {
+        executeDirectMgDownload();
+      } else {
+        openAccessCodeAuthModal();
+      }
+    }
+
+    function openAccessCodeAuthModal() {
+      const modal = document.getElementById('accessCodeAuthModal');
+      const input = document.getElementById('accessCodeInput');
+      const errEl = document.getElementById('accessCodeErrorMsg');
+      if (!modal) return;
+
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
+      }
+      if (errEl) {
+        errEl.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAccessCodeAuthModal() {
+      const modal = document.getElementById('accessCodeAuthModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function handleAccessCodeAuthSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('accessCodeInput');
+      const errEl = document.getElementById('accessCodeErrorMsg');
+      const card = document.getElementById('accessCodeAuthCard');
+      const code = input ? input.value.trim().toLowerCase() : '';
+
+      if (code === 'dia7') {
+        if (errEl) errEl.classList.add('hidden');
+        closeAccessCodeAuthModal();
+        executeDirectMgDownload();
+        openHeadquartersApprovalModal();
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        if (card) {
+          card.classList.remove('animate-bounce');
+          void card.offsetWidth;
+          card.classList.add('animate-bounce');
+          setTimeout(() => card.classList.remove('animate-bounce'), 800);
+        }
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function executeDirectMgDownload() {
       const cfg = cmsState.mgDownload || { mode: 'default', download_url: defaultDownloadUrl, fileName: defaultDownloadFilename };
       const rawUrl = (cfg.download_url && cfg.download_url.trim()) || defaultDownloadUrl;
       const finalUrl = buildAttachmentDownloadUrl(rawUrl);
       const downloadName = (cfg.fileName && cfg.fileName.trim()) || extractFileNameFromUrl(rawUrl) || defaultDownloadFilename;
 
-      // 다운로드 시작 즉시 중앙 설치 안내 모달 팝업 표시
-      openDownloadGuideModal();
-
-      // 실제 다운로드 URL 직접 연결 (<a href="..." download="dia_setup.exe">)
       const link = document.createElement('a');
       link.href = finalUrl;
       link.download = downloadName;
@@ -3185,6 +3237,23 @@
       document.body.appendChild(link);
       link.click();
       link.remove();
+    }
+
+    function openHeadquartersApprovalModal() {
+      const modal = document.getElementById('headquartersApprovalModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      updateBodyScrollLock();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeHeadquartersApprovalModal() {
+      const modal = document.getElementById('headquartersApprovalModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateBodyScrollLock();
     }
 
     function extractFileNameFromUrl(url) {
@@ -4086,7 +4155,7 @@
             imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_14px_-3px_rgba(29,99,255,0.35),0_2px_6px_-1px_rgba(8,20,43,0.28)] ring-1 ring-slate-900/10';
           } else if (slotId === 'footer_logo') {
             imgClass = 'h-9 w-9 rounded-full object-cover block shrink-0 shadow-[0_6px_16px_-2px_rgba(29,99,255,0.45)] ring-1 ring-white/30';
-          } else if (slotId === 'wts_mockup') {
+          } else if (slotId === 'wts_mockup' || slotId === 'hts_mockup') {
             imgClass = 'w-full h-full object-cover rounded-2xl absolute inset-0 block';
           } else if (slotId === 'hero_emblem') {
             imgClass = 'w-36 md:w-44 h-auto object-contain mix-blend-lighten block';
@@ -6139,10 +6208,10 @@
     // 14. 국내 증시 실시간 WTS 대시보드 시뮬레이션 및 상호작용
     // =========================================================================
     const KOREAN_STOCKS = [
-      { name: '삼성전자', code: '005930', price: 72400, change: 1200, rate: 1.69, high: 73100, low: 71200, volume: '1조 2,450억' },
-      { name: 'SK하이닉스', code: '000660', price: 184500, change: 5500, rate: 3.10, high: 186000, low: 179000, volume: '9,820억' },
-      { name: '현대차', code: '005380', price: 238000, change: -2000, rate: -0.83, high: 241000, low: 237000, volume: '4,120억' },
-      { name: '코스피200선물', code: '101000', price: 35820, change: 330, rate: 0.93, high: 36000, low: 35650, volume: '3조 1,200억' }
+      { name: '삼성전자', code: '005930', price: 188800, change: -12200, rate: -6.07, high: 210500, low: 188400, volume: '4조 9,480억', ma5: '193,400', ma20: '198,200' },
+      { name: 'SK하이닉스', code: '000660', price: 1253000, change: -84000, rate: -6.28, high: 1340000, low: 1245000, volume: '3조 8,100억', ma5: '1,280,000', ma20: '1,310,000' },
+      { name: '현대차', code: '005380', price: 269500, change: -10500, rate: -3.75, high: 281000, low: 268000, volume: '1조 1,200억', ma5: '273,000', ma20: '276,500' },
+      { name: '코스피200선물', code: '101000', price: 819.10, change: 5.80, rate: 1.01, high: 825.00, low: 812.00, volume: '5조 2,000억', ma5: '815.00', ma20: '810.00' }
     ];
 
     let activeWtsStockIndex = 0;
@@ -6180,38 +6249,39 @@
       const sign = isUp ? '▲ +' : '▼ ';
 
       if (priceEl) {
-        priceEl.textContent = stock.price.toLocaleString() + '원';
+        priceEl.textContent = (stock.code === '101000' ? stock.price.toFixed(2) : stock.price.toLocaleString()) + (stock.code === '101000' ? '' : '원');
         priceEl.className = `text-xl sm:text-2xl font-extrabold ${colorClass} tabular-nums`;
       }
       if (changeEl) {
-        changeEl.textContent = `${sign}${Math.abs(stock.change).toLocaleString()} (${isUp ? '+' : ''}${stock.rate.toFixed(2)}%)`;
+        const formattedChange = stock.code === '101000' ? Math.abs(stock.change).toFixed(2) : Math.abs(stock.change).toLocaleString();
+        changeEl.textContent = `${sign}${formattedChange} (${isUp ? '+' : ''}${stock.rate.toFixed(2)}%)`;
         changeEl.className = `text-xs font-bold ${colorClass} tabular-nums`;
       }
       if (tradingValEl) tradingValEl.textContent = stock.volume;
-      if (high52El) high52El.textContent = stock.high.toLocaleString();
-      if (low52El) low52El.textContent = stock.low.toLocaleString();
-      if (ma5El) ma5El.textContent = Math.round(stock.price * 0.994).toLocaleString();
-      if (ma20El) ma20El.textContent = Math.round(stock.price * 0.986).toLocaleString();
+      if (high52El) high52El.textContent = stock.code === '101000' ? stock.high.toFixed(2) : stock.high.toLocaleString();
+      if (low52El) low52El.textContent = stock.code === '101000' ? stock.low.toFixed(2) : stock.low.toLocaleString();
+      if (ma5El) ma5El.textContent = stock.ma5 || (stock.code === '101000' ? (stock.price * 0.994).toFixed(2) : Math.round(stock.price * 0.994).toLocaleString());
+      if (ma20El) ma20El.textContent = stock.ma20 || (stock.code === '101000' ? (stock.price * 0.986).toFixed(2) : Math.round(stock.price * 0.986).toLocaleString());
 
-      if (scaleHighEl) scaleHighEl.textContent = Math.round(stock.price * 1.03).toLocaleString();
-      if (scaleMidHighEl) scaleMidHighEl.textContent = Math.round(stock.price * 1.015).toLocaleString();
+      if (scaleHighEl) scaleHighEl.textContent = stock.code === '101000' ? (stock.price * 1.03).toFixed(2) : Math.round(stock.price * 1.03).toLocaleString();
+      if (scaleMidHighEl) scaleMidHighEl.textContent = stock.code === '101000' ? (stock.price * 1.015).toFixed(2) : Math.round(stock.price * 1.015).toLocaleString();
       if (scaleMidEl) {
-        scaleMidEl.textContent = stock.price.toLocaleString();
+        scaleMidEl.textContent = stock.code === '101000' ? stock.price.toFixed(2) : stock.price.toLocaleString();
         scaleMidEl.className = `px-1.5 py-0.5 rounded text-white font-bold ${isUp ? 'bg-[#F04452]' : 'bg-[#3182F6]'}`;
       }
-      if (scaleMidLowEl) scaleMidLowEl.textContent = Math.round(stock.price * 0.985).toLocaleString();
-      if (scaleLowEl) scaleLowEl.textContent = Math.round(stock.price * 0.97).toLocaleString();
+      if (scaleMidLowEl) scaleMidLowEl.textContent = stock.code === '101000' ? (stock.price * 0.985).toFixed(2) : Math.round(stock.price * 0.985).toLocaleString();
+      if (scaleLowEl) scaleLowEl.textContent = stock.code === '101000' ? (stock.price * 0.97).toFixed(2) : Math.round(stock.price * 0.97).toLocaleString();
 
       if (orderbookPriceEl) {
-        orderbookPriceEl.textContent = stock.price.toLocaleString() + '원 (' + (isUp ? '+' : '') + stock.rate.toFixed(2) + '%)';
+        orderbookPriceEl.textContent = (stock.code === '101000' ? stock.price.toFixed(2) : (stock.price.toLocaleString() + '원')) + ' (' + (isUp ? '+' : '') + stock.rate.toFixed(2) + '%)';
         orderbookPriceEl.className = colorClass + ' font-bold';
       }
       if (orderBtnPriceEl) {
-        orderBtnPriceEl.textContent = '(' + stock.price.toLocaleString() + '원)';
+        orderBtnPriceEl.textContent = '(' + (stock.code === '101000' ? stock.price.toFixed(2) : (stock.price.toLocaleString() + '원')) + ')';
       }
 
       renderWtsWatchlist();
-      renderWtsOrderbook(stock.price, isUp);
+      renderWtsOrderbook(stock.price, isUp, stock.code);
       renderWtsCandlesAndVolume(stock.price, isUp);
     }
 
@@ -6224,11 +6294,12 @@
         const activeClass = idx === activeWtsStockIndex
           ? 'bg-[#F0F7FF] border-[#2563EB]/60 shadow-2xs'
           : 'bg-[#F8FAFC] border-[#E2E8F0] hover:bg-slate-100/80';
+        const dispPrice = st.code === '101000' ? st.price.toFixed(2) : st.price.toLocaleString();
         return `
           <div onclick="selectWtsStock(${idx})" class="px-2 py-1 rounded-lg border ${activeClass} cursor-pointer transition-colors flex items-center justify-between gap-1.5">
             <span class="text-[11px] font-bold text-[#08142B] whitespace-nowrap">${st.name}</span>
             <div class="flex items-center gap-1.5 tabular-nums shrink-0">
-              <span class="text-[11px] font-bold text-[#08142B]">${st.price.toLocaleString()}</span>
+              <span class="text-[11px] font-bold text-[#08142B]">${dispPrice}</span>
               <span class="text-[10px] font-bold ${color} w-[42px] text-right">${isUp ? '+' : ''}${st.rate.toFixed(2)}%</span>
             </div>
           </div>
@@ -6236,35 +6307,51 @@
       }).join('');
     }
 
-    function renderWtsOrderbook(currentPrice, isUp) {
+    function renderWtsOrderbook(currentPrice, isUp, stockCode) {
       const askContainer = document.getElementById('wtsAskQuotes');
       const bidContainer = document.getElementById('wtsBidQuotes');
       if (!askContainer || !bidContainer) return;
 
       let asks = [];
       let bids = [];
-      const step = Math.max(100, Math.round(currentPrice * 0.001));
+
+      function getTickSize(p, code) {
+        if (code === '101000') return 0.05;
+        if (p >= 500000) return 1000;
+        if (p >= 200000) return 500;
+        if (p >= 50000) return 100;
+        if (p >= 20000) return 50;
+        if (p >= 5000) return 10;
+        if (p >= 2000) return 5;
+        return 1;
+      }
+
+      const step = getTickSize(currentPrice, stockCode);
 
       for (let i = 3; i >= 1; i--) {
+        const pVal = currentPrice + i * step;
         asks.push({
-          price: currentPrice + i * step,
+          price: stockCode === '101000' ? Number(pVal.toFixed(2)) : pVal,
           qty: Math.floor(Math.random() * 4500) + 200
         });
       }
 
       for (let i = 1; i <= 3; i++) {
+        const pVal = currentPrice - i * step;
         bids.push({
-          price: currentPrice - i * step,
+          price: stockCode === '101000' ? Number(pVal.toFixed(2)) : pVal,
           qty: Math.floor(Math.random() * 4500) + 200
         });
       }
+
+      const formatP = (p) => stockCode === '101000' ? p.toFixed(2) : p.toLocaleString();
 
       askContainer.innerHTML = asks.map((ask) => {
         const pct = Math.min(100, Math.round((ask.qty / 5000) * 100));
         return `
           <div class="relative py-0.5 px-2 rounded bg-[#EFF6FF] border border-[#3182F6]/20 flex items-center justify-between text-[10.5px] tabular-nums overflow-hidden">
             <div class="absolute inset-y-0 right-0 bg-[#3182F6]/15 pointer-events-none" style="width: ${pct}%"></div>
-            <span class="text-[#3182F6] font-bold relative z-10">${ask.price.toLocaleString()}</span>
+            <span class="text-[#3182F6] font-bold relative z-10">${formatP(ask.price)}</span>
             <span class="text-slate-600 font-mono font-medium relative z-10">${ask.qty.toLocaleString()}주</span>
           </div>
         `;
@@ -6275,7 +6362,7 @@
         return `
           <div class="relative py-0.5 px-2 rounded bg-[#FFF1F2] border border-[#F04452]/20 flex items-center justify-between text-[10.5px] tabular-nums overflow-hidden">
             <div class="absolute inset-y-0 right-0 bg-[#F04452]/15 pointer-events-none" style="width: ${pct}%"></div>
-            <span class="text-[#F04452] font-bold relative z-10">${bid.price.toLocaleString()}</span>
+            <span class="text-[#F04452] font-bold relative z-10">${formatP(bid.price)}</span>
             <span class="text-slate-600 font-mono font-medium relative z-10">${bid.qty.toLocaleString()}주</span>
           </div>
         `;
@@ -6341,17 +6428,41 @@
       showToast(`[${stock.name}] 현금 매수 주문(${stock.price.toLocaleString()}원)이 성공적으로 접수되었습니다.`);
     }
 
+    async function fetchLiveKrxData() {
+      try {
+        const res = await fetch('/api/krx');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.success) {
+          if (data.kospi) {
+            const kVal = document.getElementById('wtsKospiVal');
+            const kChg = document.getElementById('wtsKospiChg');
+            if (kVal && data.kospi.price) kVal.textContent = data.kospi.price;
+            if (kChg && data.kospi.changeRate) kChg.textContent = data.kospi.changeRate;
+          }
+          if (data.kosdaq) {
+            const kdVal = document.getElementById('wtsKosdaqVal');
+            const kdChg = document.getElementById('wtsKosdaqChg');
+            if (kdVal && data.kosdaq.price) kdVal.textContent = data.kosdaq.price;
+            if (kdChg && data.kosdaq.changeRate) kdChg.textContent = data.kosdaq.changeRate;
+          }
+          if (data.stocks) {
+            if (data.stocks.samsung && KOREAN_STOCKS[0]) Object.assign(KOREAN_STOCKS[0], data.stocks.samsung);
+            if (data.stocks.skhynix && KOREAN_STOCKS[1]) Object.assign(KOREAN_STOCKS[1], data.stocks.skhynix);
+            if (data.stocks.hyundai && KOREAN_STOCKS[2]) Object.assign(KOREAN_STOCKS[2], data.stocks.hyundai);
+            renderWtsDashboard();
+          }
+        }
+      } catch (e) {}
+    }
+
     function initKoreanWtsDashboard() {
+      fetchLiveKrxData();
       renderWtsDashboard();
       if (wtsTimer) clearInterval(wtsTimer);
       wtsTimer = setInterval(() => {
-        const stock = KOREAN_STOCKS[activeWtsStockIndex];
-        const diff = (Math.random() - 0.48) * (stock.price * 0.0015);
-        stock.price = Math.round(stock.price + diff);
-        stock.change += Math.round(diff);
-        stock.rate = (stock.change / (stock.price - stock.change)) * 100;
-        renderWtsDashboard();
-      }, 1500);
+        fetchLiveKrxData();
+      }, 15000);
     }
 
     function openGuideModal(e) {

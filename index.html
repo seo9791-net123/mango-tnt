@@ -359,7 +359,7 @@
         </div>
       </div>
 
-      <!-- 오른쪽 영역: 코스닥 LIVE (코스닥 10종목 3초 롤링 & 5초 호가 변동) -->
+      <!-- 오른쪽 영역: 코스닥 LIVE (코스닥 10종목 3초 롤링 & 네이버 증권 30초 실시간 연동) -->
       <div class="flex items-center gap-2.5 min-w-0 py-1 lg:py-0 lg:pl-5">
         <span data-editable="banner_kosdaq_badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white text-[#1D63FF] text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 shadow-sm">
           <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse shrink-0" aria-hidden="true"></span>
@@ -431,7 +431,7 @@
 
         <!-- 관리자 로그인 상태 우측 컨트롤 -->
         <div id="adminHeaderActions" class="hidden items-center gap-2">
-          <!-- 우측 상단 일일/전체 방문자 수 위젯 (관리자 전용) -->
+          <!-- 우측 상단 일일/전체 방문자 수 위젯 (관리자 및 통계 조회 계정 전용) -->
           <div
             id="adminVisitorStatsBox"
             class="hidden sm:inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#08142B] text-white border border-slate-700/80 shadow-xs text-xs whitespace-nowrap shrink-0"
@@ -456,11 +456,15 @@
               <i data-lucide="refresh-cw" class="w-3 h-3"></i>
             </button>
           </div>
-          <span class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap shrink-0">
+          <span id="adminModeOnBadge" class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold whitespace-nowrap shrink-0">
             관리자 모드 ON
+          </span>
+          <span id="viewerModeBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-[#1D63FF] text-xs font-bold whitespace-nowrap shrink-0">
+            방문자 통계 전용
           </span>
           <button
             type="button"
+            id="headerNewNoticeBtn"
             onclick="openNoticeEditorModal()"
             class="px-3 py-1.5 text-xs sm:text-sm font-semibold text-white bg-[#1D63FF] hover:bg-[#1449C7] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-sm"
           >
@@ -485,6 +489,23 @@
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
+    </div>
+
+    <!-- 방문자 통계 조회 전용(root) 모바일 통계 바 -->
+    <div id="viewerStatsMobileBar" class="hidden sm:hidden w-full bg-[#0F2247] text-white border-t border-blue-400/20 px-4 py-2 items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-3">
+        <span class="text-slate-300">일일방문자 <strong id="viewerDailyVisitorsCountMobile" class="text-white font-extrabold tabular-nums">0</strong>명</span>
+        <span class="text-white/25">|</span>
+        <span class="text-slate-300">전체 방문자 <strong id="viewerTotalVisitorsCountMobile" class="text-[#60A5FA] font-extrabold tabular-nums">0</strong>명</span>
+      </div>
+      <button
+        type="button"
+        onclick="refreshAdminVisitorStats(true)"
+        class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] font-semibold"
+      >
+        <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+        <span>새로고침</span>
+      </button>
     </div>
 
     <!-- 모바일 내비게이션 드로어 -->
@@ -1936,6 +1957,8 @@
 
     const ADMIN_ID = 'admin';
     const ADMIN_PW = 'rlathdud1~';
+    const VIEWER_ADMIN_ID = 'root';
+    const VIEWER_ADMIN_PW = 'qwer1234';
 
     // 회사 로고 심볼 이미지 URL (실제 로고 이미지 URL을 입력하거나 관리자 모드에서 로고 변경 버튼으로 교체하세요)
     const BRAND_LOGO_URL = 'https://res.cloudinary.com/ducor31pp/image/upload/v1796389244/oihjt8vo4myb4omwymtk.png';
@@ -2155,6 +2178,7 @@
     // 런타임 상태 (DEFAULT_CONFIG 초기값 -> Firebase Firestore 실시간 동기화)
     let cmsState = {
       isAdmin: false,
+      isStatsViewer: false,
       texts: {},
       notices: structuredClone(DEFAULT_NOTICES),
       events: structuredClone(DEFAULT_EVENTS),
@@ -2774,8 +2798,10 @@
 
     async function resetAllChanges() {
       const keepAdmin = cmsState.isAdmin;
+      const keepStatsViewer = cmsState.isStatsViewer;
       cmsState = {
         isAdmin: keepAdmin,
+        isStatsViewer: keepStatsViewer,
         texts: {},
         notices: structuredClone(DEFAULT_NOTICES),
         events: structuredClone(DEFAULT_EVENTS),
@@ -2813,6 +2839,11 @@
       const adminToolbar = document.getElementById('adminToolbar');
       const guestActions = document.getElementById('guestHeaderActions');
       const adminActions = document.getElementById('adminHeaderActions');
+      const visitorStatsBox = document.getElementById('adminVisitorStatsBox');
+      const viewerStatsMobileBar = document.getElementById('viewerStatsMobileBar');
+      const adminModeOnBadge = document.getElementById('adminModeOnBadge');
+      const viewerModeBadge = document.getElementById('viewerModeBadge');
+      const headerNewNoticeBtn = document.getElementById('headerNewNoticeBtn');
       const addNoticeBtn = document.getElementById('addNoticeAdminBtn');
       const addEventBtn = document.getElementById('addEventAdminBtn');
       const guideAdminControls = document.getElementById('guideAdminControls');
@@ -2823,6 +2854,24 @@
         guestActions.classList.add('hidden');
         adminActions.classList.remove('hidden');
         adminActions.classList.add('flex');
+        if (visitorStatsBox) {
+          visitorStatsBox.classList.add('hidden', 'sm:inline-flex');
+          visitorStatsBox.classList.remove('inline-flex');
+        }
+        if (viewerStatsMobileBar) {
+          viewerStatsMobileBar.classList.add('hidden');
+          viewerStatsMobileBar.classList.remove('flex');
+        }
+        if (adminModeOnBadge) {
+          adminModeOnBadge.classList.add('hidden', 'xl:inline-flex');
+        }
+        if (viewerModeBadge) {
+          viewerModeBadge.classList.add('hidden');
+          viewerModeBadge.classList.remove('xl:inline-flex');
+        }
+        if (headerNewNoticeBtn) {
+          headerNewNoticeBtn.classList.remove('hidden');
+        }
         addNoticeBtn.classList.remove('hidden');
         addNoticeBtn.classList.add('inline-flex');
         addEventBtn.classList.remove('hidden');
@@ -2837,12 +2886,69 @@
           el.setAttribute('spellcheck', 'false');
         });
         renderAdminVisitorStats();
+      } else if (cmsState.isStatsViewer) {
+        document.body.classList.remove('admin-mode');
+        adminToolbar.classList.add('hidden');
+        guestActions.classList.add('hidden');
+        adminActions.classList.remove('hidden');
+        adminActions.classList.add('flex');
+        if (visitorStatsBox) {
+          visitorStatsBox.classList.add('hidden', 'sm:inline-flex');
+          visitorStatsBox.classList.remove('inline-flex');
+        }
+        if (viewerStatsMobileBar) {
+          viewerStatsMobileBar.classList.remove('hidden');
+          viewerStatsMobileBar.classList.add('flex');
+        }
+        if (adminModeOnBadge) {
+          adminModeOnBadge.classList.add('hidden');
+          adminModeOnBadge.classList.remove('xl:inline-flex');
+        }
+        if (viewerModeBadge) {
+          viewerModeBadge.classList.add('hidden', 'xl:inline-flex');
+        }
+        if (headerNewNoticeBtn) {
+          headerNewNoticeBtn.classList.add('hidden');
+        }
+        addNoticeBtn.classList.add('hidden');
+        addNoticeBtn.classList.remove('inline-flex');
+        addEventBtn.classList.add('hidden');
+        addEventBtn.classList.remove('inline-flex');
+        if (guideAdminControls) {
+          guideAdminControls.classList.add('hidden');
+          guideAdminControls.classList.remove('flex');
+        }
+        hideRichTextToolbar();
+
+        document.querySelectorAll('[data-editable]').forEach((el) => {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('spellcheck');
+        });
+        renderAdminVisitorStats();
       } else {
         document.body.classList.remove('admin-mode');
         adminToolbar.classList.add('hidden');
         guestActions.classList.remove('hidden');
         adminActions.classList.add('hidden');
         adminActions.classList.remove('flex');
+        if (visitorStatsBox) {
+          visitorStatsBox.classList.add('hidden', 'sm:inline-flex');
+          visitorStatsBox.classList.remove('inline-flex');
+        }
+        if (viewerStatsMobileBar) {
+          viewerStatsMobileBar.classList.add('hidden');
+          viewerStatsMobileBar.classList.remove('flex');
+        }
+        if (adminModeOnBadge) {
+          adminModeOnBadge.classList.add('hidden', 'xl:inline-flex');
+        }
+        if (viewerModeBadge) {
+          viewerModeBadge.classList.add('hidden');
+          viewerModeBadge.classList.remove('xl:inline-flex');
+        }
+        if (headerNewNoticeBtn) {
+          headerNewNoticeBtn.classList.remove('hidden');
+        }
         addNoticeBtn.classList.add('hidden');
         addNoticeBtn.classList.remove('inline-flex');
         addEventBtn.classList.add('hidden');
@@ -2867,7 +2973,9 @@
     }
 
     async function logoutAdmin() {
+      const wasStatsViewer = cmsState.isStatsViewer && !cmsState.isAdmin;
       cmsState.isAdmin = false;
+      cmsState.isStatsViewer = false;
       stopAdminVisitorStatsSubscription();
       const bridge = getFirebaseBridge();
       if (bridge && bridge.getAuthState().isSignedIn) {
@@ -2878,7 +2986,7 @@
         }
       }
       applyAdminModeUI();
-      showToast('관리자 모드에서 로그아웃되었습니다.');
+      showToast(wasStatsViewer ? '방문자 통계 조회 계정에서 로그아웃되었습니다.' : '관리자 모드에서 로그아웃되었습니다.');
     }
 
     // =========================================================================
@@ -4788,7 +4896,7 @@
     const FINNHUB_API_KEY = 'dc987o9r01qvnvjkv02gdc987o9r01qvnvjkv030';
     const FINNHUB_QUOTE_BASE_URL = 'https://finnhub.io/api/v1/quote';
     const FINNHUB_REFRESH_INTERVAL_MS = 60000;
-    const KOSDAQ_TICK_INTERVAL_MS = 5000;
+    const KOSDAQ_REFRESH_INTERVAL_MS = 30000;
 
     // 왼쪽: 주요 나스닥 10개 종목 (Finnhub 연동 + 안전 Fallback)
     const NASDAQ_WATCHLIST_BASE = [
@@ -4804,39 +4912,29 @@
       { rank: '10위', symbol: 'AMZN', name: '아마존', fallbackC: 214.62, fallbackD: -1.34, fallbackDp: -0.62 }
     ];
 
-    // 오른쪽: 한국 코스닥 시총/거래대금 상위 10개 종목
+    // 오른쪽: 한국 코스닥 시총/거래대금 상위 10개 종목 (/api/krx 네이버 증권 실시간 연동 + 안전 Fallback)
     const KOSDAQ_WATCHLIST_BASE = [
-      { rank: '1위', symbol: '196170', name: '알테오젠', price: 384500, prevClose: 372000 },
-      { rank: '2위', symbol: '247540', name: '에코프로비엠', price: 162800, prevClose: 158500 },
-      { rank: '3위', symbol: '086520', name: '에코프로', price: 84200, prevClose: 85300 },
-      { rank: '4위', symbol: '028300', name: 'HLB', price: 78900, prevClose: 76500 },
-      { rank: '5위', symbol: '141080', name: '리가켐바이오', price: 118400, prevClose: 113200 },
-      { rank: '6위', symbol: '145020', name: '휴젤', price: 276000, prevClose: 279500 },
-      { rank: '7위', symbol: '000250', name: '삼천당제약', price: 149200, prevClose: 142400 },
-      { rank: '8위', symbol: '277810', name: '레인보우로보틱스', price: 154600, prevClose: 151500 },
-      { rank: '9위', symbol: '214150', name: '클래시스', price: 54300, prevClose: 54700 },
-      { rank: '10위', symbol: '348370', name: '엔켐', price: 171500, prevClose: 164000 }
+      { rank: '1위', symbol: '196170', name: '알테오젠', price: 183100, change: -10500, rate: -5.42 },
+      { rank: '2위', symbol: '247540', name: '에코프로비엠', price: 90000, change: -5400, rate: -5.66 },
+      { rank: '3위', symbol: '086520', name: '에코프로', price: 70900, change: -4100, rate: -5.47 },
+      { rank: '4위', symbol: '028300', name: 'HLB', price: 28800, change: -1400, rate: -4.64 },
+      { rank: '5위', symbol: '141080', name: '리가켐바이오', price: 64300, change: -5000, rate: -7.22 },
+      { rank: '6위', symbol: '145020', name: '휴젤', price: 194400, change: -8100, rate: -4.00 },
+      { rank: '7위', symbol: '000250', name: '삼천당제약', price: 190000, change: -13500, rate: -6.63 },
+      { rank: '8위', symbol: '277810', name: '레인보우로보틱스', price: 513000, change: -83000, rate: -13.93 },
+      { rank: '9위', symbol: '214150', name: '클래시스', price: 22250, change: -1450, rate: -6.12 },
+      { rank: '10위', symbol: '348370', name: '엔켐', price: 8290, change: -1050, rate: -11.24 }
     ];
 
     let liveNasdaqQuotes = NASDAQ_WATCHLIST_BASE.map((base) => formatNasdaqTickerItem(base, null));
-    let kosdaqLiveState = KOSDAQ_WATCHLIST_BASE.map((item) => ({ ...item, currentPrice: item.price }));
+    let kosdaqLiveState = KOSDAQ_WATCHLIST_BASE.map((item) => ({ ...item }));
     let liveKosdaqQuotes = kosdaqLiveState.map((item) => formatKosdaqTickerItem(item));
 
     let topTickerTimer = null;
     let finnhubRefreshTimer = null;
-    let kosdaqTickTimer = null;
+    let kosdaqRefreshTimer = null;
     let topTickerIndex = 0;
     let isTopTickerPaused = false;
-
-    function getKrxTickSize(price) {
-      if (price < 2000) return 1;
-      if (price < 5000) return 5;
-      if (price < 20000) return 10;
-      if (price < 50000) return 50;
-      if (price < 200000) return 100;
-      if (price < 500000) return 500;
-      return 1000;
-    }
 
     function formatNasdaqTickerItem(base, quote) {
       const hasValidLive =
@@ -4869,12 +4967,14 @@
     }
 
     function formatKosdaqTickerItem(stateItem) {
-      const price = stateItem.currentPrice;
-      const diff = price - stateItem.prevClose;
-      const dp = stateItem.prevClose > 0 ? (diff / stateItem.prevClose) * 100 : 0;
-      const isUp = diff >= 0;
-      const arrow = isUp ? '▲' : '▼';
-      const sign = isUp ? '+' : '-';
+      const price = Number(stateItem.price) || 0;
+      const diff = Number(stateItem.change) || 0;
+      const dp = Number(stateItem.rate) || 0;
+      const isDown = diff < 0 || dp < 0;
+      const isFlat = diff === 0 && dp === 0;
+      const isUp = !isDown;
+      const arrow = isFlat ? '' : (isUp ? '▲' : '▼');
+      const sign = isFlat ? '' : (isUp ? '+' : '-');
 
       return {
         rank: stateItem.rank,
@@ -4973,34 +5073,48 @@
       }
     }
 
-    function tickKosdaqQuotes() {
-      // 5초마다 일부 종목(3~4개)의 호가를 실제 KRX 호가 단위에 맞춰 미세 변동
-      const indices = kosdaqLiveState.map((_, idx) => idx);
-      for (let i = indices.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
+    async function refreshLiveKosdaqQuotes() {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 7000) : null;
+
+      try {
+        const res = await fetch('/api/krx', {
+          method: 'GET',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.kosdaqTop10) && data.kosdaqTop10.length > 0) {
+          const quoteBySymbol = new Map(
+            data.kosdaqTop10.map((q) => [String(q.symbol), q])
+          );
+          kosdaqLiveState = KOSDAQ_WATCHLIST_BASE.map((base, idx) => {
+            const live = quoteBySymbol.get(base.symbol);
+            const prev = kosdaqLiveState[idx] || base;
+            const nextPrice = live ? Number(live.price) : NaN;
+            if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+              return prev;
+            }
+            const nextChange = Number.isFinite(Number(live.change)) ? Number(live.change) : prev.change;
+            const nextRate = Number.isFinite(Number(live.rate)) ? Number(live.rate) : prev.rate;
+            return {
+              ...base,
+              price: nextPrice,
+              change: nextChange,
+              rate: nextRate
+            };
+          });
+          liveKosdaqQuotes = kosdaqLiveState.map((item) => formatKosdaqTickerItem(item));
+          renderTickerTrack('kosdaqTopTickerTrack', liveKosdaqQuotes, false);
+        }
+      } catch (err) {
+        console.warn('코스닥 실시간 시세 조회 일시 지연으로 최근 시세를 유지합니다.', err);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
-      const updateCount = 3 + Math.floor(Math.random() * 2); // 3~4개 종목 선택
-      const selected = new Set(indices.slice(0, updateCount));
-
-      kosdaqLiveState = kosdaqLiveState.map((item, idx) => {
-        if (!selected.has(idx)) return item;
-        const tick = getKrxTickSize(item.currentPrice);
-        const stepChoices = [-2, -1, 1, 2];
-        const deltaTicks = stepChoices[Math.floor(Math.random() * stepChoices.length)];
-        let nextPrice = item.currentPrice + deltaTicks * tick;
-
-        // 기준가 대비 ±5% 범위 안에서 자연스럽게 등락 유지
-        const minAllowed = Math.round((item.price * 0.95) / tick) * tick;
-        const maxAllowed = Math.round((item.price * 1.05) / tick) * tick;
-        if (nextPrice < minAllowed) nextPrice = minAllowed + tick;
-        if (nextPrice > maxAllowed) nextPrice = maxAllowed - tick;
-
-        return { ...item, currentPrice: nextPrice };
-      });
-
-      liveKosdaqQuotes = kosdaqLiveState.map((item) => formatKosdaqTickerItem(item));
-      renderTickerTrack('kosdaqTopTickerTrack', liveKosdaqQuotes, false);
     }
 
     function initTopBannerRollingTicker() {
@@ -5059,11 +5173,12 @@
         refreshLiveNasdaqQuotes();
       }, FINNHUB_REFRESH_INTERVAL_MS);
 
-      // 오른쪽 코스닥: 5초마다 호가 단위 미세 변동 및 등락률 실시간 갱신
-      if (kosdaqTickTimer) clearInterval(kosdaqTickTimer);
-      kosdaqTickTimer = setInterval(() => {
-        tickKosdaqQuotes();
-      }, KOSDAQ_TICK_INTERVAL_MS);
+      // 오른쪽 코스닥: 페이지 최초 로드 시 /api/krx 네이버 증권 실시간 시세 1회 호출 + 30초마다 자동 갱신
+      refreshLiveKosdaqQuotes();
+      if (kosdaqRefreshTimer) clearInterval(kosdaqRefreshTimer);
+      kosdaqRefreshTimer = setInterval(() => {
+        refreshLiveKosdaqQuotes();
+      }, KOSDAQ_REFRESH_INTERVAL_MS);
     }
 
     // =========================================================================
@@ -6191,6 +6306,7 @@
 
       if (userId === ADMIN_ID && userPw === ADMIN_PW) {
         cmsState.isAdmin = true;
+        cmsState.isStatsViewer = false;
         applyAdminModeUI();
         closeModal();
         startAdminVisitorStatsSubscription();
@@ -6201,6 +6317,14 @@
         } else {
           showToast('관리자 모드에 진입했습니다. 설정 저장을 위해 상단 [Firestore Google 인증 연결]을 클릭해 주세요.');
         }
+      } else if (userId === VIEWER_ADMIN_ID && userPw === VIEWER_ADMIN_PW) {
+        cmsState.isAdmin = false;
+        cmsState.isStatsViewer = true;
+        applyAdminModeUI();
+        closeModal();
+        startAdminVisitorStatsSubscription();
+        void refreshAdminVisitorStats(false);
+        showToast('방문자 통계 조회 전용 계정으로 로그인되었습니다. (수정 불가)');
       } else {
         errEl.textContent = '아이디 또는 비밀번호가 올바르지 않습니다.';
         errEl.classList.remove('hidden');
@@ -6235,11 +6359,11 @@
       const dailyStr = Math.max(0, Math.round(visitorStatsState.daily || 0)).toLocaleString('ko-KR');
       const totalStr = Math.max(0, Math.round(visitorStatsState.total || 0)).toLocaleString('ko-KR');
 
-      ['adminDailyVisitorsCount', 'adminDailyVisitorsCountMobile'].forEach((id) => {
+      ['adminDailyVisitorsCount', 'adminDailyVisitorsCountMobile', 'viewerDailyVisitorsCountMobile'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = dailyStr;
       });
-      ['adminTotalVisitorsCount', 'adminTotalVisitorsCountMobile'].forEach((id) => {
+      ['adminTotalVisitorsCount', 'adminTotalVisitorsCountMobile', 'viewerTotalVisitorsCountMobile'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = totalStr;
       });
@@ -6254,7 +6378,7 @@
 
     function startAdminVisitorStatsSubscription() {
       const bridge = getFirebaseBridge();
-      if (!bridge || !cmsState.isAdmin) return;
+      if (!bridge || (!cmsState.isAdmin && !cmsState.isStatsViewer)) return;
       stopAdminVisitorStatsSubscription();
       const todayKey = getKstTodayString();
       firebaseVisitorStatsUnsub = bridge.subscribeVisitorStats(

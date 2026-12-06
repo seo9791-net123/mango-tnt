@@ -270,7 +270,7 @@ export const diaFirebaseBridge = {
   },
 
   subscribeSiteConfig(
-    onData: (config: Record<string, unknown>, fromCache: boolean) => void,
+    onData: (config: Record<string, unknown> | null, fromCache: boolean) => void,
     onError?: (err: unknown) => void
   ): Unsubscribe {
     const path = 'site_config/main';
@@ -280,6 +280,8 @@ export const diaFirebaseBridge = {
       (snapshot) => {
         if (snapshot.exists()) {
           onData(snapshot.data(), snapshot.metadata.fromCache);
+        } else {
+          onData(null, snapshot.metadata.fromCache);
         }
       },
       (error) => {

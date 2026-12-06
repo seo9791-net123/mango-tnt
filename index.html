@@ -46,6 +46,19 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <!-- Firebase Auth & Firestore 실시간 CMS 브리지 -->
   <script type="module" src="/src/firebase-cms.ts"></script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('dia_firestore_config_cache_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            document.documentElement.classList.add('dia-has-cache');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <style>
     * {
@@ -157,13 +170,72 @@
       display: inline-flex;
     }
 
+    /* 초기 Firestore 동기화 로딩 오버레이 (FOUC 방지) */
+    #initialLoadingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, #122956 0%, #08142B 68%, #040B1A 100%);
+      color: #FFFFFF;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 280ms ease, visibility 280ms ease;
+    }
+    html.dia-has-cache #initialLoadingOverlay {
+      display: none !important;
+    }
+    #initialLoadingOverlay.is-fading-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes diaLoadingSpin {
+      to { transform: rotate(360deg); }
+    }
+    .dia-loading-spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      border: 3px solid rgba(96, 165, 250, 0.22);
+      border-top-color: #60A5FA;
+      border-right-color: #1D63FF;
+      animation: diaLoadingSpin 0.8s linear infinite;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .carousel-track, .top-ticker-track, #toast, .modal-panel { transition: none !important; }
+      .carousel-track, .top-ticker-track, #toast, .modal-panel, #initialLoadingOverlay { transition: none !important; }
+      .dia-loading-spinner { animation: none !important; }
     }
   </style>
 </head>
 <body class="bg-white text-slate-900 selection:bg-[#1D63FF] selection:text-white">
+
+  <!-- 초기 데이터 로딩 화면 (캐시 없는 첫 방문 시 Firestore 동기화 완료 전 깜빡임 방지) -->
+  <div id="initialLoadingOverlay" role="status" aria-live="polite" aria-label="사이트 데이터를 불러오는 중입니다">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="41" height="41" rx="13" fill="#0F2247" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="1.4"/>
+        <polygon points="14.5,11.5 19,11.5 16.8,18.5 8.8,18.5" fill="#7DD3FC"/>
+        <polygon points="19,11.5 25,11.5 27.2,18.5 16.8,18.5" fill="#E0F2FE"/>
+        <polygon points="25,11.5 29.5,11.5 35.2,18.5 27.2,18.5" fill="#3B82F6"/>
+        <polygon points="8.8,18.5 16.8,18.5 22,34" fill="#2563EB"/>
+        <polygon points="16.8,18.5 27.2,18.5 22,34" fill="#60A5FA"/>
+        <polygon points="27.2,18.5 35.2,18.5 22,34" fill="#1E3A8A"/>
+      </svg>
+      <span style="font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#FFFFFF;">다이아에셋</span>
+    </div>
+    <div class="dia-loading-spinner" aria-hidden="true"></div>
+    <p style="margin:0;font-size:13px;font-weight:500;color:#CBD5E1;letter-spacing:-0.01em;">
+      최신 트레이딩 환경과 공지 정보를 불러오는 중입니다...
+    </p>
+  </div>
 
   <!-- 관리자 편집 모드 상단 툴바 (로그인 후 표시) -->
   <div id="adminToolbar" class="hidden w-full bg-[#0F2247] text-white border-b border-blue-400/30 z-50">
@@ -2147,12 +2219,81 @@
     }
 
     // =========================================================================
-    // 2-1. Firebase Firestore 실시간 동기화 & 저장 로직
+    // 2-1. Firebase Firestore 실시간 동기화, FOUC 방지 로딩 상태 & localStorage 캐싱
     // =========================================================================
+    const FIRESTORE_CONFIG_CACHE_KEY = 'dia_firestore_config_cache_v1';
     let firebaseSiteConfigUnsub = null;
     let firebaseVisitorStatsUnsub = null;
     let editableAutoSaveTimer = null;
     let isFirebaseReadyWired = false;
+    let isConfigLoading = true;
+    let initialLoadingFallbackTimer = null;
+    let currentAppliedConfigSignature = '';
+
+    function extractCacheableConfig(config) {
+      if (!config || typeof config !== 'object') return null;
+      return {
+        html_data: config.html_data && typeof config.html_data === 'object' ? config.html_data : {},
+        download_url: typeof config.download_url === 'string' ? config.download_url : defaultDownloadUrl,
+        download_mode: typeof config.download_mode === 'string' ? config.download_mode : 'default',
+        download_filename: typeof config.download_filename === 'string' ? config.download_filename : defaultDownloadFilename,
+        download_filesize: Number(config.download_filesize) || 0,
+        guide_url: typeof config.guide_url === 'string' ? config.guide_url : '',
+        guide_type: typeof config.guide_type === 'string' ? config.guide_type : 'default',
+        guide_filename: typeof config.guide_filename === 'string' ? config.guide_filename : '',
+        guide_filesize: Number(config.guide_filesize) || 0,
+        notice_popup: config.notice_popup && typeof config.notice_popup === 'object'
+          ? config.notice_popup
+          : structuredClone(DEFAULT_CONFIG.notice_popup),
+        image_slots: config.image_slots && typeof config.image_slots === 'object' ? config.image_slots : {},
+        notices: Array.isArray(config.notices) ? config.notices : [],
+        events: Array.isArray(config.events) ? config.events : []
+      };
+    }
+
+    function getConfigSignature(config) {
+      try {
+        return JSON.stringify(extractCacheableConfig(config));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function loadCachedConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(FIRESTORE_CONFIG_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCachedConfigToStorage(config) {
+      try {
+        const clean = extractCacheableConfig(config);
+        if (!clean) return;
+        localStorage.setItem(FIRESTORE_CONFIG_CACHE_KEY, JSON.stringify(clean));
+      } catch (e) {
+        // 스토리지 용량 초과 등 예외 무시
+      }
+    }
+
+    function hideInitialLoadingOverlay() {
+      isConfigLoading = false;
+      if (initialLoadingFallbackTimer) {
+        clearTimeout(initialLoadingFallbackTimer);
+        initialLoadingFallbackTimer = null;
+      }
+      const overlay = document.getElementById('initialLoadingOverlay');
+      if (!overlay) return;
+      overlay.classList.add('is-fading-out');
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 300);
+    }
 
     function getFirebaseBridge() {
       return window.diaFirebaseBridge || null;
@@ -2282,6 +2423,25 @@
       }
     }
 
+    function completeInitialLoadingWithConfig(cloudConfig) {
+      const wasLoading = isConfigLoading;
+      if (cloudConfig && typeof cloudConfig === 'object') {
+        saveCachedConfigToStorage(cloudConfig);
+        const nextSig = getConfigSignature(cloudConfig);
+        if (nextSig !== currentAppliedConfigSignature || wasLoading) {
+          currentAppliedConfigSignature = nextSig;
+          isConfigLoading = false;
+          applyRealtimeFirestoreConfig(cloudConfig);
+        }
+      } else if (wasLoading) {
+        isConfigLoading = false;
+        initBrokerageNoticePopup();
+      }
+      if (wasLoading) {
+        hideInitialLoadingOverlay();
+      }
+    }
+
     async function connectGoogleAdminAuth(silent = false) {
       const bridge = getFirebaseBridge();
       if (!bridge) {
@@ -2335,6 +2495,8 @@
 
       const payload = buildConfigJsonPayload();
       await bridge.saveSiteConfig(payload);
+      saveCachedConfigToStorage(payload);
+      currentAppliedConfigSignature = getConfigSignature(payload);
       return true;
     }
 
@@ -2394,10 +2556,11 @@
       }
       firebaseSiteConfigUnsub = bridge.subscribeSiteConfig(
         (cloudConfig) => {
-          applyRealtimeFirestoreConfig(cloudConfig);
+          completeInitialLoadingWithConfig(cloudConfig);
         },
         (err) => {
           console.error('Firestore site_config 실시간 구독 오류:', err);
+          completeInitialLoadingWithConfig(null);
         }
       );
 
@@ -2409,12 +2572,28 @@
     });
 
     // =========================================================================
-    // 3. 초기화, DEFAULT_CONFIG 기본 적용 & Firestore 실시간 동기화
+    // 3. 초기화, 캐시/DEFAULT_CONFIG 적용 & Firestore 실시간 동기화
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       initDefaultBrandLogos();
       captureInitialEditableHtml();
-      applyCloudConfigToState(DEFAULT_CONFIG);
+
+      const cachedConfig = loadCachedConfigFromStorage();
+      if (cachedConfig) {
+        // 캐시된 최신 Firestore 백업본이 있으면 즉시 초기값으로 반영하고 백그라운드 동기화
+        applyCloudConfigToState(cachedConfig);
+        currentAppliedConfigSignature = getConfigSignature(cachedConfig);
+        isConfigLoading = false;
+        hideInitialLoadingOverlay();
+      } else {
+        // 첫 방문 시에는 Firestore 로드 완료 전까지 기본 팝업·구버전 이미지 깜빡임 방지
+        isConfigLoading = true;
+        applyCloudConfigToState(DEFAULT_CONFIG);
+        initialLoadingFallbackTimer = setTimeout(() => {
+          completeInitialLoadingWithConfig(null);
+        }, 4500);
+      }
+
       renderGuideViewerContent();
       applyEditableTexts();
       renderNotices();
@@ -2427,7 +2606,9 @@
       applyAdminModeUI();
       initRichTextSelectionListeners();
       startCarouselAutoPlay();
-      initBrokerageNoticePopup();
+      if (!isConfigLoading) {
+        initBrokerageNoticePopup();
+      }
       if (window.lucide) {
         lucide.createIcons();
       }
@@ -5412,6 +5593,7 @@
     }
 
     function initBrokerageNoticePopup() {
+      if (isConfigLoading) return;
       const cfg = cmsState.noticePopup || DEFAULT_CONFIG.notice_popup;
       syncBrokerageNoticePopupContent();
       if (cfg.enabled && !isPopupHiddenForToday() && !popupClosedInCurrentPage) {

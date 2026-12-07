@@ -6714,8 +6714,24 @@
       return { ip, country, city, device, referrer };
     }
 
+    function isAutomatedVisitor() {
+      try {
+        if (typeof navigator === 'undefined') return true;
+        if (navigator.webdriver === true) return true;
+        const ua = String(navigator.userAgent || '').trim();
+        if (!ua) return true;
+        if (/bot|crawler|spider|HeadlessChrome|Vercel|Puppeteer|Playwright|Selenium|PhantomJS|Lighthouse|PageSpeed|Yeti|UptimeRobot|Pingdom/i.test(ua)) {
+          return true;
+        }
+      } catch (e) {
+        return false;
+      }
+      return false;
+    }
+
     async function trackVisitorOnPageLoad() {
       if (visitorVisitTrackedInBoot) return;
+      if (isAutomatedVisitor()) return;
       if (cmsState.isAdmin || cmsState.isStatsViewer) return;
       const bridge = getFirebaseBridge();
       if (!bridge) return;

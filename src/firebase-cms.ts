@@ -342,6 +342,18 @@ export const diaFirebaseBridge = {
 
   async recordVisitorVisit(dateKey: string, logData?: { ip?: string; country?: string; city?: string; device?: string; referrer?: string }): Promise<void> {
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) return;
+    if (typeof navigator !== 'undefined') {
+      if (navigator.webdriver === true) return;
+      const ua = String(navigator.userAgent || '').trim();
+      if (
+        !ua ||
+        /bot|crawler|spider|HeadlessChrome|Vercel|Puppeteer|Playwright|Selenium|PhantomJS|Lighthouse|PageSpeed|Yeti|UptimeRobot|Pingdom/i.test(
+          ua
+        )
+      ) {
+        return;
+      }
+    }
     const sessionKey = `dia_fs_visit_recorded_${dateKey}`;
     let isNewSession = false;
     try {

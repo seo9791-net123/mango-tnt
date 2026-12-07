@@ -349,7 +349,15 @@
       <!-- 모바일 관리자용 방문자 통계 바 -->
       <div class="w-full sm:hidden flex items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
         <div class="flex items-center gap-3">
-          <span class="text-slate-300">일일방문자 <strong id="adminDailyVisitorsCountMobile" class="text-white font-extrabold tabular-nums">0</strong>명</span>
+          <button
+            type="button"
+            onclick="openVisitorLogsModal()"
+            title="클릭하여 오늘 접속자 IP 로그 보기"
+            class="inline-flex items-center gap-1 text-slate-200 hover:text-white underline decoration-dotted decoration-sky-400/70 underline-offset-4 cursor-pointer"
+          >
+            <span>일일방문자</span>
+            <strong id="adminDailyVisitorsCountMobile" class="text-white font-extrabold tabular-nums">0</strong><span>명</span>
+          </button>
           <span class="text-white/25">|</span>
           <span class="text-slate-300">전체 방문자 <strong id="adminTotalVisitorsCountMobile" class="text-[#60A5FA] font-extrabold tabular-nums">0</strong>명</span>
         </div>
@@ -470,12 +478,17 @@
           <!-- 우측 상단 일일/전체 방문자 수 위젯 (관리자 및 통계 조회 계정 전용) -->
           <div
             id="adminVisitorStatsBox"
-            class="hidden sm:inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#08142B] text-white border border-slate-700/80 shadow-xs text-xs whitespace-nowrap shrink-0"
+            role="button"
+            tabindex="0"
+            onclick="openVisitorLogsModal()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); openVisitorLogsModal();}"
+            title="클릭하여 오늘 접속자 IP 로그 보기"
+            class="hidden sm:inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#08142B] hover:bg-[#0F2247] text-white border border-slate-700/80 hover:border-[#60A5FA]/70 shadow-xs text-xs whitespace-nowrap shrink-0 cursor-pointer transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
           >
-            <span class="inline-flex items-center gap-1.5">
+            <span class="inline-flex items-center gap-1.5 group-hover:text-sky-200 transition-colors">
               <i data-lucide="users" class="w-3.5 h-3.5 text-[#60A5FA] shrink-0"></i>
-              <span class="text-slate-300 font-medium">일일방문자</span>
-              <strong id="adminDailyVisitorsCount" class="text-white font-extrabold tabular-nums">0</strong><span class="text-slate-300">명</span>
+              <span class="text-slate-300 font-medium underline decoration-dotted decoration-sky-400/70 underline-offset-4 group-hover:decoration-solid group-hover:text-white">일일방문자</span>
+              <strong id="adminDailyVisitorsCount" class="px-1.5 py-0.5 rounded bg-[#1D63FF]/30 border border-[#60A5FA]/40 text-white font-extrabold tabular-nums group-hover:bg-[#1D63FF] transition-colors">0</strong><span class="text-slate-300">명</span>
             </span>
             <span class="h-3 w-px bg-white/20" aria-hidden="true"></span>
             <span class="inline-flex items-center gap-1.5">
@@ -484,7 +497,7 @@
             </span>
             <button
               type="button"
-              onclick="refreshAdminVisitorStats(true)"
+              onclick="event.stopPropagation(); refreshAdminVisitorStats(true)"
               title="방문자 수 새로고침"
               aria-label="방문자 수 새로고침"
               class="p-0.5 rounded hover:bg-white/15 text-slate-300 hover:text-white transition-colors"
@@ -530,7 +543,15 @@
     <!-- 방문자 통계 조회 전용(root) 모바일 통계 바 -->
     <div id="viewerStatsMobileBar" class="hidden sm:hidden w-full bg-[#0F2247] text-white border-t border-blue-400/20 px-4 py-2 items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-3">
-        <span class="text-slate-300">일일방문자 <strong id="viewerDailyVisitorsCountMobile" class="text-white font-extrabold tabular-nums">0</strong>명</span>
+        <button
+          type="button"
+          onclick="openVisitorLogsModal()"
+          title="클릭하여 오늘 접속자 IP 로그 보기"
+          class="inline-flex items-center gap-1 text-slate-200 hover:text-white underline decoration-dotted decoration-sky-400/70 underline-offset-4 cursor-pointer"
+        >
+          <span>일일방문자</span>
+          <strong id="viewerDailyVisitorsCountMobile" class="text-white font-extrabold tabular-nums">0</strong><span>명</span>
+        </button>
         <span class="text-white/25">|</span>
         <span class="text-slate-300">전체 방문자 <strong id="viewerTotalVisitorsCountMobile" class="text-[#60A5FA] font-extrabold tabular-nums">0</strong>명</span>
       </div>
@@ -1938,6 +1959,94 @@
       >
         확인
       </button>
+    </div>
+  </div>
+
+  <!-- 관리자(root) 전용 일일방문자 접속 로그 엑셀 스타일 표 팝업 모달 -->
+  <div
+    id="visitorLogsModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="visitorLogsModalTitle"
+    class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+    onclick="if(event.target.id==='visitorLogsModal') closeVisitorLogsModal()"
+  >
+    <div class="modal-panel w-full max-w-5xl rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 bg-[#08142B] text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#1D63FF] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="users" class="w-5 h-5 text-sky-200"></i>
+          </div>
+          <div>
+            <h3 id="visitorLogsModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight text-white">오늘 방문자 접속 상세 로그 (실시간 엑셀 뷰)</h3>
+            <p id="visitorLogsModalSubtitle" class="text-xs text-slate-300">실시간 IP 위치 및 유입 경로 분석 (매일 자정 자동 리셋)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="refreshVisitorLogsModalData()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>새로고침</span>
+          </button>
+          <button
+            type="button"
+            aria-label="닫기"
+            onclick="closeVisitorLogsModal()"
+            class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs text-slate-600">
+        <div class="flex items-center gap-3">
+          <span>📅 조회 일자: <strong id="visitorLogsDateLabel" class="text-slate-900 font-bold">2026-12-07</strong></span>
+          <span class="text-slate-300">|</span>
+          <span>총 접속 기록: <strong id="visitorLogsCountLabel" class="text-[#1D63FF] font-extrabold">0</strong> 건</span>
+        </div>
+        <div class="text-[11px] text-slate-500">
+          * 관리자(root) 및 방문자 세션 기반으로 중복 없이 안전하게 수집됩니다.
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 bg-slate-100/70">
+        <div class="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-[#F1F5F9] border-b border-slate-200 text-slate-700 font-bold select-none">
+                  <th class="px-3.5 py-3 border-r border-slate-200 w-16 text-center">No.</th>
+                  <th class="px-4 py-3 border-r border-slate-200 whitespace-nowrap">접속 시간</th>
+                  <th class="px-4 py-3 border-r border-slate-200 whitespace-nowrap">접속 IP 주소</th>
+                  <th class="px-4 py-3 border-r border-slate-200 whitespace-nowrap">접속 국가 / 지역</th>
+                  <th class="px-4 py-3 border-r border-slate-200 whitespace-nowrap">접속 기기 / 브라우저</th>
+                  <th class="px-4 py-3 whitespace-nowrap">유입 경로</th>
+                </tr>
+              </thead>
+              <tbody id="visitorLogsTableBody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="6" class="py-12 text-center text-slate-400">접속 로그를 불러오는 중입니다...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between shrink-0">
+        <span class="text-xs text-slate-500">다이아에셋 보안관제 실시간 접속 로그 시스템</span>
+        <button
+          type="button"
+          onclick="closeVisitorLogsModal()"
+          class="px-5 py-2 rounded-xl bg-[#08142B] hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
+        >
+          확인
+        </button>
+      </div>
     </div>
   </div>
 
@@ -4472,7 +4581,9 @@
       const downloadModalOpen = !document.getElementById('downloadGuideModal').classList.contains('hidden');
       const lightboxModal = document.getElementById('guideImageLightboxModal');
       const lightboxOpen = lightboxModal ? !lightboxModal.classList.contains('hidden') : false;
-      if (appModalOpen || downloadModalOpen || lightboxOpen) {
+      const visitorLogsModal = document.getElementById('visitorLogsModal');
+      const visitorLogsOpen = visitorLogsModal ? !visitorLogsModal.classList.contains('hidden') : false;
+      if (appModalOpen || downloadModalOpen || lightboxOpen || visitorLogsOpen) {
         document.documentElement.style.overflow = 'hidden';
         document.body.style.overflow = 'hidden';
       } else {
@@ -6430,17 +6541,225 @@
       );
     }
 
+    let visitorLogsUnsub = null;
+
+    function countryCodeToFlagEmoji(code) {
+      const cCode = String(code || '').trim().toUpperCase();
+      if (cCode === 'KR') return '🇰🇷';
+      if (cCode === 'VN') return '🇻🇳';
+      if (cCode === 'US') return '🇺🇸';
+      if (cCode === 'JP') return '🇯🇵';
+      if (cCode === 'CN') return '🇨🇳';
+      if (/^[A-Z]{2}$/.test(cCode)) {
+        return String.fromCodePoint(...cCode.split('').map((char) => 127397 + char.charCodeAt(0)));
+      }
+      return '🌐';
+    }
+
+    async function detectVisitorMetadata() {
+      let ip = '127.0.0.1';
+      let country = '🇰🇷 대한민국';
+      let city = '서울';
+
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+        const res = await fetch('https://ipapi.co/json/', {
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) ip = data.ip;
+          if (data && data.city) city = data.city;
+          if (data && data.country_name) {
+            const emoji = countryCodeToFlagEmoji(data.country_code);
+            country = `${emoji} ${data.country_name}`;
+          }
+        }
+      } catch (e1) {
+        try {
+          const res2 = await fetch('https://ipwho.is/');
+          if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2 && data2.ip) ip = data2.ip;
+            if (data2 && data2.city) city = data2.city;
+            if (data2 && data2.country) {
+              const emoji2 = countryCodeToFlagEmoji(data2.country_code);
+              country = `${emoji2} ${data2.country}`;
+            }
+          }
+        } catch (e2) {}
+      }
+
+      // Detect device/OS & browser
+      const ua = navigator.userAgent || '';
+      let os = 'PC (Windows)';
+      if (/android/i.test(ua)) {
+        os = '모바일 (Android)';
+      } else if (/iphone|ipad|ipod/i.test(ua)) {
+        os = '모바일 (iPhone)';
+      } else if (/mac os x/i.test(ua)) {
+        os = 'PC (Mac)';
+      } else if (/linux/i.test(ua)) {
+        os = 'PC (Linux)';
+      }
+
+      let browser = 'Chrome';
+      if (/edg/i.test(ua)) browser = 'Edge';
+      else if (/whale/i.test(ua)) browser = 'Whale';
+      else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
+      else if (/firefox/i.test(ua)) browser = 'Firefox';
+
+      const device = `${os} · ${browser}`;
+
+      // Detect referrer
+      let referrer = document.referrer ? document.referrer.trim() : '직접 접속';
+      if (referrer && !referrer.includes(window.location.host)) {
+        if (/naver\.com/i.test(referrer)) referrer = '네이버 검색';
+        else if (/google\./i.test(referrer)) referrer = '구글 검색';
+        else if (/daum\.net/i.test(referrer)) referrer = '다음 검색';
+        else if (/kakao/i.test(referrer)) referrer = '카카오톡 공유';
+        else {
+          try {
+            const parsedUrl = new URL(referrer);
+            referrer = parsedUrl.hostname;
+          } catch (e) {}
+        }
+      } else {
+        referrer = '직접 접속';
+      }
+
+      return { ip, country, city, device, referrer };
+    }
+
     async function trackVisitorOnPageLoad() {
       if (visitorVisitTrackedInBoot) return;
+      if (cmsState.isAdmin || cmsState.isStatsViewer) return;
       const bridge = getFirebaseBridge();
       if (!bridge) return;
+      const authState = bridge.getAuthState ? bridge.getAuthState() : null;
+      if (authState && authState.isAdmin) return;
       visitorVisitTrackedInBoot = true;
       const todayKey = getKstTodayString();
       try {
-        await bridge.recordVisitorVisit(todayKey);
+        const meta = await detectVisitorMetadata();
+        await bridge.recordVisitorVisit(todayKey, meta);
       } catch (err) {
-        console.error('Firestore 방문자 수 기록 오류:', err);
+        console.error('Firestore 방문자 수 및 로그 기록 오류:', err);
       }
+    }
+
+    function openVisitorLogsModal() {
+      if (!cmsState.isAdmin && !cmsState.isStatsViewer) {
+        showToast('관리자 또는 방문자 통계 전용 계정으로 로그인한 경우에만 조회할 수 있습니다.');
+        return;
+      }
+
+      const modal = document.getElementById('visitorLogsModal');
+      const dateLabel = document.getElementById('visitorLogsDateLabel');
+      const todayKey = getKstTodayString();
+      if (dateLabel) dateLabel.textContent = todayKey;
+
+      if (visitorLogsUnsub) {
+        visitorLogsUnsub();
+        visitorLogsUnsub = null;
+      }
+
+      const bridge = getFirebaseBridge();
+      if (bridge && typeof bridge.subscribeVisitorLogs === 'function') {
+        visitorLogsUnsub = bridge.subscribeVisitorLogs(todayKey, (logs) => {
+          renderVisitorLogsTable(logs);
+        });
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        updateBodyScrollLock();
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function closeVisitorLogsModal() {
+      if (visitorLogsUnsub) {
+        visitorLogsUnsub();
+        visitorLogsUnsub = null;
+      }
+      const modal = document.getElementById('visitorLogsModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    async function refreshVisitorLogsModalData() {
+      const todayKey = getKstTodayString();
+      const dateLabel = document.getElementById('visitorLogsDateLabel');
+      if (dateLabel) dateLabel.textContent = todayKey;
+      const bridge = getFirebaseBridge();
+      try {
+        if (bridge && typeof bridge.refreshVisitorStats === 'function') {
+          const stats = await bridge.refreshVisitorStats(todayKey);
+          visitorStatsState.daily = stats.daily;
+          visitorStatsState.total = stats.total;
+          renderAdminVisitorStats();
+        }
+        if (bridge && typeof bridge.refreshVisitorLogs === 'function') {
+          const logs = await bridge.refreshVisitorLogs(todayKey);
+          renderVisitorLogsTable(logs);
+        }
+        showToast('접속 로그가 최신 상태로 동기화되었습니다.');
+      } catch (err) {
+        console.error('접속 로그 새로고침 오류:', err);
+        showToast('접속 로그를 새로고침하는 중 오류가 발생했습니다.');
+      }
+    }
+
+    function renderVisitorLogsTable(logs) {
+      const tbody = document.getElementById('visitorLogsTableBody');
+      const countLabel = document.getElementById('visitorLogsCountLabel');
+      if (!tbody) return;
+
+      const safeLogs = Array.isArray(logs) ? logs : [];
+      if (countLabel) countLabel.textContent = safeLogs.length.toLocaleString('ko-KR');
+
+      if (safeLogs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-sm text-slate-400">
+              오늘 기록된 접속 로그가 없습니다. (일일 방문자가 접속하면 실시간으로 추가됩니다)
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = safeLogs.map((item, idx) => {
+        const no = safeLogs.length - idx;
+        const time = escapeHtml(item.timestamp || '00:00:00');
+        const ip = escapeHtml(item.ip || '127.0.0.1');
+        const country = escapeHtml(item.country || '🇰🇷 대한민국');
+        const city = escapeHtml(item.city || '서울');
+        const device = escapeHtml(item.device || 'PC (Windows)');
+        const referrer = escapeHtml(item.referrer || '직접 접속');
+        const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+
+        return `
+          <tr class="${rowBg} hover:bg-blue-50/40 transition-colors">
+            <td class="px-3.5 py-3 border-r border-slate-200 text-center font-bold text-slate-500 tabular-nums">${no}</td>
+            <td class="px-4 py-3 border-r border-slate-200 font-mono text-slate-700 whitespace-nowrap tabular-nums">${time}</td>
+            <td class="px-4 py-3 border-r border-slate-200 font-mono font-bold text-[#1D63FF] whitespace-nowrap">${ip}</td>
+            <td class="px-4 py-3 border-r border-slate-200 text-slate-800 font-medium whitespace-nowrap">${country} <span class="text-slate-400 text-[11px]">(${city})</span></td>
+            <td class="px-4 py-3 border-r border-slate-200 text-slate-700 whitespace-nowrap">${device}</td>
+            <td class="px-4 py-3 text-slate-600 font-medium whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">${referrer}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
     }
 
     async function refreshAdminVisitorStats(showFeedback = false) {
@@ -6476,6 +6795,7 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
+        closeVisitorLogsModal();
         closeGuideImageLightbox();
         closeModal();
         closeDownloadGuideModal();

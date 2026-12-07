@@ -132,6 +132,29 @@
       },
       "required": ["dateKey", "count", "updatedAt"]
     },
+    "VisitorDailyLogs": {
+      "title": "VisitorDailyLogs",
+      "description": "Daily visitor IP/country/device/referrer logs keyed by KST YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10,
+          "description": "KST date key (YYYY-MM-DD)."
+        },
+        "logs": {
+          "type": "array",
+          "description": "Bounded list (max 500) of visitor log entries for the day."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest log write on this date."
+        }
+      },
+      "required": ["dateKey", "logs", "updatedAt"]
+    },
     "AdminUser": {
       "title": "AdminUser",
       "description": "Explicitly authorized admin user record.",
@@ -172,6 +195,10 @@
     "/visitor_daily/{dateKey}": {
       "schema": { "$ref": "#/entities/VisitorDailyStat" },
       "description": "Stores daily visitor counts keyed by YYYY-MM-DD (KST)."
+    },
+    "/visitor_logs_daily/{dateKey}": {
+      "schema": { "$ref": "#/entities/VisitorDailyLogs" },
+      "description": "Stores daily visitor access logs keyed by YYYY-MM-DD (KST)."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },

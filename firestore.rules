@@ -116,6 +116,18 @@ service cloud.firestore {
         && newData.updatedAt == request.time;
     }
 
+    function isValidVisitorLogsDaily(data, dateKey) {
+      return data.keys().hasAll(['dateKey', 'logs', 'updatedAt'])
+        && data.keys().hasOnly(['dateKey', 'logs', 'updatedAt'])
+        && data.dateKey is string
+        && data.dateKey.size() == 10
+        && data.dateKey == dateKey
+        && data.logs is list
+        && data.logs.size() <= 500
+        && (data.logs.size() == 0 || data.logs[0] is map)
+        && data.updatedAt == request.time;
+    }
+
     match /test/{docId} {
       allow get: if isValidId(docId) && docId == 'connection';
       allow list, create, update, delete: if false;
@@ -169,6 +181,18 @@ service cloud.firestore {
         && resource != null
         && isValidVisitorDailyUpdate(incoming(), existing())
         && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /visitor_logs_daily/{dateKey} {
+      allow get: if isValidDateKey(dateKey);
+      allow list: if false;
+      allow create: if isValidDateKey(dateKey)
+        && isValidVisitorLogsDaily(incoming(), dateKey);
+      allow update: if isValidDateKey(dateKey)
+        && resource != null
+        && isValidVisitorLogsDaily(incoming(), dateKey)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'logs', 'updatedAt']);
       allow delete: if false;
     }
   }

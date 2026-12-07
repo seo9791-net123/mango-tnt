@@ -340,23 +340,67 @@ export const diaFirebaseBridge = {
     }
   },
 
-  async recordVisitorVisit(dateKey: string): Promise<void> {
+  async recordVisitorVisit(dateKey: string, logData?: { ip?: string; country?: string; city?: string; device?: string; referrer?: string }): Promise<void> {
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) return;
     const sessionKey = `dia_fs_visit_recorded_${dateKey}`;
+    let isNewSession = false;
     try {
-      if (window.sessionStorage.getItem(sessionKey) === '1') {
-        return;
+      if (window.sessionStorage.getItem(sessionKey) !== '1') {
+        isNewSession = true;
       }
     } catch {
-      // ignore sessionStorage restricted contexts
+      isNewSession = true;
     }
 
-    await Promise.all([incrementTotalCounter(), incrementDailyCounter(dateKey)]);
+    if (isNewSession) {
+      await Promise.all([incrementTotalCounter(), incrementDailyCounter(dateKey)]);
+      try {
+        window.sessionStorage.setItem(sessionKey, '1');
+      } catch {
+        // ignore
+      }
+    }
 
+    const logSessionKey = `dia_fs_visit_log_recorded_${dateKey}`;
+    let isNewLogSession = false;
     try {
-      window.sessionStorage.setItem(sessionKey, '1');
+      if (window.sessionStorage.getItem(logSessionKey) !== '1') {
+        isNewLogSession = true;
+      }
     } catch {
-      // ignore sessionStorage restricted contexts
+      isNewLogSession = true;
+    }
+
+    if (isNewLogSession) {
+      try {
+        const logsRef = doc(db, 'visitor_logs_daily', dateKey);
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(logsRef);
+          const existingLogs = snap.exists() && Array.isArray(snap.data()?.logs) ? snap.data().logs : [];
+          const newEntry = {
+            timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
+            isoTime: new Date().toISOString(),
+            ip: String(logData?.ip || '127.0.0.1').slice(0, 128),
+            country: String(logData?.country || '🇰🇷 대한민국').slice(0, 128),
+            city: String(logData?.city || '서울').slice(0, 128),
+            device: String(logData?.device || 'PC (Windows)').slice(0, 128),
+            referrer: String(logData?.referrer || '직접 접속').slice(0, 256),
+          };
+          const updatedLogs = [newEntry, ...existingLogs].slice(0, 500);
+          tx.set(logsRef, {
+            dateKey,
+            logs: updatedLogs,
+            updatedAt: serverTimestamp(),
+          });
+        });
+        try {
+          window.sessionStorage.setItem(logSessionKey, '1');
+        } catch {
+          // ignore
+        }
+      } catch (err) {
+        console.warn('Visitor log recording skipped:', err);
+      }
     }
   },
 
@@ -407,6 +451,30 @@ export const diaFirebaseBridge = {
     };
   },
 
+  subscribeVisitorLogs(
+    dateKey: string,
+    onLogs: (logs: any[]) => void
+  ): () => void {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
+      return () => {};
+    }
+    const ref = doc(db, 'visitor_logs_daily', dateKey);
+    return onSnapshot(
+      ref,
+      (snap) => {
+        if (snap.exists() && Array.isArray(snap.data()?.logs)) {
+          onLogs(snap.data().logs);
+        } else {
+          onLogs([]);
+        }
+      },
+      (err) => {
+        console.warn('Visitor logs subscription error:', err);
+        onLogs([]);
+      }
+    );
+  },
+
   async refreshVisitorStats(dateKey: string): Promise<VisitorStatsResult> {
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
       return { daily: 0, total: 0 };
@@ -430,6 +498,22 @@ export const diaFirebaseBridge = {
     }
 
     return { daily, total };
+  },
+
+  async refreshVisitorLogs(dateKey: string): Promise<Record<string, unknown>[]> {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
+      return [];
+    }
+    const path = `visitor_logs_daily/${dateKey}`;
+    try {
+      const snap = await getDoc(doc(db, 'visitor_logs_daily', dateKey));
+      if (snap.exists() && Array.isArray(snap.data()?.logs)) {
+        return snap.data().logs;
+      }
+      return [];
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+    }
   },
 };
 

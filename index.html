@@ -1985,6 +1985,15 @@
         <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            id="clearVisitorLogsBtn"
+            onclick="requestClearVisitorLogs()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 hover:text-white text-xs font-bold transition-colors"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>로그 전체 초기화</span>
+          </button>
+          <button
+            type="button"
             onclick="refreshVisitorLogsModalData()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors"
           >
@@ -2002,6 +2011,26 @@
         </div>
       </div>
 
+      <div id="visitorLogsClearConfirmBar" class="hidden px-6 py-2.5 bg-rose-50 border-b border-rose-200 flex-wrap items-center justify-between gap-2 text-xs text-rose-900 shrink-0">
+        <span class="font-semibold">오늘 누적된 접속 로그를 모두 비울까요? (테스트 중 기록된 127.0.0.1 등 기존 로그가 전부 삭제됩니다)</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="confirmClearVisitorLogs()"
+            class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold transition-colors"
+          >
+            확인 초기화
+          </button>
+          <button
+            type="button"
+            onclick="cancelClearVisitorLogs()"
+            class="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold transition-colors"
+          >
+            취소
+          </button>
+        </div>
+      </div>
+
       <div class="px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs text-slate-600">
         <div class="flex items-center gap-3">
           <span>📅 조회 일자: <strong id="visitorLogsDateLabel" class="text-slate-900 font-bold">2026-12-07</strong></span>
@@ -2009,7 +2038,7 @@
           <span>총 접속 기록: <strong id="visitorLogsCountLabel" class="text-[#1D63FF] font-extrabold">0</strong> 건</span>
         </div>
         <div class="text-[11px] text-slate-500">
-          * 관리자(root) 및 방문자 세션 기반으로 중복 없이 안전하게 수집됩니다.
+          * 실제 외부 공인 IP 및 접속 국가·지역 기반으로 수집됩니다.
         </div>
       </div>
 
@@ -5761,50 +5790,22 @@
       if (type === 'login') {
         titleEl.textContent = '다이아에셋 관리자 로그인';
         bodyEl.innerHTML = `
-          <div class="space-y-4">
-            <div class="rounded-xl bg-blue-50/80 border border-blue-200/80 p-3.5 space-y-2.5">
-              <p class="text-xs font-bold text-[#08142B]">Google 관리자 계정 로그인 (Firestore 실시간 동기화)</p>
-              <p class="text-[11px] text-slate-600 leading-relaxed">
-                관리자 Google 계정으로 로그인하면 이미지 URL·공지 팝업·텍스트 수정 내역 및 방문자 통계가 Firebase Firestore에 실시간 연동됩니다.
-              </p>
-              <button
-                type="button"
-                onclick="handleGoogleAdminLogin()"
-                class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#08142B] text-xs font-bold shadow-xs transition-colors"
-              >
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-                </svg>
-                <span>Google 계정으로 관리자 로그인</span>
-              </button>
+          <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <div>
+              <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1.5">아이디</label>
+              <input id="loginId" type="text" required autocomplete="username" placeholder="아이디를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
             </div>
-
-            <div class="relative flex items-center py-0.5">
-              <div class="flex-grow border-t border-slate-200"></div>
-              <span class="shrink mx-3 text-[11px] font-medium text-slate-400">또는 관리자 아이디 로그인</span>
-              <div class="flex-grow border-t border-slate-200"></div>
+            <div>
+              <label for="loginPw" class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
+              <input id="loginPw" type="password" required autocomplete="current-password" placeholder="비밀번호를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
             </div>
-
-            <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
-              <div>
-                <label for="loginId" class="block text-xs font-semibold text-slate-700 mb-1.5">아이디</label>
-                <input id="loginId" type="text" required autocomplete="username" placeholder="아이디를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
-              </div>
-              <div>
-                <label for="loginPw" class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
-                <input id="loginPw" type="password" required autocomplete="current-password" placeholder="비밀번호를 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#1D63FF] focus:ring-2 focus:ring-[#1D63FF]/20" />
-              </div>
-              <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
-                아이디 또는 비밀번호가 올바르지 않습니다.
-              </p>
-              <button type="submit" class="w-full py-3 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
-                로그인하기
-              </button>
-            </form>
-          </div>
+            <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+              아이디 또는 비밀번호가 올바르지 않습니다.
+            </p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#1D63FF] hover:bg-[#1449C7] text-white text-sm font-semibold transition-colors">
+              로그인하기
+            </button>
+          </form>
         `;
       } else if (type === 'account') {
         titleEl.textContent = '비대면 해외선물 계좌개설 안내';
@@ -6433,18 +6434,6 @@
       }
     }
 
-    async function handleGoogleAdminLogin() {
-      const errEl = document.getElementById('loginErrorMsg');
-      if (errEl) errEl.classList.add('hidden');
-      const ok = await connectGoogleAdminAuth(false);
-      if (ok) {
-        closeModal();
-      } else if (errEl) {
-        errEl.textContent = '관리자 권한이 있는 Google 계정으로 로그인해 주세요.';
-        errEl.classList.remove('hidden');
-      }
-    }
-
     function handleLoginSubmit(event) {
       event.preventDefault();
       const userId = document.getElementById('loginId').value.trim();
@@ -6543,54 +6532,146 @@
 
     let visitorLogsUnsub = null;
 
+    const VISITOR_KO_REGION_NAMES =
+      typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames(['ko'], { type: 'region' })
+        : null;
+
     function countryCodeToFlagEmoji(code) {
       const cCode = String(code || '').trim().toUpperCase();
-      if (cCode === 'KR') return '🇰🇷';
-      if (cCode === 'VN') return '🇻🇳';
-      if (cCode === 'US') return '🇺🇸';
-      if (cCode === 'JP') return '🇯🇵';
-      if (cCode === 'CN') return '🇨🇳';
-      if (/^[A-Z]{2}$/.test(cCode)) {
-        return String.fromCodePoint(...cCode.split('').map((char) => 127397 + char.charCodeAt(0)));
+      if (!/^[A-Z]{2}$/.test(cCode)) return '🌐';
+      return String.fromCodePoint(...cCode.split('').map((char) => 127397 + char.charCodeAt(0)));
+    }
+
+    function formatVisitorCountry(code, fallbackName) {
+      const cCode = String(code || '').trim().toUpperCase();
+      let name = String(fallbackName || '').trim();
+      if (/^[A-Z]{2}$/.test(cCode) && VISITOR_KO_REGION_NAMES) {
+        try {
+          const koName = VISITOR_KO_REGION_NAMES.of(cCode);
+          if (koName && koName !== cCode) name = koName;
+        } catch (e) {}
       }
-      return '🌐';
+      if (!name) return '';
+      const emoji = countryCodeToFlagEmoji(cCode);
+      return `${emoji} ${name}`;
+    }
+
+    function isPublicIpAddress(raw) {
+      const ip = String(raw || '').trim();
+      if (!ip) return false;
+      const lower = ip.toLowerCase();
+      if (
+        lower === '127.0.0.1' ||
+        lower === '::1' ||
+        lower === '0.0.0.0' ||
+        lower === '::' ||
+        lower === 'localhost'
+      ) {
+        return false;
+      }
+      const ipv4Parts = lower.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+      if (ipv4Parts) {
+        const a = Number(ipv4Parts[1]);
+        const b = Number(ipv4Parts[2]);
+        const c = Number(ipv4Parts[3]);
+        const d = Number(ipv4Parts[4]);
+        if (a > 255 || b > 255 || c > 255 || d > 255) return false;
+        if (a === 10 || a === 127 || a === 0) return false;
+        if (a === 172 && b >= 16 && b <= 31) return false;
+        if (a === 192 && b === 168) return false;
+        if (a === 169 && b === 254) return false;
+        if (a === 100 && b >= 64 && b <= 127) return false;
+        return true;
+      }
+      if (lower.startsWith('fe80:') || lower.startsWith('fc') || lower.startsWith('fd')) {
+        return false;
+      }
+      return lower.includes(':');
+    }
+
+    function isIpv4Address(raw) {
+      const m = String(raw || '').trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+      if (!m) return false;
+      return [m[1], m[2], m[3], m[4]].every((oct) => Number(oct) <= 255);
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 3500) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     async function detectVisitorMetadata() {
-      let ip = '127.0.0.1';
-      let country = '🇰🇷 대한민국';
-      let city = '서울';
+      let ip = '';
+      let country = '';
+      let city = '';
 
-      try {
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
-        const res = await fetch('https://ipapi.co/json/', {
-          signal: controller ? controller.signal : undefined
-        });
-        if (timer) clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.ip) ip = data.ip;
-          if (data && data.city) city = data.city;
-          if (data && data.country_name) {
-            const emoji = countryCodeToFlagEmoji(data.country_code);
-            country = `${emoji} ${data.country_name}`;
+      // 1차: Vercel / 서버리스 / 프록시 헤더 기반 /api/visitor-info 호출
+      const apiData = await fetchJsonWithTimeout('/api/visitor-info', 2800);
+      if (apiData && typeof apiData === 'object') {
+        if (isPublicIpAddress(apiData.ip)) {
+          ip = String(apiData.ip).trim();
+        }
+        if (apiData.countryCode || apiData.countryName || apiData.country) {
+          country =
+            formatVisitorCountry(apiData.countryCode, apiData.countryName) ||
+            String(apiData.country || '').trim();
+        }
+        if (apiData.city) {
+          city = String(apiData.city).trim();
+        }
+      }
+
+      // 2차 백업: https://ipwho.is/ 호출 (IP 미확보 또는 IPv4 보완 또는 국가/도시 정보 보완)
+      if (!ip || !isIpv4Address(ip) || !country || !city) {
+        const targetIpQuery = ip ? encodeURIComponent(ip) : '';
+        const whoData = await fetchJsonWithTimeout(`https://ipwho.is/${targetIpQuery}`, 3500);
+        if (whoData && whoData.success !== false) {
+          if (isPublicIpAddress(whoData.ip) && (!ip || (!isIpv4Address(ip) && isIpv4Address(whoData.ip)))) {
+            ip = String(whoData.ip).trim();
+          }
+          if (!country && (whoData.country_code || whoData.country)) {
+            country = formatVisitorCountry(whoData.country_code, whoData.country);
+          }
+          if (!city && whoData.city) {
+            city = String(whoData.city).trim();
           }
         }
-      } catch (e1) {
-        try {
-          const res2 = await fetch('https://ipwho.is/');
-          if (res2.ok) {
-            const data2 = await res2.json();
-            if (data2 && data2.ip) ip = data2.ip;
-            if (data2 && data2.city) city = data2.city;
-            if (data2 && data2.country) {
-              const emoji2 = countryCodeToFlagEmoji(data2.country_code);
-              country = `${emoji2} ${data2.country}`;
+      }
+
+      // 3차 최종 백업: https://api.ipify.org?format=json 호출로 실제 외부 IPv4 확정
+      if (!ip || !isIpv4Address(ip)) {
+        const ipifyData = await fetchJsonWithTimeout('https://api.ipify.org?format=json', 3000);
+        if (ipifyData && isPublicIpAddress(ipifyData.ip)) {
+          ip = String(ipifyData.ip).trim();
+          if (!country || !city) {
+            const geoByIp = await fetchJsonWithTimeout(`https://ipwho.is/${encodeURIComponent(ip)}`, 3000);
+            if (geoByIp && geoByIp.success !== false) {
+              if (!country && (geoByIp.country_code || geoByIp.country)) {
+                country = formatVisitorCountry(geoByIp.country_code, geoByIp.country);
+              }
+              if (!city && geoByIp.city) {
+                city = String(geoByIp.city).trim();
+              }
             }
           }
-        } catch (e2) {}
+        }
       }
+
+      if (!ip) ip = '확인 불가';
+      if (!country) country = '지역 미확인';
 
       // Detect device/OS & browser
       const ua = navigator.userAgent || '';
@@ -6658,8 +6739,13 @@
 
       const modal = document.getElementById('visitorLogsModal');
       const dateLabel = document.getElementById('visitorLogsDateLabel');
+      const confirmBar = document.getElementById('visitorLogsClearConfirmBar');
       const todayKey = getKstTodayString();
       if (dateLabel) dateLabel.textContent = todayKey;
+      if (confirmBar) {
+        confirmBar.classList.add('hidden');
+        confirmBar.classList.remove('flex');
+      }
 
       if (visitorLogsUnsub) {
         visitorLogsUnsub();
@@ -6681,11 +6767,45 @@
       }
     }
 
+    function requestClearVisitorLogs() {
+      const confirmBar = document.getElementById('visitorLogsClearConfirmBar');
+      if (!confirmBar) return;
+      confirmBar.classList.remove('hidden');
+      confirmBar.classList.add('flex');
+    }
+
+    function cancelClearVisitorLogs() {
+      const confirmBar = document.getElementById('visitorLogsClearConfirmBar');
+      if (!confirmBar) return;
+      confirmBar.classList.add('hidden');
+      confirmBar.classList.remove('flex');
+    }
+
+    async function confirmClearVisitorLogs() {
+      const todayKey = getKstTodayString();
+      const bridge = getFirebaseBridge();
+      try {
+        if (bridge && typeof bridge.clearVisitorLogs === 'function') {
+          await bridge.clearVisitorLogs(todayKey);
+        }
+        try {
+          window.sessionStorage.removeItem(`dia_fs_visit_log_recorded_${todayKey}`);
+        } catch (e) {}
+        cancelClearVisitorLogs();
+        renderVisitorLogsTable([]);
+        showToast('오늘 접속 로그가 모두 초기화되었습니다.');
+      } catch (err) {
+        console.error('접속 로그 초기화 오류:', err);
+        showToast('접속 로그를 초기화하는 중 오류가 발생했습니다.');
+      }
+    }
+
     function closeVisitorLogsModal() {
       if (visitorLogsUnsub) {
         visitorLogsUnsub();
         visitorLogsUnsub = null;
       }
+      cancelClearVisitorLogs();
       const modal = document.getElementById('visitorLogsModal');
       if (!modal) return;
       modal.classList.add('hidden');
@@ -6737,10 +6857,10 @@
 
       tbody.innerHTML = safeLogs.map((item, idx) => {
         const no = safeLogs.length - idx;
-        const time = escapeHtml(item.timestamp || '00:00:00');
-        const ip = escapeHtml(item.ip || '127.0.0.1');
-        const country = escapeHtml(item.country || '🇰🇷 대한민국');
-        const city = escapeHtml(item.city || '서울');
+        const time = escapeHtml(item.timestamp || '-');
+        const ip = escapeHtml(item.ip || '확인 불가');
+        const country = escapeHtml(item.country || '지역 미확인');
+        const cityText = item.city ? ` <span class="text-slate-400 text-[11px]">(${escapeHtml(item.city)})</span>` : '';
         const device = escapeHtml(item.device || 'PC (Windows)');
         const referrer = escapeHtml(item.referrer || '직접 접속');
         const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
@@ -6750,7 +6870,7 @@
             <td class="px-3.5 py-3 border-r border-slate-200 text-center font-bold text-slate-500 tabular-nums">${no}</td>
             <td class="px-4 py-3 border-r border-slate-200 font-mono text-slate-700 whitespace-nowrap tabular-nums">${time}</td>
             <td class="px-4 py-3 border-r border-slate-200 font-mono font-bold text-[#1D63FF] whitespace-nowrap">${ip}</td>
-            <td class="px-4 py-3 border-r border-slate-200 text-slate-800 font-medium whitespace-nowrap">${country} <span class="text-slate-400 text-[11px]">(${city})</span></td>
+            <td class="px-4 py-3 border-r border-slate-200 text-slate-800 font-medium whitespace-nowrap">${country}${cityText}</td>
             <td class="px-4 py-3 border-r border-slate-200 text-slate-700 whitespace-nowrap">${device}</td>
             <td class="px-4 py-3 text-slate-600 font-medium whitespace-nowrap">
               <span class="inline-flex items-center px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-semibold">${referrer}</span>

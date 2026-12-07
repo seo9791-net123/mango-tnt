@@ -1,11 +1,17 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
+import visitorInfoHandler from './api/visitor-info.js';
 
 async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  app.set('trust proxy', true);
   app.use(express.json());
+
+  app.get('/api/visitor-info', (req, res) => {
+    void visitorInfoHandler(req, res);
+  });
 
   const KOSDAQ_TOP10_META = [
     { rank: '1위', symbol: '196170', name: '알테오젠', fallback: { price: 183100, change: -10500, rate: -5.42 } },

@@ -380,9 +380,9 @@ export const diaFirebaseBridge = {
           const newEntry = {
             timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
             isoTime: new Date().toISOString(),
-            ip: String(logData?.ip || '127.0.0.1').slice(0, 128),
-            country: String(logData?.country || '🇰🇷 대한민국').slice(0, 128),
-            city: String(logData?.city || '서울').slice(0, 128),
+            ip: String(logData?.ip || '확인 불가').slice(0, 128),
+            country: String(logData?.country || '지역 미확인').slice(0, 128),
+            city: String(logData?.city || '').slice(0, 128),
             device: String(logData?.device || 'PC (Windows)').slice(0, 128),
             referrer: String(logData?.referrer || '직접 접속').slice(0, 256),
           };
@@ -513,6 +513,22 @@ export const diaFirebaseBridge = {
       return [];
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, path);
+    }
+  },
+
+  async clearVisitorLogs(dateKey: string): Promise<void> {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateKey)) {
+      return;
+    }
+    const path = `visitor_logs_daily/${dateKey}`;
+    try {
+      await setDoc(doc(db, 'visitor_logs_daily', dateKey), {
+        dateKey,
+        logs: [],
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
     }
   },
 };

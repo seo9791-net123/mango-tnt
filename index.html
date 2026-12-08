@@ -2130,7 +2130,7 @@
     const CLOUDINARY_RAW_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/raw/upload`;
 
     const ADMIN_ID = 'admin';
-    const ADMIN_PW = 'rlathdud1~';
+    const ADMIN_PW = 'qwer1234!@#$';
     const VIEWER_ADMIN_ID = 'root';
     const VIEWER_ADMIN_PW = 'qwer1234';
 
@@ -6919,7 +6919,7 @@
       }
 
       tbody.innerHTML = safeLogs.map((item, idx) => {
-        const no = idx + 1;
+        const no = safeLogs.length - idx;
         const formattedVnTime =
           (typeof item.timestamp === 'number' && formatVietnamTimeString(item.timestamp)) ||
           (item.isoTime && formatVietnamTimeString(item.isoTime)) ||

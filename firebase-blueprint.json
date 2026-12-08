@@ -194,11 +194,11 @@
     },
     "/visitor_daily/{dateKey}": {
       "schema": { "$ref": "#/entities/VisitorDailyStat" },
-      "description": "Stores daily visitor counts keyed by YYYY-MM-DD (KST)."
+      "description": "Stores daily visitor counts keyed by YYYY-MM-DD (Asia/Ho_Chi_Minh)."
     },
     "/visitor_logs_daily/{dateKey}": {
       "schema": { "$ref": "#/entities/VisitorDailyLogs" },
-      "description": "Stores daily visitor access logs keyed by YYYY-MM-DD (KST)."
+      "description": "Stores daily visitor access logs keyed by YYYY-MM-DD (Asia/Ho_Chi_Minh)."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },

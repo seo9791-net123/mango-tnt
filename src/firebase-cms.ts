@@ -385,20 +385,54 @@ export const diaFirebaseBridge = {
 
     if (isNewLogSession) {
       try {
+        const formatVietnamTime24 = (epochMs: number): string => {
+          try {
+            return new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Asia/Ho_Chi_Minh',
+              hour12: false,
+              hourCycle: 'h23',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }).format(new Date(epochMs));
+          } catch {
+            const vn = new Date(epochMs + 7 * 60 * 60 * 1000);
+            const hh = String(vn.getUTCHours()).padStart(2, '0');
+            const mm = String(vn.getUTCMinutes()).padStart(2, '0');
+            const ss = String(vn.getUTCSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+          }
+        };
+
+        const getEntryEpochMs = (entry: Record<string, unknown>): number => {
+          if (typeof entry?.timestamp === 'number' && Number.isFinite(entry.timestamp)) {
+            return entry.timestamp;
+          }
+          if (typeof entry?.isoTime === 'string') {
+            const parsed = Date.parse(entry.isoTime);
+            if (Number.isFinite(parsed)) return parsed;
+          }
+          return 0;
+        };
+
         const logsRef = doc(db, 'visitor_logs_daily', dateKey);
         await runTransaction(db, async (tx) => {
           const snap = await tx.get(logsRef);
           const existingLogs = snap.exists() && Array.isArray(snap.data()?.logs) ? snap.data().logs : [];
+          const nowMs = Date.now();
           const newEntry = {
-            timestamp: new Date().toLocaleTimeString('ko-KR', { hour12: false }),
-            isoTime: new Date().toISOString(),
+            timestamp: nowMs,
+            vietnamTime: formatVietnamTime24(nowMs),
+            isoTime: new Date(nowMs).toISOString(),
             ip: String(logData?.ip || '확인 불가').slice(0, 128),
             country: String(logData?.country || '지역 미확인').slice(0, 128),
             city: String(logData?.city || '').slice(0, 128),
             device: String(logData?.device || 'PC (Windows)').slice(0, 128),
             referrer: String(logData?.referrer || '직접 접속').slice(0, 256),
           };
-          const updatedLogs = [newEntry, ...existingLogs].slice(0, 500);
+          const updatedLogs = [newEntry, ...existingLogs]
+            .sort((a, b) => getEntryEpochMs(b) - getEntryEpochMs(a))
+            .slice(0, 500);
           tx.set(logsRef, {
             dateKey,
             logs: updatedLogs,

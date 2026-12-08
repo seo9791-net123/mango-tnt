@@ -2033,7 +2033,7 @@
 
       <div class="px-6 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 text-xs text-slate-600">
         <div class="flex items-center gap-3">
-          <span>📅 조회 일자: <strong id="visitorLogsDateLabel" class="text-slate-900 font-bold">2026-12-07</strong></span>
+          <span>📅 조회 일자: <strong id="visitorLogsDateLabel" class="text-slate-900 font-bold">2026-12-07</strong> <span class="text-slate-500 font-medium">(베트남 시간 기준)</span></span>
           <span class="text-slate-300">|</span>
           <span>총 접속 기록: <strong id="visitorLogsCountLabel" class="text-[#1D63FF] font-extrabold">0</strong> 건</span>
         </div>
@@ -6478,16 +6478,50 @@
     };
     let visitorVisitTrackedInBoot = false;
 
-    function getKstTodayString() {
+    function getVietnamTodayString() {
       try {
         return new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Seoul',
+          timeZone: 'Asia/Ho_Chi_Minh',
           year: 'numeric',
           month: '2-digit',
           day: '2-digit'
         }).format(new Date());
       } catch (e) {
-        return new Date().toISOString().slice(0, 10);
+        const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        return vnNow.toISOString().slice(0, 10);
+      }
+    }
+
+    function getKstTodayString() {
+      return getVietnamTodayString();
+    }
+
+    function formatVietnamTimeString(input) {
+      let dateObj = null;
+      if (typeof input === 'number' && Number.isFinite(input)) {
+        dateObj = new Date(input);
+      } else if (typeof input === 'string' && input.trim()) {
+        const parsed = Date.parse(input);
+        if (Number.isFinite(parsed)) {
+          dateObj = new Date(parsed);
+        }
+      }
+      if (!dateObj || Number.isNaN(dateObj.getTime())) return null;
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          hour12: false,
+          hourCycle: 'h23',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        }).format(dateObj);
+      } catch (e) {
+        const vn = new Date(dateObj.getTime() + 7 * 60 * 60 * 1000);
+        const hh = String(vn.getUTCHours()).padStart(2, '0');
+        const mm = String(vn.getUTCMinutes()).padStart(2, '0');
+        const ss = String(vn.getUTCSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
       }
     }
 
@@ -6852,12 +6886,25 @@
       }
     }
 
+    function getVisitorLogEpochMs(item) {
+      if (item && typeof item.timestamp === 'number' && Number.isFinite(item.timestamp)) {
+        return item.timestamp;
+      }
+      if (item && typeof item.isoTime === 'string') {
+        const parsed = Date.parse(item.isoTime);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+      return 0;
+    }
+
     function renderVisitorLogsTable(logs) {
       const tbody = document.getElementById('visitorLogsTableBody');
       const countLabel = document.getElementById('visitorLogsCountLabel');
       if (!tbody) return;
 
-      const safeLogs = Array.isArray(logs) ? logs : [];
+      const safeLogs = Array.isArray(logs)
+        ? [...logs].sort((a, b) => getVisitorLogEpochMs(b) - getVisitorLogEpochMs(a))
+        : [];
       if (countLabel) countLabel.textContent = safeLogs.length.toLocaleString('ko-KR');
 
       if (safeLogs.length === 0) {
@@ -6872,8 +6919,13 @@
       }
 
       tbody.innerHTML = safeLogs.map((item, idx) => {
-        const no = safeLogs.length - idx;
-        const time = escapeHtml(item.timestamp || '-');
+        const no = idx + 1;
+        const formattedVnTime =
+          (typeof item.timestamp === 'number' && formatVietnamTimeString(item.timestamp)) ||
+          (item.isoTime && formatVietnamTimeString(item.isoTime)) ||
+          (typeof item.vietnamTime === 'string' && item.vietnamTime) ||
+          (typeof item.timestamp === 'string' ? item.timestamp : '-');
+        const time = escapeHtml(formattedVnTime);
         const ip = escapeHtml(item.ip || '확인 불가');
         const country = escapeHtml(item.country || '지역 미확인');
         const cityText = item.city ? ` <span class="text-slate-400 text-[11px]">(${escapeHtml(item.city)})</span>` : '';
